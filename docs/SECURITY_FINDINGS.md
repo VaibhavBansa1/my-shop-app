@@ -112,7 +112,7 @@ All of these were problems inside one business (a cashier doing more than a cash
 | O-04 | **Signed image URLs** work for anyone who has them until they expire (they rotate daily). | Needed for CDN caching. | Do not paste image links publicly. |
 | O-05 | **Fixed.** Reminder limits now reserve before sending (`reserveAttempt`), so parallel clicks cannot pass 3 per customer per day; a failed email does not use up the allowance. | — | `gaps.test.js` |
 | O-06 | **Fixed (cookie).** Production uses the `__Host-sid` cookie (HTTPS only, this host only, no sub-domain injection); `COOKIE_HOST_PREFIX=0` only for testing a production build over plain HTTP. Inline styles in the CSP remain (no scripts). | — | `gaps.test.js` |
-| O-07 | Expo **build tooling** shows 12 *moderate* `npm audit` advisories (`glob`, `minimatch` inside `@expo/cli` / `@expo/config`). | These run on the developer's computer while building, not inside the app on the phone. `npm audit fix --force` would downgrade to Expo 51 (wrong). | Update when Expo ships patched versions (`npx expo install --fix`). The web app has **0** advisories. |
+| O-07 | Expo **build tooling** shows 3 *moderate* `npm audit` advisories (`minimatch` inside `@expo/fingerprint`). On 2026-12-20 `npm audit fix` (no `--force`) cleared a critical `cross-spawn` and a high `ws` advisory, and the Expo packages moved to the versions SDK 58 now expects (`expo` 58.1, `expo-router` 58.1, `react-native-screens` 4.31, `react-native-safe-area-context` 5.11), which `expo-doctor` in CI asked for. | These run on the developer's computer while building, not inside the app on the phone. `npm audit fix --force` would downgrade to an older Expo SDK (wrong). | Update when Expo ships patched versions (`npx expo install --fix`). |
 | O-08 | `tar` 7.x (all versions) has path-escape and memory advisories (High). It comes in through `@confluentinc/kafka-javascript` → `@mapbox/node-pre-gyp`, which unpacks the Kafka client's prebuilt binary from GitHub during `npm install`, so it runs at install time only. CI's `npm audit --audit-level=high` step fails on it. | Forcing `tar` 8 with `overrides` breaks that install (`node-pre-gyp` 2.0.3 cannot use the tar 8 API). | Owner decision: wait for a fixed `node-pre-gyp`, make Kafka an optional install, or accept it in CI. |
 
 ## Round 4: dependency updates (2026-12-20)
@@ -137,8 +137,8 @@ None of the round 1 or round 2 problems were caused by a library bug. All were i
 configuration. The note below needs no upstream issue, since the advisories are already public. It is kept
 here for whoever updates Expo:
 
-> **Expo CLI pulls vulnerable `glob`/`minimatch` versions (dev tooling only).**
-> - Reproduce: `cd mobile && npm audit --omit=dev`, which lists GHSA-g3hv-75wg-m249 (minimatch ReDoS) and the
->   `glob` AbortSignal advisory through `@expo/cli`, `@expo/config` and `@expo/fingerprint`.
+> **Expo tooling pulls a vulnerable `minimatch` version (dev tooling only).**
+> - Reproduce: `cd mobile && npm audit`, which lists GHSA-g3hv-75wg-m249 (minimatch ReDoS) through
+>   `@expo/fingerprint`. Since 2026-12-20 the earlier `glob` advisory via `@expo/cli` and `@expo/config` is gone.
 > - Impact: developer machine or CI only, and only with attacker-controlled glob patterns.
 > - Suggested fix: Expo bumps `glob`/`minimatch` in its next SDK patch. Track it and run `npx expo install --fix`.

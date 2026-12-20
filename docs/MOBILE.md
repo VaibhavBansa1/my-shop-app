@@ -18,7 +18,7 @@ Folder: `mobile/`. Expo SDK 58, React Native 0.88, Expo Router. Talks to the sam
 On-device OCR is a native module, so it needs a **development build** (Expo Go works for everything
 except on-phone OCR; scanning then falls back to the server automatically).
 
-1. Install Node 20+, Android Studio (SDK + an emulator, or a phone with USB debugging).
+1. Install Node 22.13+ (the Expo SDK 58 build tools need it), Android Studio (SDK + an emulator, or a phone with USB debugging).
 2. Start the web server on your PC (see the root README) and note your PC's Wi-Fi IP, e.g. `192.168.1.20`.
    Start it with `npm run dev -- -H 0.0.0.0` so the phone can reach it. (`APP_ORIGIN` does not matter for the app: it uses bearer tokens.)
 3. In `mobile/`:
