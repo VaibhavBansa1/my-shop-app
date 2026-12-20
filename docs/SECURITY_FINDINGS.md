@@ -113,6 +113,13 @@ All of these were problems inside one business (a cashier doing more than a cash
 | O-05 | **Fixed.** Reminder limits now reserve before sending (`reserveAttempt`), so parallel clicks cannot pass 3 per customer per day; a failed email does not use up the allowance. | — | `gaps.test.js` |
 | O-06 | **Fixed (cookie).** Production uses the `__Host-sid` cookie (HTTPS only, this host only, no sub-domain injection); `COOKIE_HOST_PREFIX=0` only for testing a production build over plain HTTP. Inline styles in the CSP remain (no scripts). | — | `gaps.test.js` |
 | O-07 | Expo **build tooling** shows 12 *moderate* `npm audit` advisories (`glob`, `minimatch` inside `@expo/cli` / `@expo/config`). | These run on the developer's computer while building, not inside the app on the phone. `npm audit fix --force` would downgrade to Expo 51 (wrong). | Update when Expo ships patched versions (`npx expo install --fix`). The web app has **0** advisories. |
+| O-08 | `tar` 7.x (all versions) has path-escape and memory advisories (High). It comes in through `@confluentinc/kafka-javascript` → `@mapbox/node-pre-gyp`, which unpacks the Kafka client's prebuilt binary from GitHub during `npm install`, so it runs at install time only. CI's `npm audit --audit-level=high` step fails on it. | Forcing `tar` 8 with `overrides` breaks that install (`node-pre-gyp` 2.0.3 cannot use the tar 8 API). | Owner decision: wait for a fixed `node-pre-gyp`, make Kafka an optional install, or accept it in CI. |
+
+## Round 4: dependency updates (2026-12-20)
+
+| ID | Severity | Problem | Fix | Test |
+|---|---|---|---|---|
+| F-28 | Medium | New advisories against `next` 16.4.3 (cache leaks across root params), `semver` (ReDoS) and `sharp`. Next.js 16.4.3 also **stops `next build`** with a security error the first time it runs on a machine (CI, a new PC). The Docker image still built because it sets `NEXT_TELEMETRY_DISABLED=1`. | `npm audit fix` updated `next` to 16.5.3, `semver` to 7.8.6 and `sharp` to 0.35.6 within the existing ranges. | `npm run build`, `npm test`, `npm run smoke` |
 
 ## Load run (bounded)
 
