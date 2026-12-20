@@ -70,3 +70,11 @@ test('phone normalisation and message links', async () => {
   assert.match(invoiceMessage({ shopName: 'S', label: 'INV/1', date: '1 Nov', total: 12, items: [{ name: 'X', qty: 1, taxableValue: 12 }] }), /Total: ₹12\.00/);
   assert.match(paymentReminder({ language: 'hinglish', shopName: 'S', customerName: 'R', amount: 5 }), /baaki ₹5\.00/);
 });
+
+test('today follows the shop time zone, not the server clock', async () => {
+  const { localDate } = await import('../lib/today.js');
+  // 00:30 on 21 Dec in India is still 20 Dec in UTC: the bill belongs to 21 Dec.
+  assert.equal(localDate(new Date('2026-12-20T19:00:00Z'), 'Asia/Kolkata'), '2026-12-21');
+  assert.equal(localDate(new Date('2026-12-20T18:00:00Z'), 'Asia/Kolkata'), '2026-12-20');
+  assert.equal(localDate(new Date('2026-12-20T19:00:00Z'), 'UTC'), '2026-12-20');
+});
