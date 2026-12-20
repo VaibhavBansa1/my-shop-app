@@ -8,7 +8,11 @@ export const amount = (n) => inr.format(n ?? 0);
 export const qty = (n) => new Intl.NumberFormat('en-IN', { maximumFractionDigits: 3 }).format(n ?? 0);
 const df = new Intl.DateTimeFormat('en-IN', { day: '2-digit', month: 'short', year: 'numeric', timeZone: 'UTC' });
 export const date = (d) => (d ? df.format(new Date(`${String(d).slice(0, 10)}T00:00:00Z`)) : '');
-export const today = () => new Date().toISOString().slice(0, 10);
+/** Local calendar date YYYY-MM-DD (not UTC: a sale at 1 am IST belongs to today). */
+export const today = () => {
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+};
 export const monthStart = () => `${today().slice(0, 8)}01`;
 export const VOUCHER_TYPES = {
   sales: 'Sales', purchase: 'Purchase', receipt: 'Receipt', payment: 'Payment', contra: 'Contra',

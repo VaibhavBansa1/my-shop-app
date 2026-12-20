@@ -149,6 +149,9 @@ test('reports: trial balance ties, P&L and balance sheet balance, cancel exclude
   assert.equal(st.closing, sale.total - 1000);
   const dash = await R.dashboard(db);
   assert.ok(typeof dash.cashAndBank === 'number');
+  // The dashboard's "today" is the shop's day (SCHEDULE_TZ, default Asia/Kolkata), not the server's UTC date.
+  const { localDate } = await import('../lib/today.js');
+  assert.equal(dash.date, localDate());
 });
 
 test('balance sheet shows difference when opening balances do not tie', async () => {
