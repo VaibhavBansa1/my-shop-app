@@ -112,7 +112,7 @@ All of these were problems inside one business (a cashier doing more than a cash
 | O-04 | **Signed image URLs** work for anyone who has them until they expire (they rotate daily). | Needed for CDN caching. | Do not paste image links publicly. |
 | O-05 | **Fixed.** Reminder limits now reserve before sending (`reserveAttempt`), so parallel clicks cannot pass 3 per customer per day; a failed email does not use up the allowance. | — | `gaps.test.js` |
 | O-06 | **Fixed (cookie).** Production uses the `__Host-sid` cookie (HTTPS only, this host only, no sub-domain injection); `COOKIE_HOST_PREFIX=0` only for testing a production build over plain HTTP. Inline styles in the CSP remain (no scripts). | — | `gaps.test.js` |
-| O-07 | Expo **build tooling** shows 12 *moderate* `npm audit` advisories (`glob`, `minimatch` inside `@expo/cli` / `@expo/config`). | These run on the developer's computer while building, not inside the app on the phone. `npm audit fix --force` would downgrade to Expo 51 (wrong). | Update when Expo ships patched versions (`npx expo install --fix`). The web app has **0** advisories. |
+| O-07 | Expo **build tooling** shows 3 *moderate* `npm audit` advisories (`minimatch` inside `@expo/fingerprint`). On 2026-12-20 `npm audit fix` (no `--force`) cleared a critical `cross-spawn` and a high `ws` advisory, moving `expo` to 58.0.26 and `expo-constants` to 58.0.16 within SDK 58. | These run on the developer's computer while building, not inside the app on the phone. `npm audit fix --force` would downgrade to an older Expo SDK (wrong). | Update when Expo ships patched versions (`npx expo install --fix`). |
 
 ## Load run (bounded)
 
