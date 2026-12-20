@@ -137,8 +137,8 @@ None of the round 1 or round 2 problems were caused by a library bug. All were i
 configuration. The note below needs no upstream issue, since the advisories are already public. It is kept
 here for whoever updates Expo:
 
-> **Expo CLI pulls vulnerable `glob`/`minimatch` versions (dev tooling only).**
-> - Reproduce: `cd mobile && npm audit --omit=dev`, which lists GHSA-g3hv-75wg-m249 (minimatch ReDoS) and the
->   `glob` AbortSignal advisory through `@expo/cli`, `@expo/config` and `@expo/fingerprint`.
+> **Expo tooling pulls a vulnerable `minimatch` version (dev tooling only).**
+> - Reproduce: `cd mobile && npm audit`, which lists GHSA-g3hv-75wg-m249 (minimatch ReDoS) through
+>   `@expo/fingerprint`. Since 2026-12-20 the earlier `glob` advisory via `@expo/cli` and `@expo/config` is gone.
 > - Impact: developer machine or CI only, and only with attacker-controlled glob patterns.
 > - Suggested fix: Expo bumps `glob`/`minimatch` in its next SDK patch. Track it and run `npx expo install --fix`.
