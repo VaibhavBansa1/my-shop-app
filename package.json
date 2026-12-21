@@ -5,7 +5,7 @@
   "type": "module",
   "description": "Multi-tenant Tally-style accounting, inventory and GST billing for shops (Next.js + PostgreSQL).",
   "engines": {
-    "node": ">=20"
+    "node": ">=22.13"
   },
   "scripts": {
     "dev": "next dev",
@@ -23,7 +23,6 @@
   },
   "dependencies": {
     "@aws-sdk/client-s3": "^3.1161.0",
-    "@confluentinc/kafka-javascript": "^1.11.0",
     "@tesseract.js-data/eng": "^1.0.0",
     "bullmq": "^6.5.3",
     "ioredis": "^6.0.0",
@@ -36,5 +35,8 @@
     "sharp": "^0.35.5",
     "tesseract.js": "^7.0.0",
     "zod": "^4.6.7"
+  },
+  "optionalDependencies": {
+    "@confluentinc/kafka-javascript": "^1.11.0"
   }
 }
