@@ -24,7 +24,7 @@ export default function Welcome() {
   async function haveServer() { await setMode('server'); await session.refresh(); router.replace('/login'); }
 
   return (
-    <Screen>
+    <Screen top>
       <ScrollView contentContainerStyle={{ padding: 16 }} keyboardShouldPersistTaps="handled">
         <T h1 style={{ marginBottom: 4 }}>My Shop</T>
         <T muted style={{ marginBottom: 16 }}>Billing, stock and accounts for your shop. Works fully without internet.</T>

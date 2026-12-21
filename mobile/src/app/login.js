@@ -30,7 +30,7 @@ export default function Login() {
   }
 
   return (
-    <Screen>
+    <Screen top>
       <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={{ flex: 1 }}>
         <ScrollView contentContainerStyle={{ padding: 16 }} keyboardShouldPersistTaps="handled">
           <T h1 style={{ marginBottom: 4 }}>My Shop</T>

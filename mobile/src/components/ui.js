@@ -12,9 +12,10 @@ const dark = { bg: '#0d1117', surface: '#151b23', line: '#2a313c', ink: '#f0f3f6
 
 export function useTheme() { return useColorScheme() === 'dark' ? dark : light; }
 
-export function Screen({ children }) {
+// `top` is for screens with no header bar of their own (welcome, lock): keeps them clear of the status bar.
+export function Screen({ children, top }) {
   const t = useTheme();
-  return <SafeAreaView edges={['bottom']} style={{ flex: 1, backgroundColor: t.bg }}>{children}</SafeAreaView>;
+  return <SafeAreaView edges={top ? ['top', 'bottom'] : ['bottom']} style={{ flex: 1, backgroundColor: t.bg }}>{children}</SafeAreaView>;
 }
 
 export function T({ style, muted, h1, h2, small, bold, children, ...rest }) {

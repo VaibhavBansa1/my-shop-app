@@ -50,7 +50,8 @@ This file lets anyone (you on your PC, or a new Claude session) continue the wor
 - Verified on a Windows PC: engine and parity tests, full server tests (118 of 121 pass, 2 skipped; the one
   failure, the report-cache test, uses a UTC date and fails when run in India after midnight, unrelated to
   this change), mobile tests (11), `expo-doctor` 20/20, Android bundle.
-- **Not yet verified:** running on an emulator or real phone; `npm run build` and `npm run smoke`.
+- **Verified on an Android 15 emulator (airplane mode on):** first start, create business, add item, sell with GST, restart keeps data, save backup, restore as a new business (same totals), damaged file refused, PIN lock after a minute in the background, wrong PIN refused.
+- **Not yet verified:** a real phone; `npm run build` and `npm run smoke`; the status-bar spacing fix on the welcome, login and lock screens (see MANUAL_TESTING); Share / print PDF offline.
 - Not built: sync with a server (optional, later), biometric unlock, encryption at rest (SQLCipher),
   reminders/photos/notifications/AI offline.
 - Windows note: `scripts/migrate.mjs` now uses `fileURLToPath` so migrations run on Windows.

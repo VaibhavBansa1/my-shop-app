@@ -34,9 +34,9 @@ export default function LockGate({ children }) {
   }
 
   if (state === 'open') return children;
-  if (state === 'checking') return <Screen />;
+  if (state === 'checking') return <Screen top />;
   return (
-    <Screen>
+    <Screen top>
       <Card style={{ margin: 16 }}>
         <T h2 style={{ marginBottom: 8 }}>My Shop is locked</T>
         {msg && <ErrorNote error={{ message: msg }} />}
