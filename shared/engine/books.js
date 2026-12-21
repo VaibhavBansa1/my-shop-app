@@ -541,9 +541,11 @@ export class Books {
   }
 
   listVouchers({ type, from, to, party, limit = 100, offset = 0 } = {}) {
+    const idx = new Map(this.state.vouchers.map((v, i) => [v.id, i]));
     const rows = this.state.vouchers.filter((v) => (!type || v.type === type) && (!from || v.date >= from) && (!to || v.date <= to)
       && (!party || v.partyLedgerId === party));
-    rows.sort((a, b) => (a.date === b.date ? (a.createdAt < b.createdAt ? 1 : a.createdAt > b.createdAt ? -1 : 0) : (a.date < b.date ? 1 : -1)));
+    // Newest first; bills saved in the same instant keep their saving order (later one first), like the server.
+    rows.sort((a, b) => (a.date === b.date ? (a.createdAt < b.createdAt ? 1 : a.createdAt > b.createdAt ? -1 : idx.get(b.id) - idx.get(a.id)) : (a.date < b.date ? 1 : -1)));
     const lim = Math.min(Number(limit) || 100, 500); const off = Math.max(Number(offset) || 0, 0);
     return rows.slice(off, off + lim).map((v) => this.mapVoucher(v));
   }
