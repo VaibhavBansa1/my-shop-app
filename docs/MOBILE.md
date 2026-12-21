@@ -1,9 +1,24 @@
 # Android app (Expo)
 
-Folder: `mobile/`. Expo SDK 58, React Native 0.88, Expo Router. Talks to the same server as the website.
+Folder: `mobile/`. Expo SDK 58, React Native 0.88, Expo Router.
+
+**Works offline by default.** The books are stored on the phone (SQLite) and every screen below works with no
+internet and no server. A My Shop server is optional (More → Server) and is not needed. See
+[ADR-0011](adr/0011-offline-first-phone-app.md). Sync between phone and server is not built yet.
+
+## Offline mode
+- First start: enter your name, then create your business. No account, email or password.
+- **Backup & restore** (More): saves one JSON file with the whole business (share it to a pen drive, WhatsApp,
+  email). Restoring adds it as a *new* business and never overwrites; a damaged or edited file is refused.
+- **App lock** (More): optional 4 to 8 digit PIN, asked at start and after a minute in the background; wrong
+  tries wait 30 s, 1 min, 2 min… up to 15 min. Forgot the PIN: reinstall and restore from a backup.
+- Scanning: with the installed app (not Expo Go) the text is read on the phone and parsed on the phone.
+- Needs a server, so shows "needs a server" offline: reminders, item photos, notifications, AI summary.
+- Code: `mobile/src/data/` (local backend and SQLite store), `shared/engine/` (accounting rules).
+- Storage is private to the app (`allowBackup: false`), not encrypted at rest yet (SQLCipher is a possible next step).
 
 ## What it does
-- Sign in / create account, choose or create a business (all businesses you belong to).
+- Sign in / create account (server mode), choose or create a business (all businesses you belong to).
 - **Home:** today's and this month's sales, cash & bank, stock value, low stock.
 - **Sell:** pick customer (or cash), add items, live GST total computed with the *same* code as the
   server (`shared/gst.js`), save, then share the bill as a PDF (WhatsApp, email, print).
@@ -79,5 +94,6 @@ The root `npm run smoke` also replays the app's API calls (bearer sign-up, sale,
 ## Known limits
 - `npm audit` in `mobile/` reports moderate issues in Expo's **build tooling** (minimatch via the CLI),
   not in code shipped inside the app. Re-check after Expo patch releases.
-- No offline mode yet (planned: queue sales offline; vouchers are append-only which keeps sync simple).
+- Offline books are loaded into memory when a business is opened; not yet measured on a real phone with very large books.
+- No sync yet (planned, optional): vouchers are append-only, which keeps it simple.
 - Dates are typed as YYYY-MM-DD in two screens; a date picker is a planned polish item.

@@ -212,3 +212,16 @@ recognition) and pre-fills a purchase for you to check. The photo is not stored.
 **Shop summary (AI)** — Optional. A language model turns your report figures into a few plain sentences in
 English, Hindi or Hinglish. It can run on your own computer (Ollama, LM Studio) or a cloud service (Groq,
 OpenRouter…). It never changes your books.
+
+## Offline use
+
+**Works on this phone (offline mode)** — Your books are stored on the phone itself, so billing, stock and
+reports work with no internet and no server. This is how the app starts.
+
+**Server (optional)** — A My Shop server lets the website and several devices share the same books. The phone
+app does not need one.
+
+**Backup file** — One file holding a whole business, saved from More → Backup & restore. Restoring adds it as
+a new business and never replaces one already on the phone.
+
+**App lock** — An optional PIN asked when the app opens, so a borrowed phone cannot show your books.

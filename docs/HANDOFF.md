@@ -1,6 +1,6 @@
 # Handoff — status and next steps
 
-_Last updated: 2026-11-02. Branch: `claude/zealous-hamilton-jccxrq`._
+_Last updated: 2026-12-21. Branch: `feature/offline-first-mobile` (not merged)._
 
 This file lets anyone (you on your PC, or a new Claude session) continue the work.
 
@@ -42,6 +42,19 @@ This file lets anyone (you on your PC, or a new Claude session) continue the wor
 - Checks: `npm test`, `npx expo-doctor` (20/20), `npx expo export --platform android` bundles.
 - Not yet run on a physical phone (no Android SDK in the cloud container) — see MANUAL_TESTING.md.
 
+**Offline phone app (branch `feature/offline-first-mobile`)**
+- The Android app now works with no server (default): local SQLite books, `shared/engine/` accounting
+  engine, first-run setup, backup/restore file, optional PIN lock, offline invoice-text parsing. ADR-0011.
+- **Rule: any change to voucher, GST, stock or report rules in `lib/services/*.js` must also be made in
+  `shared/engine/*.js`.** `test/engine-parity.test.js` (needs Postgres) fails when they disagree.
+- Verified on a Windows PC: engine and parity tests, full server tests (118 of 121 pass, 2 skipped; the one
+  failure, the report-cache test, uses a UTC date and fails when run in India after midnight, unrelated to
+  this change), mobile tests (11), `expo-doctor` 20/20, Android bundle.
+- **Not yet verified:** running on an emulator or real phone; `npm run build` and `npm run smoke`.
+- Not built: sync with a server (optional, later), biometric unlock, encryption at rest (SQLCipher),
+  reminders/photos/notifications/AI offline.
+- Windows note: `scripts/migrate.mjs` now uses `fileURLToPath` so migrations run on Windows.
+
 **Docs:** ARCHITECTURE, DATABASE, SECURITY, API, MOBILE, OCR, MANUAL_TESTING, ADRs 0001–0007.
 **CI:** `.github/workflows/ci.yml` runs server tests + audit + build, and mobile tests + doctor + bundle.
 
@@ -56,7 +69,7 @@ To keep going with Claude Code locally: *"Read docs/HANDOFF.md and continue with
 ## Backlog (suggested order)
 1. Owner decisions in docs/MANUAL_TESTING.md (package id, server URL, open sign-up, legal pages).
 2. Configure real email (docs/EMAIL.md) and test AI with your Ollama (docs/AI.md).
-4. Mobile: edit stock items, date picker, offline queue for sales, CSV share.
+4. Mobile: edit stock items, date picker, CSV share. (Offline books are done; optional sync with a server is next.)
 5. Tally XML export; importing data from Tally/Excel (CSV and JSON backup exports are done).
 6. Done: e-invoice JSON (schema 1.1) per bill and per period. Next: live IRP/GSP connection for IRN + signed QR
    (needs the business's GSP credentials), e-way bill.

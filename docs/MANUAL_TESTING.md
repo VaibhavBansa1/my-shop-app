@@ -70,7 +70,22 @@ These need your judgement; the code works either way.
    and text; "Last reminded … by whatsapp" appears. Try the 4th reminder the same day → refused.
 6. Phone: More shows a badge with the unread count; customer ledger → Send payment reminder → WhatsApp.
 
-## Android app
+## Android app: offline mode (default)
+1. Fresh install → asks for your name only → create a business (try with a GSTIN and without).
+2. Turn on **airplane mode** and keep it on for this whole list.
+3. Stock → + New item with opening quantity → Sell → cash bill with 2 items → total is right → Share PDF.
+4. Open that bill → Correct this bill → original shows cancelled. Stock count goes down only once.
+5. Receive money / Pay expense → appear in Vouchers. Customers & suppliers → add one → ledger statement.
+6. Reports: Profit & loss, GST, dues and stock show the same figures you expect from steps 3 to 5.
+7. Close the app fully and reopen → everything is still there.
+8. More → Backup & restore → Save backup → keep the file → delete the business is not offered; instead
+   install on a second phone (or clear app data), open → Switch business → Restore from a backup file → same numbers.
+9. More → App lock → set a PIN → close and reopen → asks for the PIN; 5 wrong tries make it wait.
+10. Scan purchase invoice (installed app, not Expo Go) → text is read on the phone → draft → save.
+11. Reminders / item photo / AI summary show a plain "needs a server" message, no crash.
+12. More → Server (optional) → "Work on this phone" is the default; nothing asks for a server.
+
+## Android app (server mode)
 1. Build: `cd mobile && npx expo run:android` (or EAS preview APK). Set Server to your PC's address.
 2. Sign in with the website account → pick the business → Home numbers match the website.
 3. Sell → cash bill with 2 items → total matches what the website shows for the same items → Share PDF
