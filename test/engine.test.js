@@ -126,3 +126,24 @@ test('every change is reported to onChange once, and a failed change reports not
   assert.throws(() => b.createItem({ name: 'A', unitId: unit }), /already exists/);
   assert.equal(ops.length, 1);
 });
+
+test('backup round trip keeps the books identical; a damaged backup is refused', async () => {
+  const { makeBackup, readBackup } = await import('../shared/engine/backup.js');
+  const { b, item, cust } = shop();
+  b.createVoucher({ type: 'sales', date: '2026-08-15', partyLedgerId: cust.id, items: [{ stockItemId: item.id, qty: '2', rate: '100' }] });
+  const text = JSON.stringify(makeBackup(b.state, NOW));
+  const back = new Books(readBackup(text), { newId, now: () => NOW });
+  assert.deepEqual(runReport(back, 'trial-balance'), runReport(b, 'trial-balance'));
+  assert.equal(back.createVoucher({ type: 'sales', date: '2026-08-16', items: [{ stockItemId: item.id, qty: '1', rate: '10' }] }).number, 2);
+  assert.throws(() => readBackup('nope'), /not a My Shop backup/);
+  const bad = JSON.parse(text); bad.state.vouchers[0].entries[0].amount += 1;
+  assert.throws(() => readBackup(JSON.stringify(bad)), /does not balance/);
+});
+
+test('invoice text becomes a purchase draft matched to your items', async () => {
+  const { draftFromText } = await import('../shared/engine/ocrDraft.js');
+  const { b } = shop();
+  const d = draftFromText(b, 'TAX INVOICE\nInvoice No: AB-12\nSoap 3401 2 pcs 60.00 120.00\nTotal 141.60');
+  assert.ok(Array.isArray(d.items));
+  assert.equal(d.ocr.engine, 'device');
+});

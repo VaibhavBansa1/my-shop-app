@@ -1,6 +1,9 @@
 import { useEffect, useState } from 'react';
 import { ScrollView } from 'react-native';
 import { router } from 'expo-router';
+import { File } from 'expo-file-system';
+import * as DocumentPicker from 'expo-document-picker';
+import { getBackend } from '../data/index.js';
 import { STATE_LIST } from '../../../shared/states.js';
 import { isValidGstin } from '../../../shared/gstin.js';
 import { api } from '../lib/api.js';
@@ -26,6 +29,16 @@ export default function Orgs() {
     Promise.all(s.orgs.map((o) => api.get(`/orgs/${o.id}/reports/dashboard`).then((d) => [o.id, d]).catch(() => [o.id, null])))
       .then((p) => setOverview(Object.fromEntries(p)));
   }, [s.orgs]);
+  async function restoreFile() {
+    setError(null);
+    try {
+      const r = await DocumentPicker.getDocumentAsync({ type: ['application/json', 'text/*', '*/*'], copyToCacheDirectory: true });
+      if (r.canceled) return;
+      const org = await getBackend().restore(await new File(r.assets[0].uri).text());
+      await s.refresh();
+      await open(org.id);
+    } catch (e) { setError(e); }
+  }
   async function create() {
     setBusy(true); setError(null);
     try {
@@ -54,7 +67,7 @@ export default function Orgs() {
               right="›" onPress={() => open(o.id)} />)}
           </Card>
         )}
-        {s.orgs.length === 0 && <T muted style={{ marginBottom: 12 }}>You don’t have a business yet. Create one, or ask your employer to invite your email and sign in again.</T>}
+        {s.orgs.length === 0 && <T muted style={{ marginBottom: 12 }}>{s.local ? 'Create your first business. It is stored on this phone.' : 'You don’t have a business yet. Create one, or ask your employer to invite your email and sign in again.'}</T>}
         {!creating ? <Button kind="secondary" title="+ Create a new business" onPress={() => setCreating(true)} /> : (
           <Card>
             <T h2 style={{ marginBottom: 10 }}>New business</T>
@@ -69,7 +82,7 @@ export default function Orgs() {
             <Button title="Create" onPress={create} busy={busy} disabled={!f.name.trim() || gstinBad} />
           </Card>
         )}
-        <Button kind="secondary" title="Sign out" onPress={async () => { await s.logout(); router.replace('/login'); }} style={{ marginTop: 12 }} />
+        {s.local ? <Button kind="secondary" title="Restore from a backup file" onPress={restoreFile} style={{ marginTop: 12 }} /> : <Button kind="secondary" title="Sign out" onPress={async () => { await s.logout(); router.replace('/login'); }} style={{ marginTop: 12 }} />}
       </ScrollView>
     </Screen>
   );

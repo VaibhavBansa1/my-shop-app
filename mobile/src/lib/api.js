@@ -2,6 +2,7 @@
 // kept in SecureStore (Android Keystore / iOS Keychain), never in plain storage.
 import * as SecureStore from 'expo-secure-store';
 import { getServerUrl } from './config.js';
+import { getMode } from './mode.js';
 
 const TOKEN_KEY = 'myshop.token';
 const TIMEOUT_MS = 30_000;
@@ -18,11 +19,26 @@ export class ApiError extends Error {
 let onUnauthorized = () => {};
 export function setUnauthorizedHandler(fn) { onUnauthorized = fn; }
 
-export const getToken = () => SecureStore.getItemAsync(TOKEN_KEY);
+export async function getToken() {
+  // Offline mode has no token: being set up on this phone is the sign-in.
+  if ((await getMode()) === 'local') return (await (await import('../data/index.js')).getStore().getUser()) ? 'local' : null;
+  return SecureStore.getItemAsync(TOKEN_KEY);
+}
 export const saveToken = (t) => SecureStore.setItemAsync(TOKEN_KEY, t, { keychainAccessible: SecureStore.WHEN_UNLOCKED_THIS_DEVICE_ONLY });
 export const clearToken = () => SecureStore.deleteItemAsync(TOKEN_KEY);
 
+async function localRequest(path, { method, body, query, raw, headers }) {
+  if (raw) throw new ApiError(501, { error: { code: 'needs_server', message: 'This needs a server, and the app is working offline.' } });
+  const { getBackend } = await import('../data/index.js');
+  try { return await getBackend().handle(method, path, { query, body, headers }); } catch (e) {
+    if (e instanceof ApiError) throw e;
+    if (typeof e?.status === 'number') throw new ApiError(e.status, { error: { code: e.code, message: e.message, details: e.details } });
+    throw e;
+  }
+}
+
 async function request(path, { method = 'GET', body, query, raw, contentType, timeout = TIMEOUT_MS, headers: extra } = {}) {
+  if ((await getMode()) === 'local') return localRequest(path, { method, body, query, raw, headers: extra ?? {} });
   const base = await getServerUrl();
   if (!base) throw new ApiError(0, null, 'Set the server address first (More → Server).');
   let url = `${base}/api/v1${path}`;

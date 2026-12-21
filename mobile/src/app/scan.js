@@ -19,7 +19,7 @@ export default function Scan() {
     return { items: i.items.filter((x) => x.isActive), units: u.units, groups: g.groups };
   }, [org.id]);
   const [photo, setPhoto] = useState(null);
-  const [engine, setEngine] = useState(deviceOcrAvailable() ? 'device' : 'server');
+  const [engine, setEngine] = useState(deviceOcrAvailable() || s?.local !== false ? 'device' : 'server');
   const [draft, setDraft] = useState(null);
   const [lines, setLines] = useState([]);       // editable copy of draft items
   const [head, setHead] = useState({ date: today(), reference: '', supplierName: '' });
@@ -107,8 +107,8 @@ export default function Scan() {
         {!draft && (
           <Card>
             <T style={{ marginBottom: 10 }}>Photograph a supplier’s GST invoice. We read it and fill a purchase for you to check before saving. Photos are not stored.</T>
-            <Chips options={[['device', 'Read on phone'], ['server', 'Read on server']]} value={engine} onChange={setEngine} />
-            {engine === 'device' && !deviceOcrAvailable() && <Note kind="warn">On-phone reading is not available in this build; the server will read it instead.</Note>}
+            {!s.local && <Chips options={[['device', 'Read on phone'], ['server', 'Read on server']]} value={engine} onChange={setEngine} />}
+            {engine === 'device' && !deviceOcrAvailable() && <Note kind="warn">{s.local ? 'On-phone reading is not available in this build (it needs the installed app, not Expo Go). You can still enter the purchase by hand.' : 'On-phone reading is not available in this build; the server will read it instead.'}</Note>}
             <View style={{ flexDirection: 'row', gap: 8 }}>
               <Button title="📷 Take photo" onPress={() => pick(true)} busy={busy} style={{ flex: 1 }} />
               <Button kind="secondary" title="Choose photo" onPress={() => pick(false)} disabled={busy} style={{ flex: 1 }} />

@@ -2,12 +2,13 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import * as SecureStore from 'expo-secure-store';
 import { api, getToken, logout as apiLogout, setUnauthorizedHandler } from './api.js';
+import { getMode } from './mode.js';
 
 const ORG_KEY = 'myshop.orgId';
 const SessionContext = createContext(null);
 
 export function SessionProvider({ children }) {
-  const [state, setState] = useState({ ready: false, user: null, orgs: [], org: null, verification: 'off' });
+  const [state, setState] = useState({ ready: false, user: null, orgs: [], org: null, verification: 'off', local: true });
 
   const loadOrg = useCallback(async (orgId) => {
     if (!orgId) return null;
@@ -15,17 +16,18 @@ export function SessionProvider({ children }) {
   }, []);
 
   const refresh = useCallback(async () => {
+    const local = (await getMode()) === 'local';
     const token = await getToken();
-    if (!token) { setState({ ready: true, user: null, orgs: [], org: null }); return; }
+    if (!token) { setState({ ready: true, user: null, orgs: [], org: null, local }); return; }
     try {
       const me = await api.get('/me');
       const saved = await SecureStore.getItemAsync(ORG_KEY);
       const pick = me.orgs.find((o) => o.id === saved) ?? (me.orgs.length === 1 ? me.orgs[0] : null);
       const org = pick ? await loadOrg(pick.id) : null;
       if (org) org.flags = await api.get(`/orgs/${org.id}/flags`).catch(() => ({}));
-      setState({ ready: true, user: me.user, orgs: me.orgs, org, verification: me.verification ?? 'off' });
+      setState({ ready: true, user: me.user, orgs: me.orgs, org, verification: me.verification ?? 'off', local });
     } catch {
-      setState({ ready: true, user: null, orgs: [], org: null });
+      setState({ ready: true, user: null, orgs: [], org: null, local });
     }
   }, [loadOrg]);
 

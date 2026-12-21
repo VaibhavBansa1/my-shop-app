@@ -22,7 +22,7 @@ export default function TabsLayout() {
     return () => { alive = false; clearInterval(timer); };
   }, [orgId]);
   if (!s.ready) return <Screen><Loading /></Screen>;
-  if (!s.user) return <Redirect href="/login" />;
+  if (!s.user) return <Redirect href="/" />;
   if (!s.org) return <Redirect href="/orgs" />;
   return (
     <Tabs screenOptions={{
