@@ -3,6 +3,7 @@
 import { readdir, readFile } from 'node:fs/promises';
 import { createHash } from 'node:crypto';
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import pg from 'pg';
 
 const url = process.env.DATABASE_OWNER_URL;
@@ -11,7 +12,7 @@ if (!url) {
   process.exit(1);
 }
 
-const dir = path.join(path.dirname(new URL(import.meta.url).pathname), '..', 'db', 'migrations');
+const dir = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'db', 'migrations');
 const client = new pg.Client({ connectionString: url });
 await client.connect();
 try {
