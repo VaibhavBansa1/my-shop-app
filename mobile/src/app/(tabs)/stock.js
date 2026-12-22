@@ -30,8 +30,8 @@ export default function Stock() {
         keyExtractor={(i) => i.id}
         refreshControl={<RefreshControl refreshing={list.loading && !!list.data} onRefresh={list.reload} />}
         ListHeaderComponent={<View>
-          <TextInput value={q} onChangeText={setQ} placeholder="Search items…" placeholderTextColor={t.muted}
-            style={{ minHeight: 44, borderWidth: 1, borderColor: t.line, borderRadius: 10, paddingHorizontal: 12, color: t.ink, backgroundColor: t.surface, marginBottom: 10 }} />
+          <TextInput value={q} onChangeText={setQ} placeholder="Search items…" placeholderTextColor={t.muted} accessibilityLabel="Search items"
+            style={{ minHeight: 52, borderWidth: 1, borderColor: t.border, borderRadius: 10, paddingHorizontal: 12, fontSize: 18, color: t.ink, backgroundColor: t.surface, marginBottom: 10 }} />
           <Chips options={[['all', 'All items'], ['low', 'Low stock']]} value={filter} onChange={setFilter} />
           {s.can('masters.write') && <Button kind="secondary" title="+ New item" onPress={() => router.push('/item-new')} style={{ marginBottom: 10 }} />}
           <ErrorNote error={list.error} />

@@ -4,8 +4,9 @@ import { api } from '../../lib/api.js';
 import { Text } from 'react-native';
 import { useSession } from '../../lib/session.js';
 import { Loading, Screen, useTheme } from '../../components/ui.js';
+import { SIZE } from '../../components/theme.js';
 
-const icon = (glyph) => ({ color }) => <Text style={{ color, fontSize: 20 }}>{glyph}</Text>;
+const icon = (glyph) => ({ color }) => <Text importantForAccessibility="no" allowFontScaling={false} style={{ color, fontSize: 22 }}>{glyph}</Text>;
 
 export default function TabsLayout() {
   const s = useSession();
@@ -27,7 +28,8 @@ export default function TabsLayout() {
   return (
     <Tabs screenOptions={{
       tabBarActiveTintColor: t.brand, tabBarInactiveTintColor: t.muted,
-      tabBarStyle: { backgroundColor: t.surface, borderTopColor: t.line },
+      tabBarStyle: { backgroundColor: t.surface, borderTopColor: t.border, borderTopWidth: 1, minHeight: 64 },
+      tabBarLabelStyle: { fontSize: SIZE.tab, fontWeight: '600', paddingBottom: 4 }, tabBarAllowFontScaling: true,
       headerStyle: { backgroundColor: t.surface }, headerTintColor: t.ink, sceneStyle: { backgroundColor: t.bg },
     }}>
       <Tabs.Screen name="home" options={{ title: s.org.name, tabBarLabel: 'Home', tabBarIcon: icon('⌂') }} />

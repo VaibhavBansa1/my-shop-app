@@ -5,7 +5,7 @@ import { View } from 'react-native';
 import { nameError, numberError, phoneError } from '../../../shared/fields.js';
 import { api } from '../lib/api.js';
 import { useSession } from '../lib/session.js';
-import { Button, Chips, ErrorNote, Field, T } from './ui.js';
+import { Button, Chips, Cols, ErrorNote, Field, T } from './ui.js';
 
 const GST_RATES = [['0', '0%'], ['5', '5%'], ['12', '12%'], ['18', '18%'], ['28', '28%'], ['40', '40%']];
 
@@ -36,10 +36,10 @@ export function QuickParty({ kind, onCreated, onCancel }) {
       <Field label="Name" kind="single" value={f.name} onChangeText={(v) => setF({ ...f, name: v })} maxLength={120} error={nameErr} />
       <Field label="Phone (optional)" kind="phone" value={f.phone} onChangeText={(v) => setF({ ...f, phone: v })} error={phoneErr} />
       <T muted small style={{ marginBottom: 10 }}>{`GSTIN and address can be added later under More, Customers and suppliers. The ${word} is taken as being in your state.`}</T>
-      <View style={{ flexDirection: 'row', gap: 8 }}>
+      <Cols>
         <Button title={`Save ${word}`} onPress={save} busy={busy} disabled={!f.name.trim() || !!nameErr || !!phoneErr} style={{ flex: 1 }} />
         <Button kind="secondary" title="Back" onPress={onCancel} style={{ flex: 1 }} />
-      </View>
+      </Cols>
     </View>
   );
 }
@@ -74,15 +74,15 @@ export function QuickItem({ onCreated, onCancel }) {
       <Field label="Item name" kind="single" value={f.name} onChangeText={(v) => setF({ ...f, name: v })} maxLength={160} error={err.name} />
       <T muted small style={{ marginBottom: 4 }}>GST rate</T>
       <Chips options={GST_RATES} value={f.gstRate} onChange={(v) => setF({ ...f, gstRate: v })} />
-      <View style={{ flexDirection: 'row', gap: 8 }}>
+      <Cols>
         <Field style={{ flex: 1 }} label="Sale price" hint="Before GST" kind="decimal" value={f.salePrice} onChangeText={(v) => setF({ ...f, salePrice: v })} error={err.sale} />
         <Field style={{ flex: 1 }} label="Purchase price" kind="decimal" value={f.purchasePrice} onChangeText={(v) => setF({ ...f, purchasePrice: v })} error={err.buy} />
-      </View>
+      </Cols>
       <T muted small style={{ marginBottom: 10 }}>Unit is pieces. HSN code, photo and the rest can be added later under Stock.</T>
-      <View style={{ flexDirection: 'row', gap: 8 }}>
+      <Cols>
         <Button title="Save item" onPress={save} busy={busy} disabled={!units || !unitId || !f.name.trim() || Object.values(err).some(Boolean)} style={{ flex: 1 }} />
         <Button kind="secondary" title="Back" onPress={onCancel} style={{ flex: 1 }} />
-      </View>
+      </Cols>
     </View>
   );
 }

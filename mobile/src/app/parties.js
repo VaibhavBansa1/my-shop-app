@@ -6,7 +6,7 @@ import { isValidGstin } from '../../../shared/gstin.js';
 import { emailError, nameError, numberError, phoneError } from '../../../shared/fields.js';
 import { api } from '../lib/api.js';
 import { useLoad, useSession } from '../lib/session.js';
-import { Button, Card, Chips, ErrorNote, Field, Loading, Picker, Row, Screen, T } from '../components/ui.js';
+import { Button, Card, Chips, ErrorNote, Field, Loading, Picker, Row, Screen, T, Cols } from '../components/ui.js';
 
 export default function Parties() {
   const s = useSession();
@@ -47,10 +47,10 @@ export default function Parties() {
               <Field label="Phone (optional)" kind="phone" value={f.phone} onChangeText={set('phone')} error={phoneErr} />
               <Field label="GSTIN (optional)" value={f.gstin} onChangeText={set('gstin')} autoCapitalize="characters" maxLength={15} error={gstinBad ? 'Check this GSTIN (check digit does not match).' : null} />
               {!f.gstin.trim() && <Picker label="State" value={f.stateCode} onChange={set('stateCode')} options={STATE_LIST.map(([c, n]) => ({ value: c, label: `${c} · ${n}` }))} />}
-              <View style={{ flexDirection: 'row', gap: 8 }}>
+              <Cols>
                 <Button title="Save" onPress={add} busy={busy} disabled={!f.name.trim() || !!nameErr || !!phoneErr || !!gstinBad || !groups.data} style={{ flex: 1 }} />
                 <Button kind="secondary" title="Cancel" onPress={() => setAdding(false)} style={{ flex: 1 }} />
-              </View>
+              </Cols>
             </Card>
           )}
           <ErrorNote error={list.error} />

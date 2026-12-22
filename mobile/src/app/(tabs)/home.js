@@ -4,10 +4,10 @@ import { router, useFocusEffect } from 'expo-router';
 import { api } from '../../lib/api.js';
 import { useLoad, useSession } from '../../lib/session.js';
 import { money, qty } from '../../lib/format.js';
-import { Button, Card, ErrorNote, Loading, Row, Rows, Screen, T } from '../../components/ui.js';
+import { Button, Card, ErrorNote, Cols, Loading, Row, Rows, Screen, T } from '../../components/ui.js';
 
 function Stat({ label, value }) {
-  return <Card style={{ flex: 1, marginBottom: 0 }}><T muted small>{label}</T><T h2 style={{ marginTop: 2 }}>{value}</T></Card>;
+  return <Card style={{ flex: 1 }}><T muted small>{label}</T><T h2 style={{ marginTop: 2 }}>{value}</T></Card>;
 }
 
 export default function Home() {
@@ -27,14 +27,14 @@ export default function Home() {
         <ErrorNote error={d.error} />
         {!d.data ? (d.loading ? <Loading /> : null) : (
           <>
-            <View style={{ flexDirection: 'row', gap: 8, marginBottom: 8 }}>
+            <Cols>
               <Stat label="Sales today" value={money(d.data.today.sales)} />
               <Stat label="This month" value={money(m.sales?.total ?? 0)} />
-            </View>
-            <View style={{ flexDirection: 'row', gap: 8, marginBottom: 12 }}>
+            </Cols>
+            <Cols>
               <Stat label="Cash & bank" value={money(d.data.cashAndBank)} />
               <Stat label="Stock value" value={money(d.data.stockValue)} />
-            </View>
+            </Cols>
             <Card>
               <T h2 style={{ marginBottom: 4 }}>This month</T>
               <Rows>
