@@ -109,11 +109,12 @@ export default function Scan() {
           <Card>
             <T style={{ marginBottom: 10 }}>Photograph a supplier’s GST invoice. We read it and fill a purchase for you to check before saving. Photos are not stored.</T>
             {!s.local && <Chips options={[['device', 'Read on phone'], ['server', 'Read on server']]} value={engine} onChange={setEngine} />}
-            {engine === 'device' && !deviceOcrAvailable() && <Note kind="warn">{s.local ? 'On-phone reading is not available in this build (it needs the installed app, not Expo Go). You can still enter the purchase by hand.' : 'On-phone reading is not available in this build; the server will read it instead.'}</Note>}
+            {engine === 'device' && !deviceOcrAvailable() && <Note kind="warn">{s.local ? 'On-phone reading is not available in this build (it needs the installed app, not Expo Go). You can still enter the purchase by hand with the button below.' : 'On-phone reading is not available in this build; the server will read it instead.'}</Note>}
             <View style={{ flexDirection: 'row', gap: 8 }}>
               <Button title="📷 Take photo" onPress={() => pick(true)} busy={busy} style={{ flex: 1 }} />
               <Button kind="secondary" title="Choose photo" onPress={() => pick(false)} disabled={busy} style={{ flex: 1 }} />
             </View>
+            <Button kind="secondary" title="Enter the purchase by hand" onPress={() => router.replace('/purchase')} disabled={busy} style={{ marginTop: 8 }} />
           </Card>
         )}
         <ErrorNote error={error} />

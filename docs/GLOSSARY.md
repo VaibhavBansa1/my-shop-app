@@ -225,3 +225,5 @@ app does not need one.
 a new business and never replaces one already on the phone.
 
 **App lock** — An optional PIN asked when the app opens, so a borrowed phone cannot show your books.
+
+**Enter a purchase** (title: New purchase) - Type in a supplier's bill by hand, without a photo. Pick a supplier (or leave it as a cash purchase), the supplier's bill number and date, then the items. It records stock coming in, GST you can claim and the amount you owe the supplier.

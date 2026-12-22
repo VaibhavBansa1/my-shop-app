@@ -57,3 +57,13 @@ test('no built-in server address: the shipped placeholder is never used, redirec
   assert.match(read('../src/lib/api.js'), /new URL\(res\.url\)\.origin !== new URL\(base\)\.origin/, 'a redirect to another host is rejected');
   assert.match(read('../src/lib/images.js'), /u\.startsWith\(`\$\{serverUrl\}\/`\)/, 'pictures only from the saved server');
 });
+test('release builds keep the on-phone reader (ML Kit) from being stripped, and a purchase can be typed in by hand', async () => {
+  const { readFileSync } = await import('node:fs');
+  const plugin = readFileSync(new URL('../plugins/mlkit-bundled.js', import.meta.url), 'utf8');
+  assert.match(plugin, /-keep class com\.google\.mlkit\.\*\* \{ \*; \}/);
+  assert.match(plugin, /ComponentRegistrar/);
+  const layout = readFileSync(new URL('../src/app/_layout.js', import.meta.url), 'utf8');
+  assert.match(layout, /name="purchase"/);
+  const more = readFileSync(new URL('../src/app/(tabs)/more.js', import.meta.url), 'utf8');
+  assert.match(more, /Enter a purchase/);
+});

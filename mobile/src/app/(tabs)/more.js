@@ -32,6 +32,7 @@ export default function More() {
         <Section title="Record money">
           {s.can('voucher.create.receipt') && <Row title="Receive money" subtitle="From a customer" right="›" onPress={go('/entry', { type: 'receipt' })} />}
           {s.can('voucher.create.payment') && <Row title="Pay / expense" subtitle="Rent, salary, supplier payment…" right="›" onPress={go('/entry', { type: 'payment' })} />}
+          {s.can('voucher.create.purchase') && <Row title="Enter a purchase" subtitle="Type in a supplier bill by hand" right="›" onPress={go('/purchase')} />}
           {s.can('voucher.create.purchase') && s.on('ocr') && <Row title="Scan purchase invoice" subtitle="Read a supplier bill with the camera" right="›" onPress={go('/scan')} />}
         </Section>
 

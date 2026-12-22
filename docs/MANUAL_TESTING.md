@@ -126,3 +126,12 @@ These need your judgement; the code works either way.
 ## Renaming an item does not change old bills
 1. Make a sale of an item (for example Rice). Open Stock, rename the item to Rice Premium and save.
 2. Open that old sale in Vouchers: the line must still say Rice. A new sale of the item must say Rice Premium.
+
+## Enter a purchase by hand (no photo)
+1. Add a supplier (More, Customers and suppliers, Suppliers, Add).
+2. More, Enter a purchase: choose the supplier, type a bill number, choose an item, quantity 10, rate 80 (GST 5%).
+3. Expected: total 840.00, Save purchase opens the voucher PUR/..., Reports show You owe 840, GST input credit 40, Stock goes up by 10.
+4. Do the same with airplane mode on.
+
+## Scanning works in the installed (release) app
+The installed app shrinks its code. Always test Scan purchase invoice in an installed build too, not only in the development build: a release build once could not start the reader at all (fixed by the keep rules in mobile/plugins/mlkit-bundled.js).
