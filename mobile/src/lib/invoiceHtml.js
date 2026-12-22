@@ -25,7 +25,7 @@ th,td{border-bottom:1px solid #ddd;padding:6px 4px;text-align:left}th{font-size:
 </head><body>
 <div class="top"><div>${logoUrl ? `<img src="${esc(logoUrl)}" alt="" style="max-height:56px;max-width:200px;margin-bottom:6px">` : ''}<h1>${esc(org.legalName || org.name)}</h1>${org.address ? `<div class="muted">${esc(org.address)}</div>` : ''}${org.gstin ? `<div class="muted">GSTIN ${esc(org.gstin)}</div>` : ''}</div>
 <div style="text-align:right"><h2>${esc(title)}</h2><div><b>${esc(v.label)}</b></div><div class="muted">${esc(date(v.date))}</div></div></div>
-${v.partyName ? `<p>Bill to: <b>${esc(v.partyName)}</b>${v.placeOfSupply ? ` · Place of supply ${esc(v.placeOfSupply)}` : ''}</p>` : ''}
+${v.paidBy === 'upi' ? '<p>Paid by: <b>UPI</b></p>' : v.partyName ? `<p>Bill to: <b>${esc(v.partyName)}</b>${v.placeOfSupply ? ` · Place of supply ${esc(v.placeOfSupply)}` : ''}</p>` : ''}
 ${v.status === 'cancelled' ? '<p style="color:#b91c1c"><b>CANCELLED</b></p>' : ''}
 <table><thead>${head}</thead><tbody>${rows}</tbody></table>
 <div class="tot">${isInvoice ? `<div><span>Taxable value</span><span>${esc(money(v.taxableTotal))}</span></div>${v.taxTotal ? `<div><span>GST</span><span>${esc(money(v.taxTotal))}</span></div>` : ''}${v.roundOff ? `<div><span>Round off</span><span>${esc(money(v.roundOff))}</span></div>` : ''}` : ''}

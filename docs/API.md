@@ -99,6 +99,8 @@ Accounting voucher (receipt, payment, contra, journal):
 { "type": "receipt", "date": "2026-11-01",
   "entries": [ { "ledgerId": "<cash>", "debit": "500" }, { "ledgerId": "<customer>", "credit": "500" } ] }
 ```
+**Cash or UPI (sales only):** a sale with no `partyLedgerId` may add `"payMode": "upi"` (or `"cash"`, the default). UPI posts the money to a system bank ledger (code `bank`, named "Bank (UPI)", under Bank Accounts), made the first time it is needed, so no set-up is required. `payMode` with a customer, or on any other voucher type, is refused with 400. Every voucher answers with `paidBy`: `"cash"`, `"upi"` or `null` (a customer bill). Bills saved before this have no `payMode` and stay as they were (cash).
+
 **Correcting a voucher:** add `"replacesVoucherId": "<id>"` (same type, must be posted; needs the
 `voucher.cancel` permission). The new voucher is posted and the original is cancelled with the reason
 "Corrected: replaced by …" in one transaction.

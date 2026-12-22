@@ -71,6 +71,8 @@ ledger so the books still balance.
 **Voucher number** — Automatic, gap-free, per type per financial year (`INV` sales, `PUR` purchase,
 `RCT` receipt, `PAY` payment, `CON` contra, `JRN` journal, `CN` credit note, `DN` debit note).
 
+**Paid by (Cash / UPI)** — Shown on a sale with no customer. Cash adds to Cash-in-Hand; UPI adds to the bank ledger "Bank (UPI)". The bill and its PDF say "Paid by: UPI" for UPI sales.
+
 **Party** — The customer or supplier on a voucher. Leave it as **Cash** for walk-in cash bills.
 
 **Reference / bill no.** — Your note of an outside number, most importantly the **supplier's invoice

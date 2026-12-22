@@ -83,6 +83,13 @@ test('same business, same books: vouchers and every report match the server', as
   await post({ type: 'contra', date: ago(4), entries: [{ led: 'HDFC', debit: '300' }, { code: 'cash', credit: '300' }] });
   await post({ type: 'journal', date: ago(3), entries: [{ code: 'salary', debit: '700' }, { led: 'Ramesh', credit: '700' }] });
   await post({ type: 'stock_adjustment', date: ago(2), narration: 'damaged', items: [{ item: 'Soap', qty: '1', direction: 'out' }] });
+  // Cash or UPI on a sale with no customer: the bank ledger is made on the first UPI sale, on both sides
+  const upi1 = await post({ type: 'sales', date: ago(12), payMode: 'upi', items: [{ item: 'Rice', qty: '1', rate: '500' }] });
+  assert.equal(upi1.e.paidBy, 'upi');
+  await post({ type: 'sales', date: ago(11), payMode: 'cash', items: [{ item: 'Soap', qty: '1', rate: '33.33' }] });
+  await post({ type: 'sales', date: ago(12), payMode: 'cash', replaces: upi1, items: [{ item: 'Rice', qty: '1', rate: '500' }] });
+  const upi2 = await post({ type: 'sales', date: ago(2), payMode: 'upi', items: [{ item: 'Rice', qty: '2', rate: '500' }] });
+  await S.v.cancelVoucher(db, upi2.s.id, 'test'); e.cancelVoucher(upi2.e.id, 'test');
   // a correction (replaces the sale above) and a plain cancellation
   await post({ type: 'sales', date: ago(10), party: 'Ramesh', replaces: bad, items: [{ item: 'Rice', qty: '2', rate: '500' }] });
   const dn = await post({ type: 'debit_note', date: ago(1), party: 'Annapurna', items: [{ item: 'Sugar', qty: '1', rate: '41.1' }] });

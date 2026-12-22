@@ -66,7 +66,8 @@ export default function VoucherView({ params }) {
             <p className="muted">{date(d.date)}</p>
           </div>
         </div>
-        {d.partyName && <p style={{ marginTop: 12 }}><span className="muted">{d.type === 'sales' || d.type === 'credit_note' ? 'Bill to' : 'Party'}:</span> <b>{d.partyName}</b>
+        {d.paidBy === 'upi' && <p style={{ marginTop: 12 }}><span className="muted">Paid by:</span> <b>UPI</b></p>}
+        {d.partyName && d.paidBy !== 'upi' && <p style={{ marginTop: 12 }}><span className="muted">{d.type === 'sales' || d.type === 'credit_note' ? 'Bill to' : 'Party'}:</span> <b>{d.partyName}</b>
           {d.placeOfSupply && <span className="muted"> · Place of supply {d.placeOfSupply} {STATES[d.placeOfSupply] ?? ''}</span>}</p>}
         {d.reference && <p className="muted">Ref: {d.reference}</p>}
 

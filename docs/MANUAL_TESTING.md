@@ -177,3 +177,10 @@ Done on the emulator only (normal and largest text). Still to check on a real ph
 1. Share a bill as PDF from Sell, then another bill: the file names are the bill numbers (for example INV-26-27-2.pdf), and both share fine. Share the same bill twice: still fine.
 2. Phone, Money in: "Received from" lists customers only. Tap "Other money in (capital, loan, refund)…": Capital, loans, rent and the rest appear, customers still first. Money out opens on suppliers and expenses with an "Other accounts…" button. The website does the same.
 3. New sale: type 0.5 as the quantity of a whole-number item. The message shows, Save bill is grey and the Total shows a dash, not the old amount. Same on the website.
+
+## Cash or UPI on a sale
+1. Phone, Sell: leave Customer blank. Two buttons, Cash and UPI, show with Cash chosen. Choose a customer and the buttons go away.
+2. Save one bill on Cash and one on UPI. Home, Cash & bank, goes up by both. More, Reports, Trial balance: Cash has the cash bill, Bank (UPI) has the UPI bill.
+3. Open the UPI bill: it says "Paid by: UPI". Share it as PDF: same line. Correct this bill: UPI is still chosen. Cancel it: Bank (UPI) goes back down.
+4. Website, New sale: same buttons under Customer; the sale page shows "Paid by: UPI".
+5. A business made before this change has no bank ledger. The first UPI sale makes "Bank (UPI)" by itself; nothing to set up.

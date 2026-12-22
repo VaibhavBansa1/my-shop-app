@@ -16,7 +16,7 @@ async function pick(loc, text) { const v = await loc.evaluate((el, t) => [...el.
   await page.waitForURL(/\/o\/[0-9a-f-]+$/);
   const base = page.url();
   await page.goto(`${base}/items`);
-  await page.click('text=+ New item');
+  await page.click('button:has-text("New item")');
   await page.fill('form input >> nth=0', 'Pen');
   await page.fill('form input >> nth=4', '10');
   await page.waitForFunction(() => document.querySelector('form select').value !== '');
@@ -33,8 +33,21 @@ async function pick(loc, text) { const v = await loc.evaluate((el, t) => [...el.
   await page.fill('.line input >> nth=0', '3');
   await page.click('button:has-text("Save")');
   await page.waitForSelector('text=INV/26-27/2');
+  // Cash or UPI: a sale with no customer can be paid by UPI; the bill says so and a correction keeps UPI
+  await page.goto(`${base}/vouchers/new?type=sales`);
+  await page.waitForSelector('text=Paid by');
+  await page.click('button[aria-pressed]:has-text("UPI")');
+  await pick(page.locator('.line select').first(), 'Pen');
+  await page.fill('.line input >> nth=0', '2');
+  await page.click('button:has-text("Save")');
+  await page.waitForSelector('text=Paid by:');
+  await page.click('text=Correct');
+  await page.waitForSelector('text=You are correcting');
+  if ((await page.locator('button[aria-pressed=true]:has-text("UPI")').count()) !== 1) throw new Error('UPI was not kept when correcting');
+  await page.click('button:has-text("Save")');
+  await page.waitForSelector('text=Paid by:');
   await page.goto(`${base}/vouchers`);
-  await page.waitForSelector('text=INV/26-27/1');
+  await page.waitForSelector('tbody tr');
   const rows = await page.locator('tbody tr').allTextContents();
   console.log(rows.join('\n'));
   console.log('errors:', errors.length ? errors : 'none');
