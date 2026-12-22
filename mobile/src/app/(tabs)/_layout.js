@@ -8,8 +8,8 @@ import { SIZE } from '../../components/theme.js';
 
 const icon = (glyph) => ({ color }) => <Text importantForAccessibility="no" allowFontScaling={false} style={{ color, fontSize: 22 }}>{glyph}</Text>;
 
-// Tab names stay on one line: they follow the phone's text size only up to 1.3x (the bar is narrow), the screens themselves follow it fully.
-const label = (text) => ({ color }) => <Text numberOfLines={1} maxFontSizeMultiplier={1.3} style={{ color, fontSize: SIZE.tab, fontWeight: '600' }}>{text}</Text>;
+// Tab names stay on one line: they follow the phone's text size only up to 1.15x (the bar is narrow), the screens themselves follow it fully.
+const label = (text) => ({ color }) => <Text numberOfLines={1} maxFontSizeMultiplier={1.15} style={{ color, fontSize: SIZE.tab, fontWeight: '600' }}>{text}</Text>;
 
 export default function TabsLayout() {
   const s = useSession();

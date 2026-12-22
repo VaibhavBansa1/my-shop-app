@@ -18,11 +18,11 @@ export default function Home() {
   return (
     <Screen>
       <ScrollView contentContainerStyle={{ padding: 14 }} refreshControl={<RefreshControl refreshing={d.loading && !!d.data} onRefresh={d.reload} />}>
-        <View style={{ flexDirection: 'row', gap: 8, marginBottom: 12, flexWrap: 'wrap' }}>
-          {s.can('voucher.create.sales') && <Button title="+ Sale" onPress={() => router.push('/sell')} style={{ flex: 1 }} />}
-          {s.can('voucher.create.receipt') && <Button kind="secondary" title="+ Receipt" onPress={() => router.push({ pathname: '/entry', params: { type: 'receipt' } })} style={{ flex: 1 }} />}
-          {s.can('voucher.create.payment') && <Button kind="secondary" title="+ Expense" onPress={() => router.push({ pathname: '/entry', params: { type: 'payment' } })} style={{ flex: 1 }} />}
-        </View>
+        <Cols>
+          {s.can('voucher.create.sales') && <Button title="+ Sale" onPress={() => router.push('/sell')} style={{ flex: 1, marginBottom: 8 }} />}
+          {s.can('voucher.create.receipt') && <Button kind="secondary" title="+ Receipt" onPress={() => router.push({ pathname: '/entry', params: { type: 'receipt' } })} style={{ flex: 1, marginBottom: 8 }} />}
+          {s.can('voucher.create.payment') && <Button kind="secondary" title="+ Expense" onPress={() => router.push({ pathname: '/entry', params: { type: 'payment' } })} style={{ flex: 1, marginBottom: 8 }} />}
+        </Cols>
         {s.can('voucher.create.purchase') && s.on('ocr') && <Button kind="secondary" title="📷 Scan a purchase invoice" onPress={() => router.push('/scan')} style={{ marginBottom: 12 }} />}
         <ErrorNote error={d.error} />
         {!d.data ? (d.loading ? <Loading /> : null) : (
