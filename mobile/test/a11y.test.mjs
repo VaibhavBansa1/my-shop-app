@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { THEMES, CHOICES, DEFAULT_CHOICE, resolveTheme, isDarkChoice, light, dark, contrast, SIZE, MIN_TAP } from '../src/components/theme.js';
+import { nativeScheme, THEMES, CHOICES, DEFAULT_CHOICE, resolveTheme, isDarkChoice, light, dark, contrast, SIZE, MIN_TAP } from '../src/components/theme.js';
 
 // Every theme in THEMES (light, dark, high contrast, and any added later) must pass.
 for (const [name, t] of Object.entries(THEMES)) {
@@ -48,4 +48,10 @@ test('shared PDF bills stay on white whatever the theme', async () => {
   assert.ok(!/^import .*(theme|components\/ui|ThemeProvider)/m.test(html), 'invoiceHtml must not import the theme');
   assert.ok(!/useColorScheme|useTheme/.test(html));
   assert.ok(/color:#111;margin:24px/.test(html) && !/background(-color)?\s*:\s*#(0|1|2)/i.test(html), 'dark text on the default white page, no dark page colour');
+});
+test('the phone colour setting is never null (null crashed the app on start when Same as phone was chosen)', () => {
+  for (const c of [...CHOICES.map((x) => x.id), 'nonsense', undefined, null]) assert.ok(['light', 'dark', 'unspecified'].includes(nativeScheme(c)), String(c));
+  assert.equal(nativeScheme('system'), 'unspecified');
+  assert.equal(nativeScheme('dark'), 'dark');
+  assert.equal(nativeScheme('contrast'), 'light');
 });

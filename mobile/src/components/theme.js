@@ -31,6 +31,8 @@ export const DEFAULT_CHOICE = 'system';   // what the app always did, so nothing
 export const isChoice = (id) => CHOICES.some((c) => c.id === id);
 /** The colours to use for a saved choice and the phone's own setting ('light' | 'dark' | null). */
 export const resolveTheme = (choice, systemScheme) => (choice === 'system' || !isChoice(choice) ? (systemScheme === 'dark' ? dark : light) : THEMES[choice]);
+/** What to tell the phone's own pieces (dialogs, keyboards). 'unspecified' = follow the phone; this React Native version crashes on null. */
+export const nativeScheme = (choice) => (choice === 'dark' ? 'dark' : choice === 'light' || choice === 'contrast' ? 'light' : 'unspecified');
 export const isDarkChoice = (choice, systemScheme) => (choice === 'dark' || ((choice === 'system' || !isChoice(choice)) && systemScheme === 'dark'));
 
 // Text sizes (before the phone's font-size setting is applied). Nothing that matters is below 15.
