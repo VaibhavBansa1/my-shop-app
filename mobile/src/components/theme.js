@@ -12,6 +12,27 @@ export const dark = {
   disabledBg: '#2a313c', disabledText: '#a8b3bf',
 };
 
+// High contrast, for weak eyesight: black on white, black outlines, deep colours (text meets 7:1, WCAG AAA).
+export const contrastTheme = {
+  bg: '#ffffff', surface: '#ffffff', line: '#767676', border: '#000000', ink: '#000000', text: '#000000', muted: '#262626',
+  brand: '#00433e', onBrand: '#ffffff', brandSoft: '#e8f3f1', danger: '#7a0000', dangerSoft: '#fff0f0', warn: '#6b3200', warnSoft: '#fff4e0',
+  disabledBg: '#e0e0e0', disabledText: '#303030',
+};
+
+/** Themes the person can choose. To add one: add its colours here and its entry in CHOICES; every theme in THEMES is checked by test/a11y.test.mjs. */
+export const THEMES = { light, dark, contrast: contrastTheme };
+export const CHOICES = [
+  { id: 'system', label: 'Same as phone', hint: 'Light or dark, following the phone\'s setting' },
+  { id: 'light', label: 'Light', hint: 'White background' },
+  { id: 'dark', label: 'Dark', hint: 'Dark background, easier in dim rooms' },
+  { id: 'contrast', label: 'High contrast', hint: 'Black on white with strong outlines, easiest to read' },
+];
+export const DEFAULT_CHOICE = 'system';   // what the app always did, so nothing changes until the person picks
+export const isChoice = (id) => CHOICES.some((c) => c.id === id);
+/** The colours to use for a saved choice and the phone's own setting ('light' | 'dark' | null). */
+export const resolveTheme = (choice, systemScheme) => (choice === 'system' || !isChoice(choice) ? (systemScheme === 'dark' ? dark : light) : THEMES[choice]);
+export const isDarkChoice = (choice, systemScheme) => (choice === 'dark' || ((choice === 'system' || !isChoice(choice)) && systemScheme === 'dark'));
+
 // Text sizes (before the phone's font-size setting is applied). Nothing that matters is below 15.
 export const SIZE = { body: 17, small: 15, label: 16, h2: 20, h1: 26, input: 18, tab: 13 };
 export const MIN_TAP = 48;
