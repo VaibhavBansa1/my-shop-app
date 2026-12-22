@@ -55,7 +55,7 @@ export default function Parties() {
           )}
           <ErrorNote error={list.error} />
         </View>}
-        ListEmptyComponent={list.loading ? <Loading /> : <T muted style={{ textAlign: 'center', padding: 20 }}>None yet.</T>}
+        ListEmptyComponent={list.loading ? <Loading /> : <T muted style={{ textAlign: 'center', padding: 20 }} accessibilityRole="text">{kind === 'sundry_debtors' ? 'No customers added yet.' : 'No suppliers added yet.'}{s.can('party.create') ? ' Use the Add button above.' : ''}</T>}
         renderItem={({ item: l }) => <Row title={l.name} subtitle={[l.phone, l.gstin].filter(Boolean).join(' · ')} right="›" onPress={() => router.push(`/ledger/${l.id}`)} />}
       />
     </Screen>
