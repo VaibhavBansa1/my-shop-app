@@ -13,9 +13,12 @@ const Thumb = ({ src, alt }) => (src
   ? <img src={src} alt={alt} width={40} height={40} loading="lazy" decoding="async" style={{ borderRadius: 8, objectFit: 'cover', display: 'block' }} />
   : <span style={{ width: 40, height: 40, borderRadius: 8, background: 'var(--brand-soft)', color: 'var(--brand)', fontWeight: 800, fontSize: 14, display: 'grid', placeItems: 'center' }} aria-hidden="true">{monogram(alt)}</span>);
 
+const low = (it) => it.stockQty <= it.reorderLevel;
+
 export default function Items() {
   const { org, can, base, on } = useOrg();
   const [q, setQ] = useState('');
+  const [filter, setFilter] = useState('all');
   const list = useApi(() => api(`/orgs/${org.id}/items`, { query: { q } }), [org.id, q]);
   const units = useApi(() => api(`/orgs/${org.id}/units`), [org.id]);
   const [editing, setEditing] = useState(null); // null | 'new' | item
@@ -44,15 +47,24 @@ export default function Items() {
     } catch (err) { setError(err); }
   }
 
-  const items = list.data?.items ?? [];
+  const all = list.data?.items ?? [];
+  const items = filter === 'low' ? all.filter(low) : all;
   return (
     <>
       <PageHead title="Stock items" sub={`${items.length} items · stock is updated by every sale and purchase`}
         actions={<>
-          {can('masters.write') && on('import') && <Link className="btn" href={`${base}/import?kind=items`}>Import CSV</Link>}
-          {can('voucher.create.stock_adjustment') && <Link className="btn" href={`${base}/items/count`}>Count stock</Link>}
-          {can('voucher.create.stock_adjustment') && <Link className="btn" href={`${base}/vouchers/new?type=stock_adjustment`}>Adjust stock</Link>}
-          {can('masters.write') && <button className="btn btn-primary" onClick={() => startEdit(null)}>+ New item</button>}</>} />
+          <span className="only-wide row">
+            {can('masters.write') && on('import') && <Link className="btn" href={`${base}/import?kind=items`}>Import CSV</Link>}
+            {can('voucher.create.stock_adjustment') && <Link className="btn" href={`${base}/items/count`}>Count stock</Link>}
+            {can('voucher.create.stock_adjustment') && <Link className="btn" href={`${base}/vouchers/new?type=stock_adjustment`}>Adjust stock</Link>}
+          </span>
+          {/* On a phone the three less-used buttons fold into one, so the list starts higher up. */}
+          <details className="menu only-narrow"><summary className="btn">More</summary><div className="menu-body">
+            {can('masters.write') && on('import') && <Link className="btn" href={`${base}/import?kind=items`}>Import CSV</Link>}
+            {can('voucher.create.stock_adjustment') && <Link className="btn" href={`${base}/items/count`}>Count stock</Link>}
+            {can('voucher.create.stock_adjustment') && <Link className="btn" href={`${base}/vouchers/new?type=stock_adjustment`}>Adjust stock</Link>}
+          </div></details>
+          {can('masters.write') && <button className="btn btn-primary" onClick={() => startEdit(null)}>New item</button>}</>} />
       {editing && (
         <form className="card grid" onSubmit={save}>
           <h2>{editing === 'new' ? 'New item' : `Edit ${editing.name}`}</h2>
@@ -87,22 +99,39 @@ export default function Items() {
           <div className="row"><button className="btn btn-primary" disabled={photo.busy}>Save</button><button type="button" className="btn" onClick={() => setEditing(null)}>Cancel</button></div>
         </form>
       )}
-      <input placeholder="Search items…" value={q} onChange={(e) => setQ(e.target.value)} style={{ marginBottom: 12 }} aria-label="Search" />
+      <input placeholder="Search items…" value={q} onChange={(e) => setQ(e.target.value)} style={{ marginBottom: 10 }} aria-label="Search" />
+      <div className="chips">
+        {[['all', 'All items'], ['low', 'Low stock']].map(([k, label]) => <button key={k} className={`chip ${filter === k ? 'active' : ''}`} aria-pressed={filter === k} onClick={() => setFilter(k)}>{label}</button>)}
+      </div>
       <div className="card">
         <ErrorNote error={list.error} />
         {list.loading && !list.data ? <Loading /> : items.length === 0 ? <Empty>No items yet.</Empty> : (
-          <div className="table-wrap"><table>
+          <>
+          <div className="only-narrow">{items.map((it) => {
+            const row = (
+              <>
+                <Thumb src={it.image?.thumb} alt={it.name} />
+                <span className="lrow-text"><span className="t">{it.name}</span><span className="s">{money(it.salePrice)} · GST {it.gstRate}%{it.hsnCode ? ` · HSN ${it.hsnCode}` : ''}</span></span>
+                <span className="r">{low(it) ? <span className="badge badge-warn">{qty(it.stockQty)} {unitLabel(it.stockQty, it.unitSymbol)}</span> : `${qty(it.stockQty)} ${unitLabel(it.stockQty, it.unitSymbol)}`}</span>
+              </>
+            );
+            return can('masters.write')
+              ? <button key={it.id} type="button" className="lrow lrow-button" onClick={() => startEdit(it)} aria-label={`Edit ${it.name}`}>{row}</button>
+              : <div key={it.id} className="lrow">{row}</div>;
+          })}</div>
+          <div className="table-wrap only-wide"><table>
             <thead><tr><th aria-label="Photo"></th><th>Item</th><th>HSN</th><th className="num">GST</th><th className="num">Sale price</th><th className="num">In stock</th><th></th></tr></thead>
             <tbody>{items.map((it) => (
               <tr key={it.id}>
                 <td style={{ width: 52 }}><Thumb src={it.image?.thumb} alt={it.name} /></td>
                 <td>{it.name}{it.sku && <div className="muted mono" style={{ fontSize: 12 }}>{it.sku}</div>}</td>
                 <td>{it.hsnCode}</td><td className="num">{it.gstRate}%</td><td className="num">{money(it.salePrice)}</td>
-                <td className="num"><span className={it.stockQty <= it.reorderLevel ? 'badge badge-warn' : ''}>{qty(it.stockQty)} {unitLabel(it.stockQty, it.unitSymbol)}</span></td>
+                <td className="num"><span className={low(it) ? 'badge badge-warn' : ''}>{qty(it.stockQty)} {unitLabel(it.stockQty, it.unitSymbol)}</span></td>
                 <td className="num">{can('masters.write') && <button className="btn btn-sm" onClick={() => startEdit(it)}>Edit</button>}</td>
               </tr>
             ))}</tbody>
           </table></div>
+          </>
         )}
       </div>
     </>

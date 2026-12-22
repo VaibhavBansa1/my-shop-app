@@ -36,3 +36,17 @@ test('the website uses the shared action names', () => {
   for (const k of ['ACTION.sale', 'ACTION.vouchers', 'ACTION.stock', 'ACTION.parties', 'ACTION.reports']) assert.ok(layout.includes(k), k);
   for (const k of ['ACTION.sale', 'ACTION.purchase', 'ACTION.receipt', 'ACTION.payment']) assert.ok(home.includes(k), k);
 });
+test('every icon the website uses exists in the generated Ionicons map (run: node scripts/gen-icons.mjs after cd mobile && npm ci)', async () => {
+  const { readdirSync, statSync } = await import('node:fs');
+  const { GLYPHS } = await import('../app/ui/ionicons-map.js');
+  const walk = (d) => readdirSync(d).flatMap((f) => { const p = `${d}/${f}`; return statSync(p).isDirectory() ? walk(p) : p.endsWith('.js') ? [p] : []; });
+  const used = new Set();
+  for (const f of walk(new URL('../app', import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1'))) {
+    const src = readFileSync(f, 'utf8');
+    for (const m of src.matchAll(/(?:\bname|\bicon|\bico|\bon)(?:=|:\s*)["']([a-z][a-z-]+)["']/g)) used.add(m[1]);
+    for (const m of src.matchAll(/\[['"][a-z]+['"], ['"]([a-z]+(?:-[a-z]+)*)['"], \w+\]/g)) used.add(m[1]);
+  }
+  const missing = [...used].filter((n) => !(n in GLYPHS) && /^(home|add-circle|receipt|cube|bar-chart|cart|bag|arrow|camera|people|warning|notifications|settings|search|chevron|document|person|color|help|store|swap)/.test(n));
+  assert.deepEqual(missing, []);
+  assert.ok(Object.keys(GLYPHS).length > 20);
+});

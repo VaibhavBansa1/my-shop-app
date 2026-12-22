@@ -127,12 +127,12 @@ function VoucherForm() {
       </div>
       <ErrorNote error={masters.error || error} />
       {type === 'purchase' && can('voucher.create.purchase') && on('ocr') && (
-        <ScanInvoice orgId={org.id} units={masters.data?.units ?? []} items={masters.data?.items ?? []} ledgers={ledgers}
+        <div id="scan"><ScanInvoice orgId={org.id} units={masters.data?.units ?? []} items={masters.data?.items ?? []} ledgers={ledgers}
           onApply={(d) => {
             setHead({ ...head, partyLedgerId: d.partyLedgerId, reference: d.reference, narration: d.narration, date: d.date || head.date });
             if (d.items.length) setItems(d.items);
             masters.reload();
-          }} />
+          }} /></div>
       )}
       <div className="card grid grid-3">
         <Field label="Date"><input type="date" required value={head.date} onChange={(e) => setHead({ ...head, date: e.target.value })} /></Field>
@@ -239,8 +239,12 @@ function VoucherForm() {
 
       <div className="card grid">
         <Field label={isAdj ? 'Reason (required)' : 'Narration'}><textarea maxLength={1000} required={isAdj} value={head.narration} onChange={(e) => setHead({ ...head, narration: e.target.value })} /></Field>
-        <div className="row"><button className="btn btn-primary" disabled={busy}>{busy ? 'Saving…' : 'Save'}</button>
-          <Link className="btn" href={`${base}/vouchers`}>Cancel</Link></div>
+        {/* On a phone this bar stays at the bottom, like the phone app: the total and Save are always in view. */}
+        <div className="bill-footer no-print">
+          {isItem && !isAdj && <div className="bill-total"><span>Total</span><span className="num">{money(rounded)}</span></div>}
+          <div className="row" style={{ flexWrap: 'nowrap' }}><button className="btn btn-primary" disabled={busy}>{busy ? 'Saving…' : 'Save'}</button>
+            <Link className="btn" href={`${base}/vouchers`}>Cancel</Link></div>
+        </div>
       </div>
     </form>
   );

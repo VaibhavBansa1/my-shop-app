@@ -7,19 +7,20 @@ import { useApi, Loading, ErrorNote } from '../../ui/components.js';
 import { OrgContext } from '../../ui/OrgContext.js';
 import { ROLE_LABEL, ACTION } from '../../ui/format.js';
 import { ThemeApply } from '../../ui/Appearance.js';
+import { Icon } from '../../ui/kit.js';
 
 const NAV = [
-  { href: '', label: ACTION.home, ico: '⌂' },
-  { href: '/vouchers/new?type=sales', label: ACTION.sale, short: 'Sell', ico: '＋', match: '/vouchers/new' },
-  { href: '/vouchers', label: ACTION.vouchers, ico: '≡' },
-  { href: '/items', label: ACTION.stock, ico: '▦' },
-  { href: '/ledgers', label: ACTION.parties, short: 'People', ico: '☰' },
-  { href: '/reports', label: ACTION.reports, ico: '◔' },
-  { href: '/notifications', label: 'Notifications', ico: '🔔', badge: true },
+  { href: '', label: ACTION.home, ico: 'home-outline', on: 'home' },
+  { href: '/vouchers/new?type=sales', label: ACTION.sale, short: 'Sell', ico: 'add-circle-outline', on: 'add-circle', match: '/vouchers/new' },
+  { href: '/vouchers', label: ACTION.vouchers, ico: 'receipt-outline', on: 'receipt' },
+  { href: '/items', label: ACTION.stock, ico: 'cube-outline', on: 'cube' },
+  { href: '/ledgers', label: ACTION.parties, short: 'People', ico: 'people-outline', on: 'people' },
+  { href: '/reports', label: ACTION.reports, ico: 'bar-chart-outline', on: 'bar-chart' },
+  { href: '/notifications', label: 'Notifications', ico: 'notifications', badge: true },
   { sep: true },
-  { href: '/team', label: 'Team', ico: '☺', perm: 'members.read' },
-  { href: '/settings', label: ACTION.settings, ico: '⚙' },
-  { href: '/help', label: ACTION.help, ico: '?', external: true },
+  { href: '/team', label: 'Team', ico: 'person-circle', perm: 'members.read' },
+  { href: '/settings', label: ACTION.settings, ico: 'settings' },
+  { href: '/help', label: ACTION.help, ico: 'help-circle', external: true },
 ];
 const TABS = ['', '/vouchers/new?type=sales', '/vouchers', '/items', '/reports'];
 
@@ -57,7 +58,7 @@ export default function OrgLayout({ children, params }) {
           <Link className="org-switch" href="/orgs">{o.name}<small>{ROLE_LABEL[o.role]} · switch</small></Link>
           <nav className="nav" aria-label="Main">
             {NAV.filter((n) => !n.perm || can(n.perm)).map((n, i) => n.sep ? <div key={i} className="nav-sep" /> : (
-              <Link key={n.href} href={n.external ? n.href : base + n.href} className={!n.external && isActive(n) ? 'active' : ''}>{n.ico} {n.label}
+              <Link key={n.href} href={n.external ? n.href : base + n.href} className={!n.external && isActive(n) ? 'active' : ''}><Icon name={isActive(n) && n.on ? n.on : n.ico} size={20} /> {n.label}
                 {n.badge && unread > 0 && <span className="badge" style={{ marginLeft: 'auto' }}>{unread}</span>}</Link>
             ))}
           </nav>
@@ -65,14 +66,14 @@ export default function OrgLayout({ children, params }) {
         <main className="main">
           <div className="mobile-top no-print">
             <Link className="brand" href="/orgs"><span className="brand-mark">₹</span><span style={{ maxWidth: '55vw', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{o.name}</span></Link>
-            <div className="row"><Link className="btn btn-sm" href={`${base}/notifications`} aria-label={`Notifications, ${unread} unread`}>🔔{unread > 0 ? ` ${unread}` : ''}</Link>
-              <Link className="btn btn-sm" href={`${base}/ledgers`}>People</Link><Link className="btn btn-sm" href={`${base}/settings`}>⚙</Link></div>
+            <div className="row"><Link className="btn btn-sm" href={`${base}/notifications`} aria-label={`Notifications, ${unread} unread`}><Icon name="notifications" size={18} />{unread > 0 ? ` ${unread}` : ''}</Link>
+              <Link className="btn btn-sm" href={`${base}/ledgers`}>People</Link><Link className="btn btn-sm" href={`${base}/settings`} aria-label="Settings"><Icon name="settings" size={18} /></Link></div>
           </div>
           {children}
         </main>
         <nav className="tabbar" aria-label="Main">
           {TABS.map((h) => NAV.find((n) => n.href === h)).map((n) => (
-            <Link key={n.href} href={base + n.href} className={isActive(n) ? 'active' : ''}><span className="ico">{n.ico}</span>{n.short ?? n.label}</Link>
+            <Link key={n.href} href={base + n.href} className={isActive(n) ? 'active' : ''}><span className="ico"><Icon name={isActive(n) && n.on ? n.on : n.ico} size={24} /></span>{n.short ?? n.label}</Link>
           ))}
         </nav>
       </div>

@@ -6,6 +6,9 @@ import { useApi, Loading, ErrorNote, PageHead, Empty } from '../../../ui/compone
 import { useOrg } from '../../../ui/OrgContext.js';
 import { money, shortDate, VOUCHER_TYPES, VOUCHER_FILTERS, monthStart, today } from '../../../ui/format.js';
 import { downloadCsv } from '../../../ui/download.js';
+import { ListRow } from '../../../ui/kit.js';
+
+const ICON = { sales: 'cart', purchase: 'bag-handle', receipt: 'arrow-down-circle', payment: 'arrow-up-circle' };
 
 export default function Vouchers() {
   const { org, base } = useOrg();
@@ -23,15 +26,20 @@ export default function Vouchers() {
       <div className="chips">
         {VOUCHER_FILTERS.map(([k, label]) => <button key={k} className={`chip ${type === k ? 'active' : ''}`} aria-pressed={type === k} onClick={() => setType(k)}>{label}</button>)}
       </div>
-      <div className="row" style={{ marginBottom: 12 }}>
-        <input type="date" value={from} onChange={(e) => setFrom(e.target.value)} style={{ maxWidth: 170 }} aria-label="From" />
+      <div className="dates">
+        <input type="date" value={from} onChange={(e) => setFrom(e.target.value)} aria-label="From" />
         <span className="muted">to</span>
-        <input type="date" value={to} onChange={(e) => setTo(e.target.value)} style={{ maxWidth: 170 }} aria-label="To" />
+        <input type="date" value={to} onChange={(e) => setTo(e.target.value)} aria-label="To" />
       </div>
       <div className="card">
         <ErrorNote error={list.error} />
         {list.loading && !list.data ? <Loading /> : list.data?.vouchers.length === 0 ? <Empty>No vouchers in this period.</Empty> : (
-          <div className="table-wrap"><table>
+          <>
+          <div className="only-narrow">{list.data?.vouchers.map((v) => (
+            <ListRow key={v.id} href={`${base}/vouchers/${v.id}`} icon={ICON[v.type] ?? 'document-text'} tone={v.status === 'cancelled' ? 'muted' : undefined} dim={v.status === 'cancelled'}
+              title={`${v.label}${v.status === 'cancelled' ? ' · cancelled' : ''}`} subtitle={`${shortDate(v.date)} · ${VOUCHER_TYPES[v.type]}${v.partyName ? ` · ${v.partyName}` : ''}`} right={money(v.total)} />
+          ))}</div>
+          <div className="table-wrap only-wide"><table>
             <thead><tr><th>Date</th><th>No.</th><th>Type</th><th>Party</th><th className="num">Amount</th></tr></thead>
             <tbody>{list.data?.vouchers.map((v) => (
               <tr key={v.id} className={v.status === 'cancelled' ? 'strike' : ''}>
@@ -43,6 +51,7 @@ export default function Vouchers() {
               </tr>
             ))}</tbody>
           </table></div>
+          </>
         )}
       </div>
     </>
