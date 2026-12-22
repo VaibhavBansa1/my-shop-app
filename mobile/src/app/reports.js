@@ -4,7 +4,7 @@ import { router } from 'expo-router';
 import { api } from '../lib/api.js';
 import { useLoad, useSession } from '../lib/session.js';
 import { money, monthStart, qty, today } from '../lib/format.js';
-import { Card, Chips, ErrorNote, Loading, Row, Screen, T, Totals } from '../components/ui.js';
+import { Card, Chips, ErrorNote, Loading, Row, Rows, Screen, T, Totals } from '../components/ui.js';
 
 const REPORTS = [['profit-loss', 'Profit & Loss'], ['receivable', 'Customers owe'], ['payable', 'You owe'], ['gst-summary', 'GST'], ['stock-summary', 'Stock']];
 const PERIODS = [['month', 'This month'], ['fy', 'This year']];
@@ -34,13 +34,13 @@ export default function Reports() {
         {!d ? <Loading /> : (
           <Card>
             {id === 'profit-loss' && (<>
-              {d.sections.map((sec) => <Row key={sec.group} title={sec.group} right={money(sec.amount)} />)}
+              <Rows>{d.sections.map((sec) => <Row key={sec.group} title={sec.group} right={money(sec.amount)} />)}</Rows>
               <Totals lines={[['Opening stock', money(d.openingStock)], ['Closing stock', money(d.closingStock)], ['Gross profit', money(d.grossProfit)],
                 [d.netProfit >= 0 ? 'Net profit' : 'Net loss', money(Math.abs(d.netProfit)), true]]} />
             </>)}
             {path === 'outstanding' && (<>
               {d.parties.length === 0 && <T muted>Nothing outstanding.</T>}
-              {d.parties.map((p) => <Row key={p.ledgerId} title={p.ledger} right={money(p.amount)} onPress={() => router.push(`/ledger/${p.ledgerId}`)} />)}
+              <Rows>{d.parties.map((p) => <Row key={p.ledgerId} title={p.ledger} right={money(p.amount)} onPress={() => router.push(`/ledger/${p.ledgerId}`)} />)}</Rows>
               <Totals lines={[['Total', money(d.total), true]]} />
             </>)}
             {id === 'gst-summary' && (
@@ -49,7 +49,7 @@ export default function Reports() {
                 [d.netPayable >= 0 ? 'Net GST payable' : 'Excess credit', money(Math.abs(d.netPayable)), true]]} />
             )}
             {id === 'stock-summary' && (<>
-              {d.items.map((i) => <Row key={i.itemId} title={i.name} subtitle={`${qty(i.qty)} ${i.unit} @ ${money(i.avgCost)}`} right={money(i.value)} />)}
+              <Rows>{d.items.map((i) => <Row key={i.itemId} title={i.name} subtitle={`${qty(i.qty)} ${i.unit} @ ${money(i.avgCost)}`} right={money(i.value)} />)}</Rows>
               <Totals lines={[['Stock value', money(d.totalValue), true]]} />
             </>)}
           </Card>

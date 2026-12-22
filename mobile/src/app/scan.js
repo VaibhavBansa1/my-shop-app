@@ -149,7 +149,7 @@ export default function Scan() {
                 )}
               </Card>
             ))}
-            {lines.length === 0 && <Note kind="warn">No item lines were read. Record this purchase on the website instead.</Note>}
+            {lines.length === 0 && <Note kind="warn">No item lines were read from this photo. Try a flatter, brighter photo of the whole page.</Note>}{lines.length === 0 && draft.rawText ? <Card><T bold>What the phone read</T><T muted small selectable>{draft.rawText.slice(0, 1500)}</T></Card> : null}
             <Button title="Save purchase" onPress={save} busy={busy} disabled={!lines.some((l) => l.choice !== 'skip')} style={{ marginBottom: 8 }} />
             <Button kind="secondary" title="Scan again" onPress={() => { setDraft(null); setPhoto(null); }} />
             <T muted small style={{ marginTop: 8 }}>Read {draft.ocr?.engine === 'device' ? 'on this phone' : 'on the server'}{draft.ocr?.confidence != null ? ` · ${draft.ocr.confidence}% confidence` : ''}</T>

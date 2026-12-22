@@ -89,3 +89,7 @@ To keep going with Claude Code locally: *"Read docs/HANDOFF.md and continue with
 - `next.config.mjs` uses `output: 'standalone'` for Docker; `npm start` still works locally.
 
 - **Server screen (More ? Server, optional):** "Use this server instead of the phone" now first checks that a My Shop server answers at the address (8 second wait). If it does not answer, nothing is saved and the app stays on this phone. The sign-in and sign-up screens always have "Work on this phone instead (no server)", and the books on the phone are never touched by switching.
+
+- **Scan purchase invoice works with no internet (2026-12-22):** the default text reader downloaded its model from Google on first use, which failed offline. A small config plugin (`mobile/plugins/mlkit-bundled.js`) now builds the model into the app. Phone OCR returns a table in separate columns, so `shared/invoiceParser.js` rebuilds item lines when the normal pass finds none (test `test/invoice-columns.test.js`). If no lines are found the screen shows "What the phone read". Needs a new app build (`expo prebuild` was run). Verified on the emulator in airplane mode.
+- **More screen** has named sections; list rows draw lines only between rows (`Rows` in `components/ui.js`).
+- **Server screen:** reworded; http only on private networks with a warning; no default server address; "Work on this phone instead" always available.

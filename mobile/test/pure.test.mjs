@@ -41,3 +41,19 @@ test('invoice logo URL is escaped and allowed only from its own origin', () => {
   assert.ok(html.includes("img-src https://shop.example.in"));
   assert.ok(!html.includes('"><script>'));
 });
+
+test('http is accepted only on the private ranges a home or office network uses', () => {
+  for (const ok of ['http://localhost:3000', 'http://127.0.0.1:3000', 'http://10.1.2.3', 'http://192.168.0.1:3000', 'http://192.168.255.254',
+    'http://172.16.0.1', 'http://172.20.4.4', 'http://172.31.255.1']) assert.equal(validateServerUrl(ok).ok, true, ok);
+  for (const bad of ['http://172.15.0.1', 'http://172.32.0.1', 'http://8.8.8.8', 'http://192.169.1.1', 'http://11.0.0.1', 'http://100.64.0.1',
+    'http://192.168.1.5.evil.com', 'http://localhost.evil.com', 'http://10.0.0.1.nip.io', 'http://[::1]:3000', 'http://mypc.local:3000', 'ftp://192.168.1.5']) assert.equal(validateServerUrl(bad).ok, false, bad);
+  assert.equal(validateServerUrl('https://8.8.8.8').ok, true, 'https is fine anywhere');
+});
+
+test('no built-in server address: the shipped placeholder is never used, redirects and outside pictures are refused', async () => {
+  const { readFileSync } = await import('node:fs');
+  const read = (p) => readFileSync(new URL(p, import.meta.url), 'utf8');
+  assert.match(read('../src/lib/config.js'), /your-domain\/i\.test\(SHIPPED\) \? ''/, 'placeholder becomes an empty address');
+  assert.match(read('../src/lib/api.js'), /new URL\(res\.url\)\.origin !== new URL\(base\)\.origin/, 'a redirect to another host is rejected');
+  assert.match(read('../src/lib/images.js'), /u\.startsWith\(`\$\{serverUrl\}\/`\)/, 'pictures only from the saved server');
+});

@@ -64,6 +64,8 @@ async function request(path, { method = 'GET', body, query, raw, contentType, ti
   } finally {
     clearTimeout(timer);
   }
+  // A redirect to another host: do not trust or use anything it answered.
+  if (res.url && new URL(res.url).origin !== new URL(base).origin) throw new ApiError(0, null, 'The server sent the app to a different address. The answer was ignored.');
   const data = await res.json().catch(() => null);
   if (res.status === 401 && token && !path.startsWith('/auth/')) {
     await clearToken();

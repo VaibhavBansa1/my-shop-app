@@ -7,7 +7,8 @@ let serverUrl = '';
 getServerUrl().then((u) => { serverUrl = u; });
 
 /** Server image URLs are relative (/api/img/…) unless a CDN host is configured. */
-export const absUrl = (u) => (!u ? null : /^https?:\/\//.test(u) ? u : `${serverUrl}${u}`);
+// Only pictures from the saved server are loaded; an absolute address pointing elsewhere is ignored.
+export const absUrl = (u) => (!u ? null : /^https?:\/\//.test(u) ? (serverUrl && u.startsWith(`${serverUrl}/`) ? u : null) : `${serverUrl}${u}`);
 
 /** Resize to <= 1600 px JPEG on the phone, then upload; returns {id, urls}. */
 export async function uploadPhoto(orgId, asset, kind = 'item') {

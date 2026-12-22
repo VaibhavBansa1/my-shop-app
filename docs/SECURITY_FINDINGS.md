@@ -142,3 +142,13 @@ here for whoever updates Expo:
 >   `@expo/fingerprint`. Since 2026-12-20 the earlier `glob` advisory via `@expo/cli` and `@expo/config` is gone.
 > - Impact: developer machine or CI only, and only with attacker-controlled glob patterns.
 > - Suggested fix: Expo bumps `glob`/`minimatch` in its next SDK patch. Track it and run `npx expo install --fix`.
+
+## Round 3: phone app and server address (2026-12-22)
+
+| # | Severity | Finding | Fix | Test |
+|---|----------|---------|-----|------|
+| 3.1 | Medium | A fresh install in server mode would talk to the built-in placeholder address `https://YOUR-DOMAIN` (a name anyone could register). | The shipped placeholder is never used as an address. With nothing saved, the app talks to no server. | `mobile/test/pure.test.mjs` (no built-in server address) |
+| 3.2 | Medium | The app followed redirects to any host and used the answer. | A reply whose final address is on another host is rejected (api.js and the Server screen). | same test |
+| 3.3 | Low | Item pictures could be loaded from any address the server named. | Only pictures under the saved server address are loaded. | same test |
+| 3.4 | Info | **Not fully fixed:** a redirect of a POST (307 or 308) is followed by the phone's network layer before the app sees it, so that one request body can reach the other host. Stopping it needs a native change. Android drops the Authorization header on a redirect to another host. | Open. The saved server must be one you trust. | none possible in plain JS |
+| 3.5 | Info | http is accepted only for localhost, 10.x, 172.16-31.x and 192.168.x (not names such as mypc.local). Public http is refused. | Already true, now tested for each range and for look-alike names. | `mobile/test/pure.test.mjs` (http is accepted only on private ranges) |

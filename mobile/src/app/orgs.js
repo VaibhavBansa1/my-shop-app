@@ -10,7 +10,7 @@ import { emailError, nameError, numberError, phoneError } from '../../../shared/
 import { api } from '../lib/api.js';
 import { useSession } from '../lib/session.js';
 import { ROLE_LABEL, money } from '../lib/format.js';
-import { Button, Card, ErrorNote, Field, Note, Picker, Row, Screen, T } from '../components/ui.js';
+import { Button, Card, ErrorNote, Field, Note, Picker, Row, Rows, Screen, T } from '../components/ui.js';
 
 export default function Orgs() {
   const s = useSession();
@@ -66,9 +66,9 @@ export default function Orgs() {
         )}
         {s.orgs.length > 0 && (
           <Card>
-            {s.orgs.map((o) => <Row key={o.id} title={o.name}
+            <Rows>{s.orgs.map((o) => <Row key={o.id} title={o.name}
               subtitle={`${ROLE_LABEL[o.role]}${o.gstin ? ` · GSTIN ${o.gstin}` : ''}${overview[o.id] ? `\nToday ${money(overview[o.id].today.sales)} · Month ${money(overview[o.id].month.sales?.total ?? 0)}` : ''}`}
-              right="›" onPress={() => open(o.id)} />)}
+              right="›" onPress={() => open(o.id)} />)}</Rows>
           </Card>
         )}
         {s.orgs.length === 0 && <T muted style={{ marginBottom: 12 }}>{s.local ? 'Create your first business. It is stored on this phone.' : 'You don’t have a business yet. Create one, or ask your employer to invite your email and sign in again.'}</T>}

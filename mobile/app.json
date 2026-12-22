@@ -39,7 +39,8 @@
         }
       ],
       "expo-image",
-      "expo-sqlite"
+      "expo-sqlite",
+      "./plugins/mlkit-bundled"
     ],
     "extra": {
       "apiUrl": "https://YOUR-DOMAIN"

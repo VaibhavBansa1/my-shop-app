@@ -117,4 +117,8 @@ These need your judgement; the code works either way.
 1. Create a business: type letters in Phone (they are dropped), then `123` (red message: too short), then `98765432101234567` (too long), then a valid 10 digit number (message goes, Create works).
 2. Add a customer and a stock item: try a sale price with three decimals, a Date of `2026-02-30`, an HSN of `12` (each shows a message and Save stays off).
 3. More ? Server (optional): type `https://your-domain` and tap "Use this server instead of the phone": it must say the server did not answer and stay on this phone.
-4. Welcome ? "I already have a My Shop server · sign in instead", then "Work on this phone instead (no server)": your books come back, nothing lost.
+4. Welcome ? "I already have a My Shop server ï¿½ sign in instead", then "Work on this phone instead (no server)": your books come back, nothing lost.
+
+## Scan an invoice with no internet
+1. Turn on airplane mode. More, Scan purchase invoice, Choose photo, pick a clear photo of a printed GST invoice.
+2. Expected: "Read on this phone", the invoice number and date filled in, item lines listed. If the lines look wrong, the screen shows what the phone read. Check every line before saving.

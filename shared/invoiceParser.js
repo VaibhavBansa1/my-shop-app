@@ -58,6 +58,42 @@ const round2 = (n) => Math.round(n * 100) / 100;
 const near = (a, b, tol = 1.01) => Math.abs(a - b) <= tol;
 
 /**
+ * Phone OCR (ML Kit) returns text blocks, not table rows: a table's columns can come back as separate
+ * lines and in a different order ("Rice 25kg", "Sugar 1kg 1701", ..., "1006 10 1200 12000", "20 45 900").
+ * When the normal row-by-row pass finds nothing, pair the description-only lines with the number-only
+ * lines (qty x rate = amount), in order. It is only a suggestion: the user checks every line.
+ */
+const ITEM_STOP = /total|cgst|sgst|igst|gstin|invoice|date|round|bank|ifsc|phone|mob|pin|hsn|qty|rate|amount|item|description|particulars|tax|email|@/i;
+function rebuildItemsFromColumns(lines) {
+  const start = lines.findIndex((l) => /\b(hsn|qty|quantity|rate|amount|particulars|description|item)\b/i.test(l));
+  const endRel = lines.slice(start + 1).findIndex((l) => /total|taxable|cgst|sgst|igst|grand/i.test(l));
+  const body = lines.slice(start + 1, endRel === -1 ? undefined : start + 1 + endRel);
+  const descs = [];
+  const rows = [];
+  // Number rows can come back after the totals, so look for them in everything below the header.
+  for (const l of lines.slice(start + 1)) if (!/[A-Za-z]/.test(l)) { const nums = numbersIn(l); if (nums.length >= 3) rows.push(nums); }
+  for (const l of body) {
+    const letters = l.replace(/[^A-Za-z]/g, '').length;
+    if (letters >= 3 && letters / l.replace(/\s/g, '').length > 0.5 && !ITEM_STOP.test(l)) {
+      const m = l.match(/^(.*?)\s+(\d{4}|\d{6}|\d{8})$/);
+      descs.push({ description: (m ? m[1] : l).replace(/[|:]+/g, ' ').trim(), hsn: m ? m[2] : null });
+    }
+  }
+  const out = [];
+  for (let i = 0; i < Math.min(descs.length, rows.length); i++) {
+    let nums = rows[i];
+    let hsn = descs[i].hsn;
+    if (nums.length >= 4 && Number.isInteger(nums[0]) && /^(\d{4}|\d{6}|\d{8})$/.test(String(nums[0]))) { hsn = hsn ?? String(nums[0]); nums = nums.slice(1); }
+    const [qty, rate, amount] = nums.slice(-3);
+    if (!(qty > 0 && rate > 0 && amount > 0)) continue;
+    const gross = qty * rate;
+    if (!near(gross, amount, Math.max(1, gross * 0.01)) && !(amount < gross && amount > gross * 0.5)) continue;
+    out.push({ description: descs[i].description.slice(0, 120), hsn, qty, rate: round2(rate), amount: round2(amount),
+      discount: round2(Math.max(gross - amount, 0)), gstRate: null });
+  }
+  return { items: out, mismatch: descs.length !== rows.length };
+}
+/**
  * @param {string} text   raw OCR text
  * @param {{ownGstin?: string|null}} opts  the buyer's (our) GSTIN, to tell supplier from buyer
  */
@@ -148,6 +184,15 @@ export function parseInvoiceText(text, { ownGstin = null } = {}) {
     if (description.length < 2) continue;
     items.push({ description: description.slice(0, 120), hsn: hsnMatch ? hsnMatch[1] : null, qty: found.qty, rate: round2(found.rate),
       amount: round2(found.amount), discount: round2(Math.max(found.qty * found.rate - found.amount, 0)), gstRate });
+  }
+
+  if (!items.length) {
+    const rebuilt = rebuildItemsFromColumns(lines);
+    if (rebuilt.items.length) {
+      items.push(...rebuilt.items);
+      warnings.push('The photo was read in separate columns, so item lines were put back together in order. Please check each line.');
+      if (rebuilt.mismatch) warnings.push('The number of item names and amount rows differ. Some items may be missing.');
+    }
   }
 
   // Cross-checks

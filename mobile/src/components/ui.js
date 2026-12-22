@@ -1,6 +1,6 @@
 // Small UI kit: themed text, buttons, inputs, cards, list rows and a searchable picker.
 import { cleanInput } from '../../../shared/fields.js';
-import { useMemo, useState } from 'react';
+import { Children, cloneElement, isValidElement, useMemo, useState } from 'react';
 import {
   ActivityIndicator, FlatList, Modal, Pressable, StyleSheet, Text, TextInput, View, useColorScheme,
 } from 'react-native';
@@ -81,10 +81,10 @@ export function Loading() {
   return <View style={{ padding: 30, alignItems: 'center' }}><ActivityIndicator color={t.brand} /></View>;
 }
 
-export function Row({ title, subtitle, right, onPress, danger }) {
+export function Row({ title, subtitle, right, onPress, danger, last }) {
   const t = useTheme();
   const body = (
-    <View style={{ flexDirection: 'row', alignItems: 'center', paddingVertical: 12, borderBottomWidth: StyleSheet.hairlineWidth, borderColor: t.line, gap: 10 }}>
+    <View style={{ flexDirection: 'row', alignItems: 'center', paddingVertical: 12, borderBottomWidth: last ? 0 : StyleSheet.hairlineWidth, borderColor: t.line, gap: 10 }}>
       <View style={{ flex: 1 }}>
         <Text style={{ color: danger ? t.danger : t.ink, fontSize: 15, fontWeight: '600' }} numberOfLines={2}>{title}</Text>
         {subtitle ? <Text style={{ color: t.muted, fontSize: 13 }} numberOfLines={2}>{subtitle}</Text> : null}
@@ -93,6 +93,12 @@ export function Row({ title, subtitle, right, onPress, danger }) {
     </View>
   );
   return onPress ? <Pressable accessibilityRole="button" onPress={onPress}>{body}</Pressable> : body;
+}
+
+/** Wrap a group of Rows: draws the line between rows only, never under the last (or only) one. */
+export function Rows({ children }) {
+  const kids = Children.toArray(children);
+  return <>{kids.map((k, i) => (i === kids.length - 1 && isValidElement(k) ? cloneElement(k, { last: true }) : k))}</>;
 }
 
 export function Chips({ options, value, onChange }) {
