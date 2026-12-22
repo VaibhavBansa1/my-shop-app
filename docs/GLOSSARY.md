@@ -224,7 +224,7 @@ app does not need one.
 **Backup file** — One file holding a whole business, saved from More → Backup & restore. Restoring adds it as
 a new business and never replaces one already on the phone.
 
-**App lock** — An optional PIN asked when the app opens, so a borrowed phone cannot show your books.
+**App lock** — Optional. When the app opens, it asks for your fingerprint or the phone's own screen lock (or, if you choose, an app PIN), so a borrowed phone cannot show your books.
 
 **Enter a purchase** (title: New purchase) - Type in a supplier's bill by hand, without a photo. Pick a supplier (or leave it as a cash purchase), the supplier's bill number and date, then the items. It records stock coming in, GST you can claim and the amount you owe the supplier.
 
