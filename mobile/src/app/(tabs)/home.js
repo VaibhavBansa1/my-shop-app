@@ -25,10 +25,8 @@ export default function Home() {
       <ScrollView contentContainerStyle={{ padding: 14 }} refreshControl={<RefreshControl refreshing={d.loading && !!d.data} onRefresh={d.reload} />}>
         {/* 1. Today's numbers first: the question most people open the app to answer. */}
         <View style={{ backgroundColor: t.brandSoft, borderColor: t.brand, borderWidth: 1, borderRadius: 14, padding: 14, marginBottom: 12 }}>
-          <View accessible accessibilityLabel={`Sales today: ${v(d.data?.today.sales)}`}>
-            <T muted>Sales today</T>
-            <T h1 style={{ marginTop: 2 }}>{v(d.data?.today.sales)}</T>
-          </View>
+          <T muted>Sales today</T>
+          <T h1 style={{ marginTop: 2 }}>{v(d.data?.today.sales)}</T>
           <View style={{ height: 1, backgroundColor: t.line, marginVertical: 10 }} />
           <Cols>
             <Small label="This month" value={v(m.sales?.total ?? 0)} />
