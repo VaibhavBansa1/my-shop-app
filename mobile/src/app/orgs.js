@@ -6,6 +6,7 @@ import * as DocumentPicker from 'expo-document-picker';
 import { getBackend } from '../data/index.js';
 import { STATE_LIST } from '../../../shared/states.js';
 import { isValidGstin } from '../../../shared/gstin.js';
+import { emailError, nameError, numberError, phoneError } from '../../../shared/fields.js';
 import { api } from '../lib/api.js';
 import { useSession } from '../lib/session.js';
 import { ROLE_LABEL, money } from '../lib/format.js';
@@ -20,6 +21,9 @@ export default function Orgs() {
   const [resent, setResent] = useState(false);
   const set = (k) => (v) => setF(k === 'gstin' && /^[0-9]{2}/.test(v.trim()) ? { ...f, gstin: v, stateCode: v.trim().slice(0, 2) } : { ...f, [k]: v });
   const gstinBad = f.gstin.trim() && !isValidGstin(f.gstin.trim().toUpperCase());
+  const nameErr = f.name ? nameError(f.name, 'Business name') : null;
+  const phoneErr = phoneError(f.phone);
+  const formBad = !f.name.trim() || nameErr || phoneErr || gstinBad;
 
   async function open(id) { await s.selectOrg(id); router.replace('/home'); }
   // Several businesses: show today's sales for each.
@@ -72,14 +76,14 @@ export default function Orgs() {
           <Card>
             <T h2 style={{ marginBottom: 10 }}>New business</T>
             <ErrorNote error={error} />
-            <Field label="Business name" value={f.name} onChangeText={set('name')} maxLength={120} />
+            <Field label="Business name" kind="single" value={f.name} onChangeText={set('name')} maxLength={120} error={nameErr} />
             <Field label="GSTIN (optional)" value={f.gstin} onChangeText={set('gstin')} autoCapitalize="characters" maxLength={15}
               error={gstinBad ? 'This GSTIN does not look right (check digit).' : null}
               hint="Leave empty if not GST registered. GST is only charged when a GSTIN is set." />
             <Picker label="State" value={f.stateCode} onChange={set('stateCode')} options={STATE_LIST.map(([c, n]) => ({ value: c, label: `${c} · ${n}` }))} />
             <Field label="Address" value={f.address} onChangeText={set('address')} multiline maxLength={500} />
-            <Field label="Phone" value={f.phone} onChangeText={set('phone')} keyboardType="phone-pad" maxLength={40} />
-            <Button title="Create" onPress={create} busy={busy} disabled={!f.name.trim() || gstinBad} />
+            <Field label="Phone (optional)" kind="phone" value={f.phone} onChangeText={set('phone')} error={phoneErr} />
+            <Button title="Create" onPress={create} busy={busy} disabled={!!formBad} />
           </Card>
         )}
         {s.local ? <Button kind="secondary" title="Restore from a backup file" onPress={restoreFile} style={{ marginTop: 12 }} /> : <Button kind="secondary" title="Sign out" onPress={async () => { await s.logout(); router.replace('/login'); }} style={{ marginTop: 12 }} />}

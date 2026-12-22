@@ -20,7 +20,7 @@ export default function AppLockSettings() {
         <ErrorNote error={error} />
         <Card>
           <T muted style={{ marginBottom: 8 }}>Ask for a PIN every time the app is opened, and after it has been in the background for a minute. This keeps your books private if someone borrows your phone. If you forget the PIN, restore from a backup after reinstalling the app.</T>
-          <Field label={on ? 'New PIN (4 to 8 digits)' : 'PIN (4 to 8 digits)'} value={pin} onChangeText={setP} keyboardType="number-pad" secureTextEntry maxLength={8} />
+          <Field label={on ? 'New PIN (4 to 8 digits)' : 'PIN (4 to 8 digits)'} value={pin} onChangeText={setP} kind="digits" secureTextEntry maxLength={8} />
           <Button title={on ? 'Change PIN' : 'Turn on app lock'} onPress={save} disabled={pin.length < 4} />
           {on && <Button kind="secondary" title="Turn off app lock" onPress={async () => { await removePin(); setOn(false); }} style={{ marginTop: 8 }} />}
         </Card>

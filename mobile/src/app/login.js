@@ -5,6 +5,7 @@ import { login } from '../lib/api.js';
 import { getServerUrl } from '../lib/config.js';
 import { useSession } from '../lib/session.js';
 import { Button, Card, ErrorNote, Field, Screen, T } from '../components/ui.js';
+import BackToPhone from '../components/BackToPhone.js';
 
 export default function Login() {
   const session = useSession();
@@ -15,7 +16,7 @@ export default function Login() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(null);
   const [server, setServer] = useState('');
-  useEffect(() => { getServerUrl().then(setServer); }, []);
+  useEffect(() => { getServerUrl().then((u) => setServer(/your-domain/i.test(u) ? '' : u)); }, []);
 
   async function submit() {
     setBusy(true); setError(null);
@@ -48,6 +49,7 @@ export default function Login() {
             {server ? <T muted onPress={() => Linking.openURL(`${server}/forgot`)} accessibilityRole="link">Forgot password?</T> : null}
             <Link href="/server"><T muted small>Server: {server || 'not set'} · change</T></Link>
           </View>
+          <BackToPhone />
         </ScrollView>
       </KeyboardAvoidingView>
     </Screen>

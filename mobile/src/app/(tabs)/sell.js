@@ -8,6 +8,7 @@ import { api, newIdempotencyKey } from '../../lib/api.js';
 import { useLoad, useSession } from '../../lib/session.js';
 import { money, today } from '../../lib/format.js';
 import { Button, Card, ErrorNote, Field, Loading, Note, Picker, Screen, T, Totals, useTheme } from '../../components/ui.js';
+import { numberError } from '../../../../shared/fields.js';
 
 const blankLine = () => ({ stockItemId: null, qty: '1', rate: '', discount: '' });
 
@@ -101,9 +102,9 @@ export default function Sell() {
               </View>
               <Picker value={l.stockItemId} onChange={(v) => setLine(i, 'stockItemId', v)} options={itemOptions} placeholder="Choose item…" />
               <View style={{ flexDirection: 'row', gap: 8 }}>
-                <Field style={{ flex: 1 }} label={`Qty${it ? ` (${it.unitSymbol})` : ''}`} value={l.qty} onChangeText={(v) => setLine(i, 'qty', v)} keyboardType="decimal-pad" />
-                <Field style={{ flex: 1 }} label="Rate ₹" value={l.rate} onChangeText={(v) => setLine(i, 'rate', v)} keyboardType="decimal-pad" />
-                <Field style={{ flex: 1 }} label="Disc. ₹" value={l.discount} onChangeText={(v) => setLine(i, 'discount', v)} keyboardType="decimal-pad" placeholder="0" />
+                <Field style={{ flex: 1 }} label={`Qty${it ? ` (${it.unitSymbol})` : ''}`} kind="decimal" value={l.qty} onChangeText={(v) => setLine(i, 'qty', v)} error={numberError(l.qty, 'Quantity', { places: 3, maxInt: 7 })} />
+                <Field style={{ flex: 1 }} label="Rate ₹" kind="decimal" value={l.rate} onChangeText={(v) => setLine(i, 'rate', v)} error={numberError(l.rate, 'Rate')} />
+                <Field style={{ flex: 1 }} label="Disc. ₹" kind="decimal" value={l.discount} onChangeText={(v) => setLine(i, 'discount', v)} error={numberError(l.discount, 'Discount')} placeholder="0" />
               </View>
               {it && gstOn && <T muted small>GST {it.gstRate}%</T>}
             </Card>

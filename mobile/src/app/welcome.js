@@ -5,6 +5,7 @@ import { getStore } from '../data/index.js';
 import { setMode } from '../lib/mode.js';
 import { useSession } from '../lib/session.js';
 import { Button, Card, ErrorNote, Field, Screen, T } from '../components/ui.js';
+import { nameError } from '../../../shared/fields.js';
 
 // First start: no account, no internet, no server. Just your name; the books live on this phone.
 export default function Welcome() {
@@ -12,6 +13,7 @@ export default function Welcome() {
   const [name, setName] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(null);
+  const nameErr = name ? nameError(name, 'Your name') : null;
 
   async function start() {
     setBusy(true); setError(null);
@@ -31,8 +33,8 @@ export default function Welcome() {
         <Card>
           <ErrorNote error={error} />
           <T style={{ marginBottom: 10 }}>Your books are kept safely on this phone. No account or internet is needed. Use More → Backup to save a copy to a file.</T>
-          <Field label="Your name" value={name} onChangeText={setName} autoComplete="name" maxLength={120} />
-          <Button title="Start" onPress={start} busy={busy} disabled={!name.trim()} />
+          <Field label="Your name" kind="single" value={name} onChangeText={setName} autoComplete="name" maxLength={120} error={nameErr} />
+          <Button title="Start" onPress={start} busy={busy} disabled={!name.trim() || !!nameErr} />
         </Card>
         <View style={{ alignItems: 'center', marginTop: 8 }}>
           <T muted small onPress={haveServer} accessibilityRole="link">I already have a My Shop server · sign in instead</T>

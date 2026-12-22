@@ -112,3 +112,9 @@ These need your judgement; the code works either way.
 
 ## Notes / problems found
 (write here)
+
+## Input checks and the Server screen (added after the first phone test)
+1. Create a business: type letters in Phone (they are dropped), then `123` (red message: too short), then `98765432101234567` (too long), then a valid 10 digit number (message goes, Create works).
+2. Add a customer and a stock item: try a sale price with three decimals, a Date of `2026-02-30`, an HSN of `12` (each shows a message and Save stays off).
+3. More ? Server (optional): type `https://your-domain` and tap "Use this server instead of the phone": it must say the server did not answer and stay on this phone.
+4. Welcome ? "I already have a My Shop server · sign in instead", then "Work on this phone instead (no server)": your books come back, nothing lost.

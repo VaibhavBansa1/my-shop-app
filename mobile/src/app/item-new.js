@@ -6,6 +6,7 @@ import * as ImagePicker from 'expo-image-picker';
 import { Image } from 'expo-image';
 import { uploadPhoto } from '../lib/images.js';
 import { absUrl } from '../lib/images.js';
+import { nameError, numberError } from '../../../shared/fields.js';
 import { api } from '../lib/api.js';
 import { useLoad, useSession } from '../lib/session.js';
 import { Button, Card, Chips, ErrorNote, Field, Loading, Note, Picker, Screen } from '../components/ui.js';
@@ -24,6 +25,14 @@ export default function NewItem() {
   if (!s.can('masters.write')) return <Screen><Note>Only accountants, admins and owners can add items.</Note></Screen>;
   if (!units.data) return <Screen>{units.loading ? <Loading /> : <ErrorNote error={units.error} />}</Screen>;
   const unitId = f.unitId ?? units.data.units.find((u) => u.symbol === 'pcs')?.id;
+  const err = {
+    name: f.name ? nameError(f.name, 'Item name', 160) : null,
+    hsn: f.hsnCode && ![4, 6, 8].includes(f.hsnCode.length) ? 'HSN / SAC has 4, 6 or 8 digits.' : null,
+    salePrice: numberError(f.salePrice, 'Sale price'), purchasePrice: numberError(f.purchasePrice, 'Purchase price'),
+    openingRate: numberError(f.openingRate, 'Opening rate'),
+    openingQty: numberError(f.openingQty, 'Opening quantity', { places: 3 }), reorderLevel: numberError(f.reorderLevel, 'Reorder level', { places: 3 }),
+  };
+  const formBad = !f.name.trim() || !unitId || Object.values(err).some(Boolean);
 
   async function save() {
     setBusy(true); setError(null);
@@ -40,22 +49,22 @@ export default function NewItem() {
       <ScrollView contentContainerStyle={{ padding: 14 }} keyboardShouldPersistTaps="handled">
         <ErrorNote error={error} />
         <Card>
-          <Field label="Item name" value={f.name} onChangeText={set('name')} maxLength={160} />
+          <Field label="Item name" kind="single" value={f.name} onChangeText={set('name')} maxLength={160} error={err.name} />
           <View style={{ flexDirection: 'row', gap: 8 }}>
-            <Field style={{ flex: 1 }} label="SKU / code" value={f.sku} onChangeText={set('sku')} maxLength={60} autoCapitalize="characters" />
-            <Field style={{ flex: 1 }} label="HSN / SAC" value={f.hsnCode} onChangeText={set('hsnCode')} keyboardType="number-pad" maxLength={8} />
+            <Field style={{ flex: 1 }} label="SKU / code" kind="single" value={f.sku} onChangeText={set('sku')} maxLength={60} autoCapitalize="characters" />
+            <Field style={{ flex: 1 }} label="HSN / SAC" kind="digits" value={f.hsnCode} onChangeText={set('hsnCode')} maxLength={8} error={err.hsn} />
           </View>
           <Picker label="Unit" value={unitId} onChange={set('unitId')} options={units.data.units.map((u) => ({ value: u.id, label: `${u.symbol} · ${u.name}` }))} />
           <Chips options={GST_RATES} value={f.gstRate} onChange={set('gstRate')} />
           <View style={{ flexDirection: 'row', gap: 8 }}>
-            <Field style={{ flex: 1 }} label="Sale price ₹" hint="Before GST" value={f.salePrice} onChangeText={set('salePrice')} keyboardType="decimal-pad" />
-            <Field style={{ flex: 1 }} label="Purchase price ₹" value={f.purchasePrice} onChangeText={set('purchasePrice')} keyboardType="decimal-pad" />
+            <Field style={{ flex: 1 }} label="Sale price ₹" hint="Before GST" value={f.salePrice} kind="decimal" onChangeText={set('salePrice')} error={err.salePrice} />
+            <Field style={{ flex: 1 }} label="Purchase price ₹" value={f.purchasePrice} kind="decimal" onChangeText={set('purchasePrice')} error={err.purchasePrice} />
           </View>
           <View style={{ flexDirection: 'row', gap: 8 }}>
-            <Field style={{ flex: 1 }} label="Opening qty" value={f.openingQty} onChangeText={set('openingQty')} keyboardType="decimal-pad" />
-            <Field style={{ flex: 1 }} label="Opening rate ₹" value={f.openingRate} onChangeText={set('openingRate')} keyboardType="decimal-pad" />
+            <Field style={{ flex: 1 }} label="Opening qty" value={f.openingQty} kind="decimal" onChangeText={set('openingQty')} error={err.openingQty} />
+            <Field style={{ flex: 1 }} label="Opening rate ₹" value={f.openingRate} kind="decimal" onChangeText={set('openingRate')} error={err.openingRate} />
           </View>
-          <Field label="Reorder level" hint="Show as low stock at or below this quantity" value={f.reorderLevel} onChangeText={set('reorderLevel')} keyboardType="decimal-pad" />
+          <Field label="Reorder level" hint="Show as low stock at or below this quantity" kind="decimal" value={f.reorderLevel} onChangeText={set('reorderLevel')} error={err.reorderLevel} />
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, marginBottom: 12 }}>
             {photo && <Image source={absUrl(photo.urls.thumb)} style={{ width: 64, height: 64, borderRadius: 8 }} cachePolicy="memory-disk" />}
             <Button small kind="secondary" title={photo ? 'Change photo' : 'Add photo (optional)'} busy={busy} onPress={async () => {
@@ -67,7 +76,7 @@ export default function NewItem() {
               setBusy(false);
             }} />
           </View>
-          <Button title="Save item" onPress={save} busy={busy} disabled={!f.name.trim() || !unitId} />
+          <Button title="Save item" onPress={save} busy={busy} disabled={!!formBad} />
         </Card>
       </ScrollView>
     </Screen>

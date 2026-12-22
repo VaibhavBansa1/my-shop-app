@@ -10,6 +10,7 @@ import { deviceOcrAvailable, scanInvoice } from '../lib/ocr.js';
 import { useLoad, useSession } from '../lib/session.js';
 import { money, today } from '../lib/format.js';
 import { Button, Card, Chips, ErrorNote, Field, Loading, Note, Picker, Screen, T } from '../components/ui.js';
+import { dateError, numberError } from '../../../shared/fields.js';
 
 export default function Scan() {
   const s = useSession();
@@ -125,14 +126,14 @@ export default function Scan() {
               {draft.supplier ? <T bold>{draft.supplier.name}</T> : draft.supplierGstin ? (
                 <>
                   <T muted small>GSTIN {draft.supplierGstin} is not in your suppliers yet.</T>
-                  <Field label="Supplier name" value={head.supplierName} onChangeText={(v) => setHead({ ...head, supplierName: v })} maxLength={120} />
+                  <Field label="Supplier name" kind="single" value={head.supplierName} onChangeText={(v) => setHead({ ...head, supplierName: v })} maxLength={120} />
                   <Button kind="secondary" small title="+ Create supplier" onPress={createSupplier} disabled={!head.supplierName.trim() || !isValidGstin(draft.supplierGstin)} busy={busy} />
                 </>
               ) : <T muted>Not found — the purchase will be recorded as a cash purchase.</T>}
             </Card>
             <Card>
-              <Field label="Invoice number" value={head.reference} onChangeText={(v) => setHead({ ...head, reference: v })} maxLength={80} />
-              <Field label="Invoice date (YYYY-MM-DD)" value={head.date} onChangeText={(v) => setHead({ ...head, date: v })} maxLength={10} autoCapitalize="none" />
+              <Field label="Invoice number" kind="single" value={head.reference} onChangeText={(v) => setHead({ ...head, reference: v })} maxLength={80} />
+              <Field label="Invoice date (YYYY-MM-DD)" value={head.date} onChangeText={(v) => setHead({ ...head, date: v })} maxLength={10} autoCapitalize="none" keyboardType="numbers-and-punctuation" error={head.date ? dateError(head.date) : null} />
               {draft.totals.total != null && <T>Invoice total: <T bold>{money(draft.totals.total)}</T></T>}
             </Card>
             {lines.map((l, i) => (
@@ -142,8 +143,8 @@ export default function Scan() {
                 <Picker label="Stock item" value={l.choice} onChange={(v) => setLine(i, 'choice', v)} options={itemOptions} />
                 {l.choice !== 'skip' && (
                   <View style={{ flexDirection: 'row', gap: 8 }}>
-                    <Field style={{ flex: 1 }} label="Qty" value={l.qty} onChangeText={(v) => setLine(i, 'qty', v)} keyboardType="decimal-pad" />
-                    <Field style={{ flex: 1 }} label="Rate ₹" value={l.rate} onChangeText={(v) => setLine(i, 'rate', v)} keyboardType="decimal-pad" />
+                    <Field style={{ flex: 1 }} label="Qty" kind="decimal" value={l.qty} onChangeText={(v) => setLine(i, 'qty', v)} error={numberError(l.qty, 'Quantity', { places: 3, maxInt: 7 })} />
+                    <Field style={{ flex: 1 }} label="Rate ₹" kind="decimal" value={l.rate} onChangeText={(v) => setLine(i, 'rate', v)} error={numberError(l.rate, 'Rate')} />
                   </View>
                 )}
               </Card>

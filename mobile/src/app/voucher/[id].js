@@ -64,7 +64,7 @@ export default function VoucherView() {
         {d.status === 'posted' && s.can('voucher.cancel') && !cancelling && <Button kind="danger" title="Cancel this voucher" onPress={() => setCancelling(true)} />}
         {cancelling && (
           <Card>
-            <Field label="Reason for cancelling" value={reason} onChangeText={setReason} maxLength={300}
+            <Field label="Reason for cancelling" kind="single" value={reason} onChangeText={setReason} maxLength={300}
               hint="Cancelled vouchers stay on record with this reason, so numbering and the audit trail stay complete." />
             <View style={{ flexDirection: 'row', gap: 8 }}>
               <Button kind="danger" title="Confirm cancel" disabled={!reason.trim()} onPress={() => Alert.alert('Cancel voucher?', 'This cannot be undone.', [{ text: 'Keep' }, { text: 'Cancel it', style: 'destructive', onPress: cancel }])} style={{ flex: 1 }} />

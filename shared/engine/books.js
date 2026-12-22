@@ -6,6 +6,7 @@
 import { toPaise, toMilli } from '../money.js';
 import { computeInvoice } from '../gst.js';
 import { isValidGstin } from '../gstin.js';
+import { emailError, phoneError } from '../fields.js';
 import { voucherNumberLabel } from '../voucherLabel.js';
 import { badRequest, conflict, invalid, notFound } from './errors.js';
 import { PRIMARY_GROUPS, SUB_GROUPS, SYSTEM_LEDGERS, UNITS } from './seed.js';
@@ -38,12 +39,23 @@ export function localDateString(d = new Date()) {
 function needText(v, label, max) {
   const s = String(v ?? '').trim();
   if (!s) throw invalid(`${label} is required.`);
+  if (/[\u0000-\u001f\u007f\u2028\u2029]/.test(s)) throw invalid(`${label} cannot have line breaks.`);
   if (s.length > max) throw invalid(`${label} must be at most ${max} characters.`);
   return s;
 }
 function optText(v, max, label) {
   const s = String(v ?? '').trim();
   if (s.length > max) throw invalid(`${label} must be at most ${max} characters.`);
+  return s;
+}
+function optPhone(v) {
+  const s = optText(v, 40, 'Phone'); const e = phoneError(s);
+  if (e) throw invalid(e);
+  return s;
+}
+function optEmail(v) {
+  const s = optText(v, 254, 'Email').toLowerCase(); const e = emailError(s);
+  if (e) throw invalid(e);
   return s;
 }
 function checkGstin(g) {
@@ -80,8 +92,8 @@ export class Books {
     const org = {
       id: newId(), name: needText(orgInput.name, 'Business name', 120), legalName: optText(orgInput.legalName, 200, 'Legal name'),
       gstin: checkGstin(orgInput.gstin), stateCode: orgInput.stateCode || null, country: 'IN', currency: 'INR',
-      address: optText(orgInput.address, 500, 'Address'), phone: optText(orgInput.phone, 40, 'Phone'),
-      email: optText(orgInput.email, 254, 'Email'), fyStartMonth: Number(orgInput.fyStartMonth ?? 4),
+      address: optText(orgInput.address, 500, 'Address'), phone: optPhone(orgInput.phone),
+      email: optEmail(orgInput.email), fyStartMonth: Number(orgInput.fyStartMonth ?? 4),
       booksFrom: orgInput.booksFrom || today, upiId: orgInput.upiId ?? null, aiEnabled: false, createdAt: now().toISOString(),
     };
     if (org.gstin && !org.stateCode) org.stateCode = org.gstin.slice(0, 2);
@@ -160,6 +172,9 @@ export class Books {
       const o = { ...this.state.org };
       for (const k of ['name', 'legalName', 'address', 'phone', 'email', 'upiId']) if (input[k] !== undefined) o[k] = input[k] === null ? null : String(input[k]).trim();
       if (input.name !== undefined) o.name = needText(input.name, 'Business name', 120);
+      if (input.phone !== undefined) o.phone = optPhone(input.phone);
+      if (input.email !== undefined) o.email = optEmail(input.email);
+      if (input.upiId) { o.upiId = String(input.upiId).trim(); if (!/^[A-Za-z0-9._-]{2,64}@[A-Za-z][A-Za-z0-9]{1,63}$/.test(o.upiId)) throw invalid('UPI ID looks like name@bank.'); }
       if (input.gstin !== undefined) o.gstin = checkGstin(input.gstin);
       if (input.stateCode !== undefined) o.stateCode = input.stateCode || null;
       if (o.gstin && o.stateCode && o.gstin.slice(0, 2) !== o.stateCode) throw badRequest(`State code ${o.stateCode} does not match the GSTIN (which starts with ${o.gstin.slice(0, 2)}).`);
@@ -227,7 +242,7 @@ export class Books {
       const stateCode = input.stateCode || (gstin ? gstin.slice(0, 2) : null);
       if (gstin && stateCode && gstin.slice(0, 2) !== stateCode) throw badRequest(`State code ${stateCode} does not match the GSTIN (which starts with ${gstin.slice(0, 2)}).`);
       const l = { id: this.newId(), name, code: null, groupId: g.id, openingPaise: money(input.openingBalance ?? 0, 'opening balance'),
-        gstin, stateCode, phone: optText(input.phone, 40, 'Phone'), email: optText(input.email, 254, 'Email'),
+        gstin, stateCode, phone: optPhone(input.phone), email: optEmail(input.email),
         address: optText(input.address, 500, 'Address'), isSystem: false, isActive: input.isActive ?? true };
       this.state.ledgers.push(l); this._put('ledger', l);
       return this.mapLedger(l);
@@ -249,8 +264,8 @@ export class Books {
       }
       if (input.groupId !== undefined) { if (!this.groupById(input.groupId)) throw notFound('Group not found.'); l.groupId = input.groupId; }
       l.gstin = gstin; l.stateCode = state;
-      if (input.phone !== undefined) l.phone = optText(input.phone, 40, 'Phone');
-      if (input.email !== undefined) l.email = optText(input.email, 254, 'Email');
+      if (input.phone !== undefined) l.phone = optPhone(input.phone);
+      if (input.email !== undefined) l.email = optEmail(input.email);
       if (input.address !== undefined) l.address = optText(input.address, 500, 'Address');
       if (input.isActive !== undefined) l.isActive = Boolean(input.isActive);
       if (input.openingBalance !== undefined) l.openingPaise = money(input.openingBalance, 'opening balance');

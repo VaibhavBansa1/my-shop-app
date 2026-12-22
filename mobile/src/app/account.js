@@ -6,6 +6,7 @@ import { api, clearToken } from '../lib/api.js';
 import { getServerUrl } from '../lib/config.js';
 import { useLoad, useSession } from '../lib/session.js';
 import { Button, Card, ErrorNote, Field, Note, Row, Screen, T } from '../components/ui.js';
+import { emailError, nameError } from '../../../shared/fields.js';
 
 export default function Account() {
   const s = useSession();
@@ -32,7 +33,7 @@ export default function Account() {
           <ErrorNote error={error || me.error} />{msg ? <Note kind="ok">{msg}</Note> : null}
           {u && (<Card>
             <T h2>Your name</T>
-            <Field label="Name" value={name ?? u.name} onChangeText={setName} maxLength={120} />
+            <Field label="Name" kind="single" value={name ?? u.name} onChangeText={setName} maxLength={120} error={nameError(name ?? u.name, 'Name') } />
             <Button title="Save name" kind="secondary" busy={busy === 'name'} onPress={() => run('name', async () => { await api.patch('/me', { name: (name ?? u.name).trim() }); me.reload(); s.refresh?.(); }, 'Name saved.')} />
           </Card>)}
 
@@ -67,7 +68,7 @@ export default function Account() {
           {u && (<Card>
             <T h2>Sign-in email</T>
             <T muted>{u.email}</T>
-            <Field label="New email" value={em.newEmail} onChangeText={(v) => setEm({ ...em, newEmail: v })} autoCapitalize="none" keyboardType="email-address" />
+            <Field label="New email" value={em.newEmail} onChangeText={(v) => setEm({ ...em, newEmail: v })} autoCapitalize="none" keyboardType="email-address" error={em.newEmail ? emailError(em.newEmail) : null} />
             <Field label="Your password" value={em.password} onChangeText={(v) => setEm({ ...em, password: v })} secureTextEntry />
             {mfa && <Field label="Two-step code" value={em.code} onChangeText={(v) => setEm({ ...em, code: v })} autoCapitalize="none" textContentType="oneTimeCode" />}
             <Button title="Send confirmation link" kind="secondary" busy={busy === 'em'} disabled={!em.newEmail || !em.password}

@@ -1,4 +1,5 @@
 // Small UI kit: themed text, buttons, inputs, cards, list rows and a searchable picker.
+import { cleanInput } from '../../../shared/fields.js';
 import { useMemo, useState } from 'react';
 import {
   ActivityIndicator, FlatList, Modal, Pressable, StyleSheet, Text, TextInput, View, useColorScheme,
@@ -47,8 +48,12 @@ export function Button({ title, onPress, kind = 'primary', disabled, busy, style
   );
 }
 
-export function Field({ label, hint, error, style, ...input }) {
+// `kind` filters what can be typed: phone, digits, decimal (amounts and quantities) or single (one line of text).
+const KIND = { phone: { keyboardType: 'phone-pad', maxLength: 20 }, digits: { keyboardType: 'number-pad' }, decimal: { keyboardType: 'decimal-pad', maxLength: 13 },
+  single: {} };
+export function Field({ label, hint, error, style, kind, onChangeText, ...rest }) {
   const t = useTheme();
+  const input = kind ? { ...KIND[kind], ...rest, onChangeText: (v) => onChangeText?.(cleanInput(kind, v)) } : { ...rest, onChangeText };
   return (
     <View style={[{ marginBottom: 12 }, style]}>
       {label ? <Text style={{ color: t.text, fontWeight: '600', fontSize: 13, marginBottom: 4 }}>{label}</Text> : null}

@@ -87,3 +87,5 @@ To keep going with Claude Code locally: *"Read docs/HANDOFF.md and continue with
 - After the cloud container restarts, Postgres must be started again (`service postgresql start`), and Redis
   (`redis-server --daemonize yes`) and Docker (`dockerd &`) if you use them.
 - `next.config.mjs` uses `output: 'standalone'` for Docker; `npm start` still works locally.
+
+- **Server screen (More ? Server, optional):** "Use this server instead of the phone" now first checks that a My Shop server answers at the address (8 second wait). If it does not answer, nothing is saved and the app stays on this phone. The sign-in and sign-up screens always have "Work on this phone instead (no server)", and the books on the phone are never touched by switching.
