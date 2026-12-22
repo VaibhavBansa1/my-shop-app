@@ -7,7 +7,7 @@ import { toMilli, toPaise } from '../../../shared/money.js';
 import { api, newIdempotencyKey } from '../lib/api.js';
 import { useLoad, useSession } from '../lib/session.js';
 import { money, today } from '../lib/format.js';
-import { Button, Card, ErrorNote, Field, Loading, Note, Picker, Screen, T, Totals, Cols } from '../components/ui.js';
+import { Button, Card, ErrorNote, Field, Loading, Note, Picker, BillFooter, Screen, T, Totals, Cols } from '../components/ui.js';
 import { dateError, numberError } from '../../../shared/fields.js';
 import { QuickItem, QuickParty } from '../components/QuickCreate.js';
 
@@ -79,7 +79,7 @@ export default function Purchase() {
   const badDate = head.date ? dateError(head.date) : 'Enter the bill date.';
   return (
     <Screen>
-      <ScrollView contentContainerStyle={{ padding: 14 }} keyboardShouldPersistTaps="handled">
+      <ScrollView style={{ flex: 1 }} contentContainerStyle={{ padding: 14 }} keyboardShouldPersistTaps="handled">
         <ErrorNote error={error} />
         <Card>
           <Picker label="Supplier" value={party} onChange={setParty} placeholder="Choose a supplier, or leave for a cash purchase" clearLabel="Cash purchase (no supplier)" allowClear create={addSupplier}
@@ -108,19 +108,21 @@ export default function Purchase() {
             </Card>
           );
         })}
-        <Button kind="secondary" title="+ Add item" onPress={() => setLines([...lines, blankLine()])} style={{ marginBottom: 12 }} />
+        <Button kind="secondary" icon="add" title="Add another item" onPress={() => setLines([...lines, blankLine()])} style={{ marginBottom: 12 }} />
         {inv && (
           <Card>
             <Totals lines={[
               ['Taxable value', money(inv.taxable / 100)],
               ...(gstOn ? (interState ? [['IGST', money(inv.igst / 100)]] : [['CGST', money(inv.cgst / 100)], ['SGST', money(inv.sgst / 100)]]) : []),
               ['Round off', money(inv.roundOff / 100)],
-              ['Total', money(inv.total / 100), true],
             ]} />
           </Card>
         )}
-        <Button title="Save purchase" onPress={save} busy={busy} disabled={!inv || Boolean(badDate)} />
       </ScrollView>
+      {/* Total and Save stay on screen however many items there are. */}
+      <BillFooter total={inv ? money(inv.total / 100) : null}>
+        <Button title="Save purchase" icon="checkmark-circle" onPress={save} busy={busy} disabled={!inv || Boolean(badDate)} />
+      </BillFooter>
     </Screen>
   );
 }

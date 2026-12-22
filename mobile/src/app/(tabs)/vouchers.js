@@ -6,6 +6,7 @@ import { useLoad, useSession } from '../../lib/session.js';
 import { date, money, VOUCHER_TYPES } from '../../lib/format.js';
 import { Chips, ErrorNote, Loading, Row, Screen, T } from '../../components/ui.js';
 
+const ICON = { sales: 'cart', purchase: 'bag-handle', receipt: 'arrow-down-circle', payment: 'arrow-up-circle' };
 const FILTERS = [['', 'All'], ['sales', 'Sales'], ['purchase', 'Purchase'], ['receipt', 'Receipts'], ['payment', 'Payments']];
 
 export default function Vouchers() {
@@ -21,9 +22,9 @@ export default function Vouchers() {
         keyExtractor={(v) => v.id}
         refreshControl={<RefreshControl refreshing={list.loading && !!list.data} onRefresh={list.reload} />}
         ListHeaderComponent={<View><Chips options={FILTERS} value={type} onChange={setType} /><ErrorNote error={list.error} /></View>}
-        ListEmptyComponent={list.loading ? <Loading /> : <T muted style={{ textAlign: 'center', padding: 20 }}>No vouchers yet.</T>}
+        ListEmptyComponent={list.loading ? <Loading /> : <T muted style={{ textAlign: 'center', padding: 20 }}>No bills or entries yet. Make a sale from Home and it will show here.</T>}
         renderItem={({ item: v }) => (
-          <Row title={`${v.label}${v.status === 'cancelled' ? ' · cancelled' : ''}`} subtitle={`${date(v.date)} · ${VOUCHER_TYPES[v.type]}${v.partyName ? ` · ${v.partyName}` : ''}`}
+          <Row icon={ICON[v.type] ?? 'document-text'} tone={v.status === 'cancelled' ? 'muted' : undefined} title={`${v.label}${v.status === 'cancelled' ? ' · cancelled' : ''}`} subtitle={`${date(v.date)} · ${VOUCHER_TYPES[v.type]}${v.partyName ? ` · ${v.partyName}` : ''}`}
             right={money(v.total)} onPress={() => router.push(`/voucher/${v.id}`)} />
         )}
       />

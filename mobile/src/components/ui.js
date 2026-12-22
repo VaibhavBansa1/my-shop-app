@@ -4,6 +4,7 @@ import { Children, cloneElement, isValidElement, useMemo, useState } from 'react
 import {
   ActivityIndicator, FlatList, Modal, Pressable, ScrollView, StyleSheet, Text, TextInput, View, useColorScheme, useWindowDimensions,
 } from 'react-native';
+import { Ionicons } from '@expo/vector-icons';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { MIN_TAP, SIZE, dark, light } from './theme.js';
 
@@ -36,12 +37,60 @@ export function T({ style, muted, h1, h2, small, bold, children, ...rest }) {
   );
 }
 
+/** One icon family everywhere. Decorative: the words next to it are what is read aloud. */
+export function Icon({ name, size = 24, color, style }) {
+  const t = useTheme();
+  return <Ionicons name={name} size={size} color={color ?? t.ink} importantForAccessibility="no" accessible={false} style={style} />;
+}
+
+/**
+ * A big, obviously pressable tile: an icon above a short word, with a real border.
+ * strength: 'primary' (filled), 'strong' (tinted with a thick brand outline), 'light' (white with an outline).
+ */
+export function ActionTile({ title, icon, onPress, strength = 'light', style }) {
+  const t = useTheme();
+  const fg = strength === 'primary' ? t.onBrand : strength === 'strong' ? t.brand : t.ink;
+  const bg = strength === 'primary' ? t.brand : strength === 'strong' ? t.brandSoft : t.surface;
+  const border = strength === 'light' ? t.border : t.brand;
+  const big = strength !== 'light';
+  return (
+    <Pressable accessibilityRole="button" accessibilityLabel={title} onPress={onPress} {...hit}
+      style={({ pressed }) => [{ minHeight: big ? 92 : MIN_TAP + 24, borderRadius: 14, borderWidth: strength === 'light' ? 1.5 : 2, borderColor: border, backgroundColor: bg,
+        alignItems: 'center', justifyContent: 'center', paddingVertical: 10, paddingHorizontal: 8, gap: 4, opacity: pressed ? 0.8 : 1 }, style]}>
+      <Icon name={icon} size={big ? 32 : 26} color={fg} />
+      <Text style={{ color: fg, fontWeight: '700', fontSize: big ? SIZE.body + 1 : SIZE.small + 1, textAlign: 'center' }}>{title}</Text>
+    </Pressable>
+  );
+}
+
+/** A small round-cornered square holding an icon: leads a list row so rows are easy to tell apart at a glance. */
+export function IconBadge({ name, tone = 'brand' }) {
+  const t = useTheme();
+  const fg = tone === 'warn' ? t.warn : tone === 'danger' ? t.danger : tone === 'muted' ? t.muted : t.brand;
+  const bg = tone === 'warn' ? t.warnSoft : tone === 'danger' ? t.dangerSoft : tone === 'muted' ? t.disabledBg : t.brandSoft;
+  return <View style={{ width: 40, height: 40, borderRadius: 10, backgroundColor: bg, alignItems: 'center', justifyContent: 'center' }}><Icon name={name} size={22} color={fg} /></View>;
+}
+
+/** Stays at the bottom of a bill screen so the total and Save are always in view (no scrolling to find them). */
+export function BillFooter({ total, children }) {
+  const t = useTheme();
+  return (
+    <View style={{ backgroundColor: t.surface, borderTopWidth: 1, borderColor: t.border, padding: 12, gap: 8 }}>
+      <View accessible accessibilityLabel={`Total: ${total ?? 'nothing yet'}`} style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: 10 }}>
+        <Text style={{ color: t.text, fontSize: SIZE.body, fontWeight: '600' }}>Total</Text>
+        <Text style={{ color: t.ink, fontSize: SIZE.h1, fontWeight: '800', fontVariant: ['tabular-nums'], flexShrink: 1 }}>{total ?? '—'}</Text>
+      </View>
+      {children}
+    </View>
+  );
+}
+
 export function Card({ children, style }) {
   const t = useTheme();
   return <View style={[{ backgroundColor: t.surface, borderColor: t.line, borderWidth: 1, borderRadius: 12, padding: 14, marginBottom: 12 }, style]}>{children}</View>;
 }
 
-export function Button({ title, onPress, kind = 'primary', disabled, busy, style, small, accessibilityLabel }) {
+export function Button({ title, onPress, kind = 'primary', disabled, busy, style, small, accessibilityLabel, icon }) {
   const t = useTheme();
   const primary = kind === 'primary';
   const off = Boolean(disabled);
@@ -56,7 +105,11 @@ export function Button({ title, onPress, kind = 'primary', disabled, busy, style
         opacity: pressed ? 0.8 : 1,
       }, style]}>
       {busy ? <ActivityIndicator color={primary ? t.onBrand : t.brand} />
-        : <Text style={{ color: fg, fontWeight: '700', fontSize: small ? SIZE.small + 1 : SIZE.body, textAlign: 'center' }}>{title}</Text>}
+        : (
+          <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8 }}>
+            {icon ? <Icon name={icon} size={small ? 20 : 24} color={fg} /> : null}
+            <Text style={{ color: fg, fontWeight: '700', fontSize: small ? SIZE.small + 1 : SIZE.body, textAlign: 'center', flexShrink: 1 }}>{title}</Text>
+          </View>)}
     </Pressable>
   );
 }
@@ -99,15 +152,17 @@ export function Loading() {
   return <View style={{ padding: 30, alignItems: 'center' }}><ActivityIndicator color={t.brand} /></View>;
 }
 
-export function Row({ title, subtitle, right, onPress, danger, last }) {
+export function Row({ title, subtitle, right, onPress, danger, last, icon, tone }) {
   const t = useTheme();
   const body = (
-    <View style={{ flexDirection: 'row', alignItems: 'center', paddingVertical: 12, minHeight: MIN_TAP + 4, borderBottomWidth: last ? 0 : StyleSheet.hairlineWidth, borderColor: t.line, gap: 10 }}>
+    <View style={{ flexDirection: 'row', alignItems: 'center', paddingVertical: 12, minHeight: MIN_TAP + 4, borderBottomWidth: last ? 0 : StyleSheet.hairlineWidth, borderColor: t.line, gap: 12 }}>
+      {icon ? <IconBadge name={icon} tone={danger ? 'danger' : tone} /> : null}
       <View style={{ flex: 1 }}>
         <Text style={{ color: danger ? t.danger : t.ink, fontSize: SIZE.body, fontWeight: '600' }}>{title}</Text>
         {subtitle ? <Text style={{ color: t.muted, fontSize: SIZE.small }}>{subtitle}</Text> : null}
       </View>
-      {typeof right === 'string' ? <Text importantForAccessibility="no" style={{ color: t.ink, fontWeight: '600', fontSize: SIZE.body, fontVariant: ['tabular-nums'] }}>{right}</Text> : right}
+      {right === '›' ? <Icon name="chevron-forward" size={22} color={t.muted} />
+        : typeof right === 'string' ? <Text importantForAccessibility="no" style={{ color: t.ink, fontWeight: '600', fontSize: SIZE.body, fontVariant: ['tabular-nums'] }}>{right}</Text> : right}
     </View>
   );
   // One spoken item per row: "Title, subtitle, amount". The "›" arrow is decoration.
@@ -159,7 +214,7 @@ export function Picker({ label, a11yLabel, value, options, onChange, create, cle
         style={{ minHeight: MIN_TAP + 4, borderWidth: 1, borderColor: t.border, borderRadius: 10, paddingHorizontal: 12, justifyContent: 'center', backgroundColor: t.surface }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
           <Text style={{ color: selected ? t.ink : t.muted, fontSize: SIZE.input, flexShrink: 1 }}>{selected ? selected.label : placeholder}</Text>
-          <Text importantForAccessibility="no" style={{ color: t.muted, fontSize: SIZE.input, marginLeft: 8 }}>{'\u25BE'}</Text>
+          <Icon name="chevron-down" size={22} color={t.muted} style={{ marginLeft: 8 }} />
         </View>
       </Pressable>
       <Modal visible={open} animationType="slide" onRequestClose={() => (creating ? setCreating(false) : setOpen(false))}>

@@ -95,8 +95,8 @@ test('bill screens let you add a customer, supplier or item without leaving, and
 });test('Home puts the daily jobs within reach: sale, purchase by hand, receipt, expense, scan, parties and reports', async () => {
   const { readFileSync } = await import('node:fs');
   const home = readFileSync(new URL('../src/app/(tabs)/home.js', import.meta.url), 'utf8');
-  for (const t of ['+ Sale', '+ Purchase', '+ Receipt', '+ Expense', 'Scan a purchase invoice', 'Customers & suppliers', 'Reports']) assert.ok(home.includes(`"${t}"`) || home.includes(t), t);
-  assert.match(home, /voucher\.create\.purchase.*router\.push\('\/purchase'\)/, '+ Purchase is only shown to people allowed to enter purchases');
+  for (const t of ['New sale', 'New purchase', 'Receipt', 'Expense', 'Scan bill', 'Customers & suppliers', 'Reports']) assert.ok(home.includes(`"${t}"`) || home.includes(t), t);
+  assert.match(home, /voucher\.create\.purchase.*New purchase/, '+ Purchase is only shown to people allowed to enter purchases');
 });
 test('app lock offers the phone\'s fingerprint or screen lock, keeps an existing PIN working, and never locks the owner out', async () => {
   const { readFileSync } = await import('node:fs');
