@@ -80,6 +80,8 @@ These need your judgement; the code works either way.
 7. Close the app fully and reopen → everything is still there.
 8. More → Backup & restore → Save backup, and keep the file. Then, on a second phone (or after clearing app data), open Switch business → Restore from a backup file. The restored business shows the same numbers.
 9. More → App lock → set a PIN → close and reopen → asks for the PIN; 5 wrong tries make it wait.
+9a. More → App lock → "Use fingerprint or phone screen lock" → confirm with your finger → close and reopen: the phone's fingerprint prompt opens by itself; the button below it asks again after a cancel. On a real phone try both a fingerprint and the phone's PIN/pattern. If an app PIN was set before, it still works, and a "Unlock with fingerprint" button appears above the PIN box when the phone has a fingerprint. Also check: on a phone with no screen lock the first button is greyed with a reason; removing the phone's screen lock afterwards opens the app instead of locking you out.
+9b. Home: + Sale, + Purchase, + Receipt, + Expense, Scan, Customers & suppliers, Reports all open the right screen; at the largest text size the buttons stack one per row.
 10. Scan purchase invoice (installed app, not Expo Go) → text is read on the phone → draft → save.
 11. Reminders / item photo / AI summary show a plain "needs a server" message, no crash.
 12. More → Server (optional) → "Work on this phone" is the default; nothing asks for a server.

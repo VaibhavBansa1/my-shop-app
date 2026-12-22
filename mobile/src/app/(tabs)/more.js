@@ -47,7 +47,7 @@ export default function More() {
           <>
             <Section title="Safety and backup">
               <Row title="Backup & restore" subtitle="Save a copy of your books to a file, or restore one" right="›" onPress={go('/backup')} />
-              <Row title="App lock" subtitle="Ask for a PIN when the app opens" right="›" onPress={go('/applock')} />
+              <Row title="App lock" subtitle="Fingerprint, phone screen lock or a PIN when the app opens" right="›" onPress={go('/applock')} />
             </Section>
             <Section title="Business and settings">
               <Row title="Switch business" right="›" onPress={switchBusiness} />
