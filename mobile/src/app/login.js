@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { KeyboardAvoidingView, Linking, Platform, ScrollView, View } from 'react-native';
-import { Link, router } from 'expo-router';
+import { router } from 'expo-router';
 import { login } from '../lib/api.js';
 import { getServerUrl } from '../lib/config.js';
 import { useSession } from '../lib/session.js';
@@ -45,9 +45,9 @@ export default function Login() {
             <Button title="Sign in" onPress={submit} busy={busy} disabled={!email || !password || (needCode && !code)} />
           </Card>
           <View style={{ alignItems: 'center', gap: 14, marginTop: 8 }}>
-            <Link href="/signup"><T style={{ fontWeight: '700' }}>New here? Create an account</T></Link>
-            {server ? <T muted onPress={() => Linking.openURL(`${server}/forgot`)} accessibilityRole="link">Forgot password?</T> : null}
-            <Link href="/server"><T muted small>Server: {server || 'not set'} · change</T></Link>
+            <Button kind="secondary" title="New here? Create an account" onPress={() => router.push('/signup')} style={{ alignSelf: 'stretch' }} />
+            {server ? <Button kind="secondary" title="Forgot password?" onPress={() => Linking.openURL(`${server}/forgot`)} style={{ alignSelf: 'stretch' }} /> : null}
+            <Button kind="secondary" small title={`Server: ${server || 'not set'} (change)`} onPress={() => router.push('/server')} style={{ alignSelf: 'stretch' }} />
           </View>
           <BackToPhone />
         </ScrollView>

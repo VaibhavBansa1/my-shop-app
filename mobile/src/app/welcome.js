@@ -36,8 +36,8 @@ export default function Welcome() {
           <Field label="Your name" kind="single" value={name} onChangeText={setName} autoComplete="name" maxLength={120} error={nameErr} />
           <Button title="Start" onPress={start} busy={busy} disabled={!name.trim() || !!nameErr} />
         </Card>
-        <View style={{ alignItems: 'center', marginTop: 8 }}>
-          <T muted small onPress={haveServer} accessibilityRole="link">I already have a My Shop server · sign in instead</T>
+        <View style={{ marginTop: 12 }}>
+          <Button kind="secondary" title="I already have a My Shop server (sign in)" onPress={haveServer} style={{ alignSelf: 'stretch' }} />
         </View>
       </ScrollView>
     </Screen>

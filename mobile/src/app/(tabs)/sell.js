@@ -98,7 +98,7 @@ export default function Sell() {
             <Card key={i}>
               <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
                 <T bold>Item {i + 1}</T>
-                {lines.length > 1 && <Pressable accessibilityLabel="Remove item" onPress={() => setLines(lines.filter((_, j) => j !== i))}><T style={{ color: t.danger, padding: 6 }}>Remove</T></Pressable>}
+                {lines.length > 1 && <Button kind="danger" small title="Remove this item" onPress={() => setLines(lines.filter((_, j) => j !== i))} style={{ marginTop: 6 }} />}
               </View>
               <Picker value={l.stockItemId} onChange={(v) => setLine(i, 'stockItemId', v)} options={itemOptions} placeholder="Choose item…" />
               <View style={{ flexDirection: 'row', gap: 8 }}>
