@@ -2,11 +2,13 @@ import { useState } from 'react';
 import { Alert, ScrollView, View } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import * as Print from 'expo-print';
+import { File, Paths } from 'expo-file-system';
 import * as Sharing from 'expo-sharing';
 import { api } from '../../lib/api.js';
 import { useLoad, useSession } from '../../lib/session.js';
 import { invoiceHtml } from '../../lib/invoiceHtml.js';
 import { absUrl } from '../../lib/images.js';
+import { safeFileName } from '../../../../shared/labels.js';
 import { amount, date, money, qty, unitLabel, VOUCHER_TYPES } from '../../lib/format.js';
 import { Button, Card, ErrorNote, Field, Loading, Note, Row, Rows, Screen, T, Totals, Cols } from '../../components/ui.js';
 
@@ -22,7 +24,15 @@ export default function VoucherView() {
   async function share() {
     setBusy(true);
     try {
-      const { uri } = await Print.printToFileAsync({ html: invoiceHtml(s.org, v.data, { logoUrl: absUrl(s.org.logo?.medium) }) });
+      const printed = await Print.printToFileAsync({ html: invoiceHtml(s.org, v.data, { logoUrl: absUrl(s.org.logo?.medium) }) });
+      // The print tool gives the file a random name; copy it to one made from the bill number (INV-26-27-2.pdf).
+      let uri = printed.uri;
+      try {
+        const named = new File(Paths.cache, `${safeFileName(v.data.label)}.pdf`);
+        if (named.exists) named.delete();
+        new File(printed.uri).copy(named);
+        uri = named.uri;
+      } catch { /* keep the random name rather than fail to share */ }
       if (await Sharing.isAvailableAsync()) await Sharing.shareAsync(uri, { mimeType: 'application/pdf', dialogTitle: v.data.label, UTI: 'com.adobe.pdf' });
       else await Print.printAsync({ uri });
     } catch (e) { setError(e); }

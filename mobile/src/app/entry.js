@@ -7,8 +7,7 @@ import { useLoad, useSession } from '../lib/session.js';
 import { today } from '../lib/format.js';
 import { Button, Card, DateField, ErrorNote, Field, Loading, Picker, Screen } from '../components/ui.js';
 import { dateError, numberError } from '../../../shared/fields.js';
-
-const CASH_BANK = ['cash_in_hand', 'bank_accounts', 'bank_od'];
+import { CASH_BANK, moneyParties } from '../../../shared/moneyEntry.js';
 
 export default function Entry() {
   const { type: typeParam } = useLocalSearchParams();
@@ -16,6 +15,7 @@ export default function Entry() {
   const s = useSession();
   const ledgers = useLoad(() => api.get(`/orgs/${s.org.id}/ledgers`), [s.org.id]);
   const [party, setParty] = useState(null);
+  const [showOther, setShowOther] = useState(false);
   const [cashBank, setCashBank] = useState(null);
   const [amount, setAmount] = useState('');
   const [date, setDate] = useState(today());
@@ -28,14 +28,8 @@ export default function Entry() {
   if (!ledgers.data) return <Screen>{ledgers.loading ? <Loading /> : <ErrorNote error={ledgers.error} />}</Screen>;
   const all = ledgers.data.ledgers.filter((l) => l.isActive);
   const cb = all.filter((l) => CASH_BANK.includes(l.groupCode));
-  const others = all.filter((l) => !CASH_BANK.includes(l.groupCode))
-    .filter((l) => !['sales_accounts', 'purchase_accounts', 'duties_taxes'].includes(l.groupCode))
-    // Most likely choices first: customers for receipts, expenses/suppliers for payments.
-    .sort((a, b) => {
-      const pri = (l) => (type === 'receipt' ? (l.groupCode === 'sundry_debtors' ? 0 : 1)
-        : (l.groupCode === 'indirect_expenses' || l.groupCode === 'sundry_creditors' ? 0 : 1));
-      return pri(a) - pri(b) || a.name.localeCompare(b.name);
-    });
+  // Customers (money in) or suppliers and expenses (money out) first; "Other accounts" adds capital, loans, refunds and the rest.
+  const others = moneyParties(type, all, showOther);
   const cashId = cb.find((l) => l.code === 'cash')?.id;
   const amountErr = numberError(amount, 'Amount', { positive: !!amount });
   const dateErr = dateError(date);
@@ -62,6 +56,8 @@ export default function Entry() {
         <Card>
           <Picker label={type === 'receipt' ? 'Received from' : 'Paid to / expense head'} value={party} onChange={setParty}
             options={others.map((l) => ({ value: l.id, label: l.name, sub: l.groupName }))} />
+          <Button kind="secondary" title={showOther ? 'Show fewer accounts' : (type === 'receipt' ? 'Other money in (capital, loan, refund)…' : 'Other accounts…')}
+            onPress={() => { setShowOther(!showOther); }} style={{ marginBottom: 12 }} />
           <Picker label={type === 'receipt' ? 'Into' : 'From'} value={cashBank ?? cashId} onChange={setCashBank}
             options={cb.map((l) => ({ value: l.id, label: l.name }))} />
           <Field label="Amount ₹" kind="decimal" value={amount} onChangeText={setAmount} error={amountErr} />

@@ -23,8 +23,8 @@ test('phone Save is greyed while a line shows a message', () => {
 
 test('website money in/out hides sales, purchase and tax accounts and presets Cash', () => {
   const s = read('app/o/[orgId]/vouchers/new/page.js');
-  assert.match(s, /HIDDEN_FOR_MONEY = \['sales_accounts', 'purchase_accounts', 'duties_taxes'\]/);
-  assert.match(s, /ledgerOptions\(moneyParties\)/);
+  assert.match(read('shared/moneyEntry.js'), /HIDDEN_FOR_MONEY = \['sales_accounts', 'purchase_accounts', 'duties_taxes'\]/);
+  assert.match(s, /ledgerOptions\(moneyList\)/);
   assert.match(s, /code === 'cash'/);
 });
 

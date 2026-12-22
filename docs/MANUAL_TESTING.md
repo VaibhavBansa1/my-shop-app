@@ -172,3 +172,8 @@ Done on the emulator only (normal and largest text). Still to check on a real ph
 2. Website, New sale: add an extra item line and leave it empty. Save works and the empty line is ignored. With nothing chosen at all, a message asks for at least one item.
 3. Phone, New sale: type `0.5` as the quantity of a whole-number item. The message shows and Save bill is grey. Fix the number and Save turns on.
 4. Website at phone width: Customers & suppliers and an open sale's item list are rows, not a table you scroll sideways. Customers & suppliers opens on customers and suppliers only; "All accounts" shows the rest. On a wide screen both stay tables, and Print / PDF of a bill still shows the full table.
+
+## Phone fixes round 3
+1. Share a bill as PDF from Sell, then another bill: the file names are the bill numbers (for example INV-26-27-2.pdf), and both share fine. Share the same bill twice: still fine.
+2. Phone, Money in: "Received from" lists customers only. Tap "Other money in (capital, loan, refund)…": Capital, loans, rent and the rest appear, customers still first. Money out opens on suppliers and expenses with an "Other accounts…" button. The website does the same.
+3. New sale: type 0.5 as the quantity of a whole-number item. The message shows, Save bill is grey and the Total shows a dash, not the old amount. Same on the website.

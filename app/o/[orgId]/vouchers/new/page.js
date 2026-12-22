@@ -8,13 +8,11 @@ import { useOrg } from '../../../../ui/OrgContext.js';
 import { money, today, VOUCHER_TYPES, newTitle, unitLabel } from '../../../../ui/format.js';
 import { STATE_LIST } from '../../../../ui/states.js';
 import { numberError, lineError } from '../../../../../shared/fields.js';
+import { moneyParties, CASH_BANK } from '../../../../../shared/moneyEntry.js';
 import { DateField } from '../../../../ui/kit.js';
 import ScanInvoice from '../../../../ui/ScanInvoice.js';
 
 const ITEM_TYPES = ['sales', 'purchase', 'credit_note', 'debit_note'];
-const CASH_BANK = ['cash_in_hand', 'bank_accounts', 'bank_od'];
-// Money in / out lists only accounts that make sense to receive from or pay to: the phone hides sales, purchase and tax accounts the same way.
-const HIDDEN_FOR_MONEY = ['sales_accounts', 'purchase_accounts', 'duties_taxes'];
 
 // Client-side preview only; the server recomputes everything in integer paise.
 function previewLine(l, item, gstOn, inter) {
@@ -43,6 +41,7 @@ function VoucherForm() {
   const [simple, setSimple] = useState({ partyLedgerId: '', cashBankLedgerId: '', amount: '' });
   const [entries, setEntries] = useState([{ ledgerId: '', side: 'debit', amount: '' }, { ledgerId: '', side: 'credit', amount: '' }]);
   const [mode, setMode] = useState('simple');
+  const [showOther, setShowOther] = useState(false);
   // Correction mode: ?from=<voucherId> pre-fills this form; saving cancels the original atomically.
   const fromId = sp.get('from');
   const [original, setOriginal] = useState(null);
@@ -71,12 +70,7 @@ function VoucherForm() {
   const parties = ledgers.filter((l) => ['sundry_debtors', 'sundry_creditors', 'cash_in_hand', 'bank_accounts'].includes(l.groupCode));
   const cashBank = ledgers.filter((l) => CASH_BANK.includes(l.groupCode));
   const cashId = cashBank.find((l) => l.code === 'cash')?.id ?? '';
-  const moneyParties = ledgers.filter((l) => !CASH_BANK.includes(l.groupCode) && !HIDDEN_FOR_MONEY.includes(l.groupCode))
-    .sort((a, b) => {
-      const pri = (l) => (type === 'receipt' ? (l.groupCode === 'sundry_debtors' ? 0 : 1)
-        : (l.groupCode === 'indirect_expenses' || l.groupCode === 'sundry_creditors' ? 0 : 1));
-      return pri(a) - pri(b) || a.name.localeCompare(b.name);
-    });
+  const moneyList = moneyParties(type, ledgers, showOther);
   const intoId = simple.cashBankLedgerId || cashId;
   const badLine = isItem && !isAdj && items.some((l) => lineError(l, itemMap.get(l.stockItemId)));
   const party = ledgers.find((l) => l.id === head.partyLedgerId);
@@ -204,7 +198,7 @@ function VoucherForm() {
             {gstOn && (inter ? <div><span>IGST</span><span className="num">{money(tax)}</span></div> : <>
               <div><span>CGST</span><span className="num">{money(tax / 2)}</span></div><div><span>SGST</span><span className="num">{money(tax / 2)}</span></div></>)}
             <div><span>Round off</span><span className="num">{money(rounded - exact)}</span></div>
-            <div className="grand"><span>Total</span><span className="num">{money(rounded)}</span></div>
+            <div className="grand"><span>Total</span><span className="num">{badLine ? '—' : money(rounded)}</span></div>
           </div>}
         </div>
       )}
@@ -219,8 +213,10 @@ function VoucherForm() {
             <div className="grid grid-3">
               <Field label={type === 'receipt' ? 'Received from' : 'Paid to / expense'}>
                 <select required value={simple.partyLedgerId} onChange={(e) => setSimple({ ...simple, partyLedgerId: e.target.value })}>
-                  <option value="">Choose…</option>{ledgerOptions(moneyParties)}
+                  <option value="">Choose…</option>{ledgerOptions(moneyList)}
                 </select>
+                <button type="button" className="btn btn-sm" style={{ marginTop: 6 }} onClick={() => setShowOther(!showOther)}>
+                  {showOther ? 'Show fewer accounts' : (type === 'receipt' ? 'Other money in (capital, loan, refund)…' : 'Other accounts…')}</button>
               </Field>
               <Field label={type === 'receipt' ? 'Into (cash / bank)' : 'From (cash / bank)'}>
                 <select required value={intoId} onChange={(e) => setSimple({ ...simple, cashBankLedgerId: e.target.value })}>
@@ -256,7 +252,7 @@ function VoucherForm() {
         <Field label={isAdj ? 'Reason (required)' : 'Narration'}><textarea maxLength={1000} required={isAdj} value={head.narration} onChange={(e) => setHead({ ...head, narration: e.target.value })} /></Field>
         {/* On a phone this bar stays at the bottom, like the phone app: the total and Save are always in view. */}
         <div className="bill-footer no-print">
-          {isItem && !isAdj && <div className="bill-total"><span>Total</span><span className="num">{money(rounded)}</span></div>}
+          {isItem && !isAdj && <div className="bill-total"><span>Total</span><span className="num">{badLine ? '—' : money(rounded)}</span></div>}
           <div className="row" style={{ flexWrap: 'nowrap' }}><button className="btn btn-primary" disabled={busy || badLine}>{busy ? 'Saving…' : 'Save'}</button>
             <Link className="btn" href={`${base}/vouchers`}>Cancel</Link></div>
         </div>

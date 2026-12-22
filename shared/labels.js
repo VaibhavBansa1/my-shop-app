@@ -31,3 +31,6 @@ export const entries = (n = 0) => `${n} ${n === 1 ? 'entry' : 'entries'}`;
 export const billsLabel = (n = 0) => `${n} ${n === 1 ? 'bill' : 'bills'}`;
 /** The first letters of an item's name ("Test Gloves" gives "TG"), shown on a tinted square when it has no photo. */
 export const monogram = (name) => String(name ?? '?').trim().split(/\s+/).slice(0, 2).map((w) => Array.from(w)[0] ?? '').join('').toUpperCase() || '?';
+/** A bill number made safe for a file name: "INV/26-27/2" gives "INV-26-27-2". */
+export const safeFileName = (label, fallback = 'bill') =>
+  String(label ?? '').replace(/[^A-Za-z0-9._-]+/g, '-').replace(/^[-.]+|[-.]+$/g, '').slice(0, 60) || fallback;
