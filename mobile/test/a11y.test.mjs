@@ -1,8 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { light, dark, contrast, SIZE, MIN_TAP } from '../src/components/theme.js';
+import { THEMES, CHOICES, DEFAULT_CHOICE, resolveTheme, isDarkChoice, light, dark, contrast, SIZE, MIN_TAP } from '../src/components/theme.js';
 
-for (const [name, t] of [['light', light], ['dark', dark]]) {
+// Every theme in THEMES (light, dark, high contrast, and any added later) must pass.
+for (const [name, t] of Object.entries(THEMES)) {
   test(`${name} theme: text colours reach WCAG AA (4.5:1) on every background they sit on`, () => {
     const pairs = [
       ['ink', 'bg'], ['ink', 'surface'], ['text', 'bg'], ['text', 'surface'], ['muted', 'bg'], ['muted', 'surface'],
@@ -19,4 +20,32 @@ test('sizes: nothing below 15, taps at least 48', () => {
   for (const [k, v] of Object.entries(SIZE)) if (k !== 'tab') assert.ok(v >= 15, k);
   assert.ok(SIZE.tab >= 13);
   assert.equal(MIN_TAP, 48);
+});
+
+test('high contrast theme: text reaches 7:1 (AAA) and outlines 7:1', () => {
+  const t = THEMES.contrast;
+  for (const [fg, bg] of [['ink', 'bg'], ['text', 'surface'], ['muted', 'surface'], ['brand', 'surface'], ['onBrand', 'brand'], ['danger', 'surface'], ['danger', 'dangerSoft'], ['warn', 'warnSoft'], ['brand', 'brandSoft'], ['muted', 'brandSoft']]) {
+    assert.ok(contrast(t[fg], t[bg]) >= 7, `${fg} on ${bg} is ${contrast(t[fg], t[bg]).toFixed(2)}`);
+  }
+  assert.ok(contrast(t.border, t.bg) >= 7);
+});
+test('every choice has a theme, the default follows the phone, and unknown saved values fall back safely', () => {
+  for (const c of CHOICES) if (c.id !== 'system') assert.ok(THEMES[c.id], c.id);
+  assert.equal(DEFAULT_CHOICE, 'system');
+  assert.equal(resolveTheme('system', 'dark'), dark);
+  assert.equal(resolveTheme('system', 'light'), light);
+  assert.equal(resolveTheme('system', null), light);
+  assert.equal(resolveTheme('light', 'dark'), light);
+  assert.equal(resolveTheme('dark', 'light'), dark);
+  assert.equal(resolveTheme('contrast', 'dark'), THEMES.contrast);
+  assert.equal(resolveTheme('nonsense', 'dark'), dark);
+  assert.equal(isDarkChoice('dark', 'light'), true);
+  assert.equal(isDarkChoice('contrast', 'dark'), false);
+});
+test('shared PDF bills stay on white whatever the theme', async () => {
+  const { readFileSync } = await import('node:fs');
+  const html = readFileSync(new URL('../src/lib/invoiceHtml.js', import.meta.url), 'utf8');
+  assert.ok(!/^import .*(theme|components\/ui|ThemeProvider)/m.test(html), 'invoiceHtml must not import the theme');
+  assert.ok(!/useColorScheme|useTheme/.test(html));
+  assert.ok(/color:#111;margin:24px/.test(html) && !/background(-color)?\s*:\s*#(0|1|2)/i.test(html), 'dark text on the default white page, no dark page colour');
 });

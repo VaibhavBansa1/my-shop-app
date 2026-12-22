@@ -45,6 +45,7 @@ export default function More() {
               <Row icon="lock-closed" title="App lock" subtitle="Fingerprint, phone screen lock or a PIN when the app opens" right="›" onPress={go('/applock')} />
             </Section>
             <Section title="Business and settings">
+              <Row icon="color-palette" title="Appearance" subtitle="Light, dark or high contrast" right="›" onPress={go('/appearance')} />
               <Row icon="swap-horizontal" title="Switch business" right="›" onPress={switchBusiness} />
               <Row icon="trash" title="Delete this business" subtitle="Remove it and all its records from this phone" danger onPress={go('/delete-business')} />
               <Row icon="server" title="Server (optional)" subtitle="Not needed. The app works fully on this phone." right="›" onPress={go('/server')} />
@@ -57,6 +58,7 @@ export default function More() {
               <Row icon="log-out" title="Sign out" danger onPress={async () => { await s.logout(); router.replace('/login'); }} />
             </Section>
             <Section title="Business and settings">
+              <Row icon="color-palette" title="Appearance" subtitle="Light, dark or high contrast" right="›" onPress={go('/appearance')} />
               <Row icon="swap-horizontal" title="Switch business" right="›" onPress={switchBusiness} />
               <Row icon="server" title="Server" right="›" onPress={go('/server')} />
               <Row icon="help-circle" title="Help & glossary" subtitle="What every word and field means" right="›" onPress={async () => Linking.openURL(`${await getServerUrl()}/help`)} />
