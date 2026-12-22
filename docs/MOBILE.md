@@ -97,3 +97,5 @@ The root `npm run smoke` also replays the app's API calls (bearer sign-up, sale,
 - Offline books are loaded into memory when a business is opened; not yet measured on a real phone with very large books.
 - No sync yet (planned, optional): vouchers are append-only, which keeps it simple.
 - Dates are typed as YYYY-MM-DD in two screens; a date picker is a planned polish item.
+- Scanning: offline reader quality drops on blurry, tilted or dark photos and on discount-column or two-line bills (see OCR.md). Check every line before saving, or type the purchase in.
+- A debug build can be installed next to the real app as My Shop Test for trying changes (see HANDOFF.md).

@@ -60,6 +60,10 @@ This file lets anyone (you on your PC, or a new Claude session) continue the wor
 **CI:** `.github/workflows/ci.yml` runs server tests + audit + build, and mobile tests + doctor + bundle.
 
 ## Recent changes
+- Phone app (feature/offline-first-mobile): scanned bills are read by the phone alone (no server). Item lines are rebuilt from the reader's text blocks and only trusted when qty x rate = amount and the amounts add up to a printed total (shared/invoiceItems.js). The scan screen shows each line, the bill's own amount, needs "I checked every line" before Save, and has "Enter the purchase by hand instead". Release builds needed ML Kit keep rules (SECURITY_FINDINGS 3.6, 3.7).
+- Phone app: "Delete this business" (More, Business and settings; backup offered, exact name typed). New sale and Enter a purchase can add a customer, supplier or item without leaving the bill.
+- Phone app: a debug build installs next to the real app as "My Shop Test" (app id in.lintlab.myshop.test, own data) through mobile/plugins/debug-test-app.js. Use `npx expo start --dev-client` and `adb reverse tcp:8081 tcp:8081`.
+- Scan benchmark (made-up bills, scripts/ocr-bench.mjs, fixtures in test/fixtures/ocr-bench): see OCR.md. Honest counts on bills the parser was NOT tuned on are low; the confirm step is what protects the books.
 - Bills keep the item name, HSN and unit from the day they were made (migration 025 adds item_name, hsn_code, unit_symbol to voucher_items and fills old rows from the current item; the phone engine stores the same fields and falls back to the current item for bills saved before this). Tests: test/engine.test.js and test/vouchers.test.js.
 - Browser walkthroughs: correct-walk passes. scan-walk and inventory-walk time out on this PC both with and without this change (checked by stashing it), so they need a look on their own.
 - Not done by choice: sync, SQLCipher, backup to a PC, and the native fix for POST redirects (SECURITY_FINDINGS 3.4).
