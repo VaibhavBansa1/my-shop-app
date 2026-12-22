@@ -54,7 +54,7 @@ export default function VoucherView() {
         <Card>
           <T h2>{d.label}</T>
           <T muted>{VOUCHER_TYPES[d.type]} · {date(d.date)}</T>
-          {d.partyName ? <T style={{ marginTop: 6 }}>Party: <T bold>{d.partyName}</T></T> : null}
+          {d.paidBy === 'upi' ? <T style={{ marginTop: 6 }}>Paid by: <T bold>UPI</T></T> : d.partyName ? <T style={{ marginTop: 6 }}>Party: <T bold>{d.partyName}</T></T> : null}
           {d.reference ? <T muted>Ref: {d.reference}</T> : null}
         </Card>
         <Card>

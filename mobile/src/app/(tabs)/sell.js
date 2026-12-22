@@ -7,7 +7,7 @@ import { toMilli, toPaise } from '../../../../shared/money.js';
 import { api, newIdempotencyKey } from '../../lib/api.js';
 import { useLoad, useSession } from '../../lib/session.js';
 import { money, today, unitLabel } from '../../lib/format.js';
-import { Button, Card, ErrorNote, Field, Loading, Note, Picker, BillFooter, Screen, T, Totals, useTheme, Cols } from '../../components/ui.js';
+import { Button, Card, Chips, ErrorNote, Field, Loading, Note, Picker, BillFooter, Screen, T, Totals, useTheme, Cols } from '../../components/ui.js';
 import { numberError, discountError, lineError } from '../../../../shared/fields.js';
 import { QuickItem, QuickParty } from '../../components/QuickCreate.js';
 
@@ -34,6 +34,7 @@ export default function Sell() {
     return { customers: l.ledgers.filter((x) => x.isActive), items: i.items.filter((x) => x.isActive) };
   }, [org.id]);
   const [party, setParty] = useState(null);
+  const [payMode, setPayMode] = useState('cash');   // only used while the customer is blank
   const [lines, setLines] = useState([blankLine()]);
   // Same key for retries of this Save; a new key after a successful save (no duplicate bills).
   const [idemKey, setIdemKey] = useState(newIdempotencyKey);
@@ -47,7 +48,8 @@ export default function Sell() {
     api.get(`/orgs/${org.id}/vouchers/${from}`).then((v) => {
       if (v.type !== 'sales' || v.status !== 'posted') return;
       setOriginal(v);
-      setParty(v.partyName === 'Cash' ? null : v.partyLedgerId);
+      setParty(v.paidBy ? null : v.partyLedgerId);
+      setPayMode(v.paidBy === 'upi' ? 'upi' : 'cash');
       setLines(v.items.map((i) => ({ stockItemId: i.stockItemId, qty: String(i.qty), rate: String(i.rate), discount: i.discount ? String(i.discount) : '' })));
     }).catch(setError);
   }, [from, org.id]);
@@ -82,10 +84,10 @@ export default function Sell() {
     setBusy(true); setError(null);
     try {
       const v = await api.post(`/orgs/${org.id}/vouchers`, {
-        type: 'sales', date: original?.date ?? today(), partyLedgerId: party, ...(original ? { replacesVoucherId: original.id } : {}),
+        type: 'sales', date: original?.date ?? today(), partyLedgerId: party, ...(party ? {} : { payMode }), ...(original ? { replacesVoucherId: original.id } : {}),
         items: lines.filter((l) => l.stockItemId).map((l) => ({ stockItemId: l.stockItemId, qty: l.qty, rate: l.rate || '0', discount: l.discount || '0' })),
       }, { 'idempotency-key': idemKey });
-      setLines([blankLine()]); setParty(null); setOriginal(null); setBusy(false);
+      setLines([blankLine()]); setParty(null); setPayMode('cash'); setOriginal(null); setBusy(false);
       setIdemKey(newIdempotencyKey());
       router.setParams({ from: undefined });
       router.push(`/voucher/${v.id}`);
@@ -102,6 +104,12 @@ export default function Sell() {
         <Card>
           <Picker label="Customer" value={party} onChange={setParty} placeholder="Choose a customer, or leave for a cash sale" clearLabel="Cash sale" allowClear create={addCustomer}
             options={masters.data.customers.map((c) => ({ value: c.id, label: c.name, sub: c.phone || c.gstin || '' }))} />
+          {!party && (
+            <View style={{ marginTop: 10 }}>
+              <T muted small style={{ marginBottom: 6 }}>Paid by</T>
+              <Chips options={[['cash', 'Cash'], ['upi', 'UPI']]} value={payMode} onChange={setPayMode} />
+            </View>
+          )}
           {gstOn && <T muted small>{interState ? 'Other state: IGST' : 'Same state: CGST + SGST'}</T>}
         </Card>
         {lines.map((l, i) => {

@@ -78,6 +78,7 @@ Ledgers are never deleted (only deactivated), because past vouchers point to the
 | Type | **Req** | Sales | Decides posting rules and numbering. Cashiers may create only Sales and Receipts. |
 | Date | **Req** | today | Not before "books begin"; **not more than 31 days ahead** *(server)* — post-dated bills are allowed, but a wrong year is caught. |
 | Party (customer/supplier) | Opt | **Cash** | Walk-in cash sales need no customer. For credit sales choose the customer so "who owes me" is correct. |
+| Paid by (sale, no customer) | Opt | **Cash** | Cash or UPI, shown only while the customer is blank. UPI books to the bank ledger, not the cash drawer. Not allowed with a customer. |
 | Place of supply | Opt | party's state, else your state | Decides CGST+SGST vs IGST. Override only for deliveries to another state. |
 | Reference / bill no. | Opt | empty | For purchases this is the **supplier's invoice number**: the same number from the same supplier can't be entered twice *(server)* — catches double entry, especially after scanning. Sales are numbered automatically, so it's optional there. |
 | Narration | Opt | empty | Free note. Never sent to AI. |

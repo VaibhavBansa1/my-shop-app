@@ -36,7 +36,7 @@ function VoucherForm() {
     return { ledgers: l.ledgers.filter((x) => x.isActive), items: i.items.filter((x) => x.isActive), units: u.units };
   }, [org.id]);
 
-  const [head, setHead] = useState({ date: today(), partyLedgerId: '', placeOfSupply: '', reference: '', narration: '' });
+  const [head, setHead] = useState({ date: today(), partyLedgerId: '', payMode: 'cash', placeOfSupply: '', reference: '', narration: '' });
   const [items, setItems] = useState([{ stockItemId: '', qty: '1', rate: '', discount: '', gstRate: '' }]);
   const [simple, setSimple] = useState({ partyLedgerId: '', cashBankLedgerId: '', amount: '' });
   const [entries, setEntries] = useState([{ ledgerId: '', side: 'debit', amount: '' }, { ledgerId: '', side: 'credit', amount: '' }]);
@@ -50,7 +50,7 @@ function VoucherForm() {
     api(`/orgs/${org.id}/vouchers/${fromId}`).then((v) => {
       if (v.type !== type || v.status !== 'posted') return;
       setOriginal(v);
-      setHead({ date: v.date, partyLedgerId: v.partyLedgerId && v.items.length ? v.partyLedgerId : '', placeOfSupply: v.placeOfSupply ?? '',
+      setHead({ date: v.date, partyLedgerId: v.partyLedgerId && v.items.length && !v.paidBy ? v.partyLedgerId : '', payMode: v.paidBy === 'upi' ? 'upi' : 'cash', placeOfSupply: v.placeOfSupply ?? '',
         reference: v.reference, narration: v.narration });
       if (v.items.length) {
         setItems(v.items.map((i) => ({ stockItemId: i.stockItemId, qty: String(i.qty), rate: String(i.rate), discount: i.discount ? String(i.discount) : '', gstRate: String(i.gstRate) })));
@@ -104,6 +104,7 @@ function VoucherForm() {
       // Empty item lines are ignored, like on the phone; at least one real line is needed.
       if (!items.some((l) => l.stockItemId)) { setError(new Error('Choose at least one item.')); setBusy(false); return; }
       body.partyLedgerId = head.partyLedgerId || null;
+      if (type === 'sales' && !head.partyLedgerId) body.payMode = head.payMode === 'upi' ? 'upi' : 'cash';
       if (head.placeOfSupply) body.placeOfSupply = head.placeOfSupply;
       body.items = items.filter((l) => l.stockItemId).map((l) => (isAdj
         ? { stockItemId: l.stockItemId, qty: l.qty, direction: l.direction || 'out' }
@@ -148,8 +149,18 @@ function VoucherForm() {
         {isItem && !isAdj && (
           <Field label={type === 'sales' || type === 'credit_note' ? 'Customer' : 'Supplier'} hint="Leave as Cash for a cash bill.">
             <select value={head.partyLedgerId} onChange={(e) => setHead({ ...head, partyLedgerId: e.target.value })}>
-              <option value="">Cash</option>{ledgerOptions(parties.filter((p) => p.groupCode !== 'cash_in_hand'))}
+              <option value="">Cash</option>{ledgerOptions(parties.filter((p) => p.groupCode !== 'cash_in_hand' && p.code !== 'bank'))}
             </select>
+          </Field>
+        )}
+        {type === 'sales' && isItem && !isAdj && !head.partyLedgerId && (
+          <Field label="Paid by" hint="Cash goes to the cash drawer. UPI goes to the bank.">
+            <div role="group" aria-label="Paid by" style={{ display: 'flex', gap: 8 }}>
+              {[['cash', 'Cash'], ['upi', 'UPI']].map(([k, label]) => (
+                <button key={k} type="button" className={'btn' + (head.payMode === k ? ' btn-primary' : '')} aria-pressed={head.payMode === k}
+                  onClick={() => setHead({ ...head, payMode: k })}>{label}</button>
+              ))}
+            </div>
           </Field>
         )}
         {isItem && !isAdj && gstOn && (

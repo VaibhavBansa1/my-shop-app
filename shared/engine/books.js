@@ -152,6 +152,19 @@ export class Books {
   itemById(id) { return this.state.items.find((i) => i.id === id); }
   unitById(id) { return this.state.units.find((u) => u.id === id); }
   ledgerCode(code) { return this.state.ledgers.find((l) => l.code === code)?.id; }
+  /** The system bank ledger that holds UPI money. Older books do not have one, so it is made the first time a UPI sale is saved. */
+  ensureBankLedger() {
+    const have = this.ledgerCode('bank');
+    if (have) return have;
+    const g = this.state.groups.find((x) => x.code === 'bank_accounts');
+    if (!g) throw invalid('This business has no bank accounts group.');
+    let name = 'Bank (UPI)';
+    if (this.state.ledgers.some((l) => l.name === name)) name = 'Bank (UPI) - system';
+    const l = { id: this.newId(), name, code: 'bank', groupId: g.id, openingPaise: 0, gstin: null, stateCode: null,
+      phone: '', email: '', address: '', isSystem: true, isActive: true };
+    this.state.ledgers.push(l); this._put('ledger', l);
+    return l.id;
+  }
   /** Group codes of a ledger: its group and that group's parent (for sub-groups). */
   groupCodes(ledger) {
     const g = this.groupById(ledger.groupId);
@@ -372,7 +385,9 @@ export class Books {
   _buildItemVoucher(input) {
     if (!input.items?.length) throw invalid('Add at least one item.');
     const org = this.state.org;
-    const partyId = input.partyLedgerId || this.ledgerCode('cash');
+    if (input.payMode && input.partyLedgerId) throw invalid('Cash or UPI applies only when no customer is chosen.');
+    if (input.payMode && input.type !== 'sales') throw invalid('Cash or UPI applies only to a sale.');
+    const partyId = input.partyLedgerId || (input.payMode === 'upi' ? this.ensureBankLedger() : this.ledgerCode('cash'));
     const party = this.ledgerById(partyId);
     if (!party) throw notFound('Party ledger not found.');
     if (!party.isActive) throw invalid('That party ledger is inactive.');
@@ -538,9 +553,15 @@ export class Books {
   mapVoucher(v) {
     return { id: v.id, type: v.type, number: v.number, label: voucherNumberLabel(v.type, v.fyStart, v.number), date: v.date, fyStart: v.fyStart,
       partyLedgerId: v.partyLedgerId, partyName: v.partyLedgerId ? this.ledgerById(v.partyLedgerId)?.name ?? null : null,
+      paidBy: this._paidBy(v.partyLedgerId),
       placeOfSupply: v.placeOfSupply, reference: v.reference, narration: v.narration, taxableTotal: rupees(v.taxable), taxTotal: rupees(v.tax),
       roundOff: rupees(v.roundOff), total: rupees(v.total), status: v.status, cancelReason: v.cancelReason, cancelledAt: v.cancelledAt,
       createdBy: this.state.user?.name ?? null, createdAt: v.createdAt };
+  }
+
+  _paidBy(partyLedgerId) {
+    const code = partyLedgerId ? this.ledgerById(partyLedgerId)?.code : null;
+    return code === 'bank' ? 'upi' : code === 'cash' ? 'cash' : null;
   }
 
   mapVoucherFull(v) {
