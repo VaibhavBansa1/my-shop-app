@@ -18,7 +18,7 @@ RUN --mount=type=secret,id=ca,required=false NODE_EXTRA_CA_CERTS=/run/secrets/ca
 # (this step runs the client's install script, which downloads its prebuilt binary, so the build needs internet)
 ARG WITH_KAFKA=0
 ARG KAFKA_PACKAGE=@confluentinc/kafka-javascript@1.11.0
-RUN --mount=type=secret,id=ca,required=false NODE_EXTRA_CA_CERTS=/run/secrets/ca if [ "$WITH_KAFKA" = "1" ]; then npm install --no-save --omit=dev "$KAFKA_PACKAGE" && npm cache clean --force; fi
+RUN --mount=type=secret,id=ca,required=false if [ "$WITH_KAFKA" = "1" ]; then NODE_EXTRA_CA_CERTS=/run/secrets/ca npm install --no-save --omit=dev "$KAFKA_PACKAGE" && npm cache clean --force; fi
 
 FROM ${NODE_IMAGE} AS build
 WORKDIR /app
