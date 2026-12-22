@@ -1,7 +1,8 @@
 // Money and quantities are handled as integers: paise (1/100) and milli-units (1/1000).
 // Never use floating point arithmetic on money.
 
-const DEC_RE = /^-?\d{1,12}(\.\d+)?$/;
+// Accepts what people type by hand: "5", "5.25", ".5" and "5.".
+const DEC_RE = /^-?(\d{1,12}(\.\d*)?|\.\d+)$/;
 
 function parseScaled(value, scale, label) {
   if (typeof value === 'number') {

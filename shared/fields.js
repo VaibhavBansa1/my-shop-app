@@ -65,3 +65,14 @@ export function dateError(raw, label = 'Date') {
   if (s < '1900-01-01' || s > '2199-12-31') return `${label} is out of range.`;
   return null;
 }
+
+/** Why a bill line cannot be saved when its discount is larger than quantity x rate (null when fine or not yet known). */
+export function discountError(qty, rate, discount) {
+  if (String(qty ?? '').trim() === '' || String(rate ?? '').trim() === '') return null;
+  try {
+    const gross = Math.round(Number(qty) * Number(rate) * 100);
+    const d = Math.round(Number(discount || 0) * 100);
+    if (!(gross >= 0) || !(d > 0)) return null;
+    return d > gross ? 'Discount is more than the line amount (quantity × rate). Lower it to save.' : null;
+  } catch { return null; }
+}

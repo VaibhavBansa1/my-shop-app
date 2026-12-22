@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { api, apiUpload, shrinkImage } from '../../../ui/api.js';
 import { useApi, Loading, ErrorNote, PageHead, Field, Empty } from '../../../ui/components.js';
 import { useOrg } from '../../../ui/OrgContext.js';
-import { money, qty } from '../../../ui/format.js';
+import { money, qty, unitLabel } from '../../../ui/format.js';
 
 const blank = { name: '', sku: '', unitId: '', hsnCode: '', gstRate: '', salePrice: '', purchasePrice: '', reorderLevel: '', openingQty: '', openingRate: '' };
 
@@ -98,7 +98,7 @@ export default function Items() {
                 <td style={{ width: 52 }}><Thumb src={it.image?.thumb} alt={it.name} /></td>
                 <td>{it.name}{it.sku && <div className="muted mono" style={{ fontSize: 12 }}>{it.sku}</div>}</td>
                 <td>{it.hsnCode}</td><td className="num">{it.gstRate}%</td><td className="num">{money(it.salePrice)}</td>
-                <td className="num"><span className={it.stockQty <= it.reorderLevel ? 'badge badge-warn' : ''}>{qty(it.stockQty)} {it.unitSymbol}</span></td>
+                <td className="num"><span className={it.stockQty <= it.reorderLevel ? 'badge badge-warn' : ''}>{qty(it.stockQty)} {unitLabel(it.stockQty, it.unitSymbol)}</span></td>
                 <td className="num">{can('masters.write') && <button className="btn btn-sm" onClick={() => startEdit(it)}>Edit</button>}</td>
               </tr>
             ))}</tbody>

@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { api } from '../../../ui/api.js';
 import { useApi, Loading, ErrorNote, PageHead, Field, Empty } from '../../../ui/components.js';
 import { useOrg } from '../../../ui/OrgContext.js';
-import { money } from '../../../ui/format.js';
+import { money, ACTION } from '../../../ui/format.js';
 import { STATE_LIST } from '../../../ui/states.js';
 
 const FILTERS = [['', 'All'], ['sundry_debtors', 'Customers'], ['sundry_creditors', 'Suppliers'], ['current_assets', 'Cash & bank'], ['indirect_expenses', 'Expenses']];
@@ -40,7 +40,7 @@ export default function Ledgers() {
 
   return (
     <>
-      <PageHead title="Parties & ledgers" sub="Customers, suppliers, cash, bank, income and expense accounts"
+      <PageHead title={ACTION.parties} sub="Customers, suppliers, cash, bank, income and expense accounts"
         actions={<>
           {can('masters.write') && on('import') && <Link className="btn" href={`${base}/import?kind=parties`}>Import CSV</Link>}
           {can('party.create') && <button className="btn btn-primary" onClick={() => setOpen(!open)}>+ New ledger</button>}</>} />

@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { api } from '../../../ui/api.js';
 import { useApi, Loading, ErrorNote, PageHead, Empty } from '../../../ui/components.js';
 import { useOrg } from '../../../ui/OrgContext.js';
-import { money, date, VOUCHER_TYPES, monthStart, today } from '../../../ui/format.js';
+import { money, date, VOUCHER_TYPES, VOUCHER_FILTERS, monthStart, today } from '../../../ui/format.js';
 import { downloadCsv } from '../../../ui/download.js';
 
 export default function Vouchers() {
@@ -21,8 +21,7 @@ export default function Vouchers() {
            ...list.data.vouchers.map((v) => [v.date, v.label, VOUCHER_TYPES[v.type], v.partyName, v.taxableTotal, v.taxTotal, v.total, v.status, v.reference, v.narration])])}>Download CSV</button>
         <Link className="btn btn-primary" href={`${base}/vouchers/new?type=${type || 'sales'}`}>+ New</Link></>} />
       <div className="chips">
-        <button className={`chip ${type === '' ? 'active' : ''}`} onClick={() => setType('')}>All</button>
-        {Object.entries(VOUCHER_TYPES).map(([k, v]) => <button key={k} className={`chip ${type === k ? 'active' : ''}`} onClick={() => setType(k)}>{v}</button>)}
+        {VOUCHER_FILTERS.map(([k, label]) => <button key={k} className={`chip ${type === k ? 'active' : ''}`} aria-pressed={type === k} onClick={() => setType(k)}>{label}</button>)}
       </div>
       <div className="row" style={{ marginBottom: 12 }}>
         <input type="date" value={from} onChange={(e) => setFrom(e.target.value)} style={{ maxWidth: 170 }} aria-label="From" />

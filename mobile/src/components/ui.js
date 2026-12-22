@@ -58,12 +58,12 @@ export function Icon({ name, size = 24, color, style }) {
 export function ActionTile({ title, icon, onPress, strength = 'light', style }) {
   const t = useTheme();
   const fg = strength === 'primary' ? t.onBrand : strength === 'strong' ? t.brand : t.ink;
-  const bg = strength === 'primary' ? t.brand : strength === 'strong' ? t.brandSoft : t.surface;
-  const border = strength === 'light' ? t.border : t.brand;
+  const bg = strength === 'primary' ? t.brand : strength === 'strong' ? t.brandSoft : t.fill;
+  const border = strength === 'light' ? t.outline : t.brand;
   const big = strength !== 'light';
   return (
     <Pressable accessibilityRole="button" accessibilityLabel={title} onPress={onPress} {...hit}
-      style={({ pressed }) => [{ minHeight: big ? 80 : MIN_TAP + 14, borderRadius: 14, borderWidth: strength === 'light' ? 1.5 : 2, borderColor: border, backgroundColor: bg,
+      style={({ pressed }) => [{ minHeight: big ? 80 : MIN_TAP + 14, borderRadius: 14, borderWidth: strength === 'light' ? 1 : strength === 'strong' ? 1.5 : 1, borderColor: border, backgroundColor: bg,
         alignItems: 'center', justifyContent: 'center', paddingVertical: 6, paddingHorizontal: 8, gap: 2, opacity: pressed ? 0.8 : 1 }, style]}>
       <Icon name={icon} size={big ? 30 : 24} color={fg} />
       <Text style={{ color: fg, fontWeight: '700', fontSize: big ? SIZE.body + 1 : SIZE.small + 1, textAlign: 'center' }}>{title}</Text>
@@ -84,7 +84,7 @@ export function BillFooter({ total, children }) {
   const t = useTheme();
   const big = useBigText();   // at the largest text size the footer gives the bill more room
   return (
-    <View style={{ backgroundColor: t.surface, borderTopWidth: 1, borderColor: t.border, padding: 12, gap: 8 }}>
+    <View style={{ backgroundColor: t.surface, borderTopWidth: 1, borderColor: t.outline, padding: 12, gap: 8 }}>
       <View accessible accessibilityLabel={`Total: ${total ?? 'nothing yet'}`} style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: 10 }}>
         <Text style={{ color: t.text, fontSize: SIZE.body, fontWeight: '600' }}>Total</Text>
         <Text style={{ color: t.ink, fontSize: big ? SIZE.h2 : SIZE.h1, fontWeight: '800', fontVariant: ['tabular-nums'], flexShrink: 1 }}>{total ?? '—'}</Text>
@@ -155,7 +155,7 @@ export function ItemThumb({ image, name, size = 44, children }) {
 
 export function Card({ children, style }) {
   const t = useTheme();
-  return <View style={[{ backgroundColor: t.surface, borderColor: t.line, borderWidth: 1, borderRadius: 12, padding: 14, marginBottom: 12 }, style]}>{children}</View>;
+  return <View style={[{ backgroundColor: t.surface, borderColor: t.outline, borderWidth: 1, borderRadius: 12, padding: 14, marginBottom: 12 }, style]}>{children}</View>;
 }
 
 export function Button({ title, onPress, kind = 'primary', disabled, busy, style, small, accessibilityLabel, icon }) {
@@ -168,8 +168,8 @@ export function Button({ title, onPress, kind = 'primary', disabled, busy, style
       accessibilityState={{ disabled: off, busy: Boolean(busy) }} {...hit}
       style={({ pressed }) => [{
         minHeight: MIN_TAP, paddingHorizontal: 16, paddingVertical: 8, borderRadius: 10, alignItems: 'center', justifyContent: 'center',
-        backgroundColor: off ? t.disabledBg : primary ? t.brand : t.surface, borderWidth: kind === 'primary' && !off ? 1 : kind === 'danger' ? 2 : 1.5,
-        borderColor: off ? t.disabledBg : primary ? t.brand : kind === 'danger' ? t.danger : t.border, borderStyle: 'solid',
+        backgroundColor: off ? t.disabledBg : primary ? t.brand : kind === 'danger' ? t.dangerSoft : t.fill, borderWidth: 1,
+        borderColor: off ? t.disabledBg : primary ? t.brand : kind === 'danger' ? t.danger : t.outline, borderStyle: 'solid',
         opacity: pressed ? 0.8 : 1,
       }, style]}>
       {busy ? <ActivityIndicator color={primary ? t.onBrand : t.brand} />
@@ -256,7 +256,7 @@ export function Chips({ options, value, onChange, scroll }) {
         const active = k === value;
         return (
           <Pressable key={k} onPress={() => onChange(k)} accessibilityRole="radio" accessibilityLabel={label} accessibilityState={{ selected: active, checked: active }}
-            style={{ minHeight: MIN_TAP, justifyContent: 'center', paddingHorizontal: 16, paddingVertical: 8, borderRadius: 999, borderWidth: active ? 2 : 1, borderColor: active ? t.brand : t.border, backgroundColor: active ? t.brand : t.surface }}>
+            style={{ minHeight: MIN_TAP, justifyContent: 'center', paddingHorizontal: 16, paddingVertical: 8, borderRadius: 999, borderWidth: 1, borderColor: active ? t.brand : t.outline, backgroundColor: active ? t.brand : t.fill }}>
             <Text style={{ color: active ? t.onBrand : t.text, fontWeight: '600', fontSize: SIZE.small + 1 }}>{active ? '\u2713 ' : ''}{label}</Text>
           </Pressable>
         );
@@ -317,7 +317,7 @@ export function Totals({ lines }) {
     <View style={{ marginTop: 8 }}>
       {lines.map(([label, value, grand]) => (
         <View key={label} accessible accessibilityLabel={`${label}: ${value}`} style={{ flexDirection: 'row', justifyContent: 'space-between', gap: 10, paddingVertical: 4,
-          borderTopWidth: grand ? 1 : 0, borderColor: t.border, marginTop: grand ? 6 : 0, paddingTop: grand ? 8 : 4 }}>
+          borderTopWidth: grand ? 1 : 0, borderColor: t.outline, marginTop: grand ? 6 : 0, paddingTop: grand ? 8 : 4 }}>
           <Text style={{ color: grand ? t.ink : t.text, fontWeight: grand ? '800' : '400', fontSize: grand ? SIZE.h2 : SIZE.body }}>{label}</Text>
           <Text style={{ color: grand ? t.ink : t.text, fontWeight: grand ? '800' : '500', fontSize: grand ? SIZE.h2 : SIZE.body, fontVariant: ['tabular-nums'], flexShrink: 1, textAlign: 'right' }}>{value}</Text>
         </View>

@@ -32,7 +32,7 @@ export default function TabsLayout() {
   return (
     <Tabs screenOptions={{
       tabBarActiveTintColor: t.brand, tabBarInactiveTintColor: t.muted,
-      tabBarStyle: { backgroundColor: t.surface, borderTopColor: t.border, borderTopWidth: 1, minHeight: 64 },
+      tabBarStyle: { backgroundColor: t.surface, borderTopColor: t.outline, borderTopWidth: 1, minHeight: 64 },
       
       headerStyle: { backgroundColor: t.surface }, headerTintColor: t.ink, sceneStyle: { backgroundColor: t.bg },
     }}>

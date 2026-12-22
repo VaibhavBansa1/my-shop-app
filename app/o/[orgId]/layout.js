@@ -5,20 +5,21 @@ import { usePathname } from 'next/navigation';
 import { api } from '../../ui/api.js';
 import { useApi, Loading, ErrorNote } from '../../ui/components.js';
 import { OrgContext } from '../../ui/OrgContext.js';
-import { ROLE_LABEL } from '../../ui/format.js';
+import { ROLE_LABEL, ACTION } from '../../ui/format.js';
+import { ThemeApply } from '../../ui/Appearance.js';
 
 const NAV = [
-  { href: '', label: 'Home', ico: '⌂' },
-  { href: '/vouchers/new?type=sales', label: 'New sale', ico: '＋', match: '/vouchers/new' },
-  { href: '/vouchers', label: 'Vouchers', ico: '≡' },
-  { href: '/items', label: 'Stock', ico: '▦' },
-  { href: '/ledgers', label: 'Parties & ledgers', short: 'Ledgers', ico: '☰' },
-  { href: '/reports', label: 'Reports', ico: '◔' },
+  { href: '', label: ACTION.home, ico: '⌂' },
+  { href: '/vouchers/new?type=sales', label: ACTION.sale, short: 'Sell', ico: '＋', match: '/vouchers/new' },
+  { href: '/vouchers', label: ACTION.vouchers, ico: '≡' },
+  { href: '/items', label: ACTION.stock, ico: '▦' },
+  { href: '/ledgers', label: ACTION.parties, short: 'People', ico: '☰' },
+  { href: '/reports', label: ACTION.reports, ico: '◔' },
   { href: '/notifications', label: 'Notifications', ico: '🔔', badge: true },
   { sep: true },
   { href: '/team', label: 'Team', ico: '☺', perm: 'members.read' },
-  { href: '/settings', label: 'Settings', ico: '⚙' },
-  { href: '/help', label: 'Help & glossary', ico: '?', external: true },
+  { href: '/settings', label: ACTION.settings, ico: '⚙' },
+  { href: '/help', label: ACTION.help, ico: '?', external: true },
 ];
 const TABS = ['', '/vouchers/new?type=sales', '/vouchers', '/items', '/reports'];
 
@@ -49,6 +50,7 @@ export default function OrgLayout({ children, params }) {
   };
   return (
     <OrgContext.Provider value={{ org: o, base, can, on, reloadOrg: org.reload }}>
+      <ThemeApply />
       <div className="shell">
         <aside className="side">
           <Link className="brand" href="/orgs"><span className="brand-mark">₹</span>My Shop App</Link>
@@ -64,7 +66,7 @@ export default function OrgLayout({ children, params }) {
           <div className="mobile-top no-print">
             <Link className="brand" href="/orgs"><span className="brand-mark">₹</span><span style={{ maxWidth: '55vw', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{o.name}</span></Link>
             <div className="row"><Link className="btn btn-sm" href={`${base}/notifications`} aria-label={`Notifications, ${unread} unread`}>🔔{unread > 0 ? ` ${unread}` : ''}</Link>
-              <Link className="btn btn-sm" href={`${base}/ledgers`}>Ledgers</Link><Link className="btn btn-sm" href={`${base}/settings`}>⚙</Link></div>
+              <Link className="btn btn-sm" href={`${base}/ledgers`}>People</Link><Link className="btn btn-sm" href={`${base}/settings`}>⚙</Link></div>
           </div>
           {children}
         </main>
