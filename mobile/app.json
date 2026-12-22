@@ -42,7 +42,8 @@
       "expo-sqlite",
       "./plugins/mlkit-bundled",
       "./plugins/debug-test-app",
-      "./plugins/release-signing"
+      "./plugins/release-signing",
+      "expo-font"
     ],
     "extra": {
       "apiUrl": "https://YOUR-DOMAIN"
