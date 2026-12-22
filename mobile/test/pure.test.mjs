@@ -64,15 +64,15 @@ test('release builds keep the on-phone reader (ML Kit) from being stripped, and 
   assert.match(plugin, /ComponentRegistrar/);
   const layout = readFileSync(new URL('../src/app/_layout.js', import.meta.url), 'utf8');
   assert.match(layout, /name="purchase"/);
-  const more = readFileSync(new URL('../src/app/(tabs)/more.js', import.meta.url), 'utf8');
-  assert.match(more, /Enter a purchase/);
+  const home = readFileSync(new URL('../src/app/(tabs)/home.js', import.meta.url), 'utf8');
+  assert.match(home, /New purchase/);   // typing a purchase in lives on Home (More no longer repeats it)
 });
 test('a scanned purchase cannot be saved until the person confirms every line, and can switch to typing it in', async () => {
   const { readFileSync } = await import('node:fs');
   const scan = readFileSync(new URL('../src/app/scan.js', import.meta.url), 'utf8');
   assert.match(scan, /I checked every line/);
   assert.match(scan, /disabled=\{checked !== 'yes'/);
-  assert.match(scan, /Enter the purchase by hand instead/);
+  assert.match(scan, /Use New purchase \(type it in\) instead/);
   assert.match(scan, /On the bill: amount/);
 });
 test('bill screens let you add a customer, supplier or item without leaving, and the empty box reads as a prompt', async () => {
@@ -95,7 +95,7 @@ test('bill screens let you add a customer, supplier or item without leaving, and
 });test('Home puts the daily jobs within reach: sale, purchase by hand, receipt, expense, scan, parties and reports', async () => {
   const { readFileSync } = await import('node:fs');
   const home = readFileSync(new URL('../src/app/(tabs)/home.js', import.meta.url), 'utf8');
-  for (const t of ['New sale', 'New purchase', 'Receipt', 'Expense', 'Scan bill', 'Customers & suppliers', 'Reports']) assert.ok(home.includes(`"${t}"`) || home.includes(t), t);
+  for (const t of ['New sale', 'New purchase', 'Money in', 'Money out', 'Scan bill', 'Customers & suppliers', 'Reports']) assert.ok(home.includes(`"${t}"`) || home.includes(t), t);
   assert.match(home, /voucher\.create\.purchase.*New purchase/, '+ Purchase is only shown to people allowed to enter purchases');
 });
 test('app lock offers the phone\'s fingerprint or screen lock, keeps an existing PIN working, and never locks the owner out', async () => {
@@ -108,4 +108,28 @@ test('app lock offers the phone\'s fingerprint or screen lock, keeps an existing
   assert.match(gate, /phoneLockReady\(\)\)\) \{ setState\('open'\)/, 'screen lock removed from the phone: the app opens instead of locking out');
   assert.match(gate, /Unlock with fingerprint/);
   assert.match(gate, /Or type your PIN/, 'the app PIN stays as the fallback');
+});
+
+import { step, daysIn } from '../src/lib/dates.js';
+import { shortDate, unitLabel, entries, billsLabel } from '../src/lib/format.js';
+test('date picker steps stay on real dates', () => {
+  assert.equal(step('2026-01-31', 'month', 1), '2026-02-28');
+  assert.equal(step('2028-01-31', 'month', 1), '2028-02-29');
+  assert.equal(step('2026-12-31', 'day', 1), '2027-01-01');
+  assert.equal(step('2026-01-01', 'day', -1), '2025-12-31');
+  assert.equal(step('2026-12-15', 'month', 1), '2027-01-15');
+  assert.equal(step('2199-06-01', 'year', 5), '2199-06-01');
+  assert.equal(daysIn(2026, 2), 28);
+});
+test('short dates, singular units and counts read naturally', () => {
+  assert.equal(shortDate('2026-12-22', '2026-12-30'), '22 Dec');
+  assert.match(shortDate('2025-12-22', '2026-12-30'), /22 Dec 2025/);
+  assert.equal(unitLabel(1, 'pcs'), 'pc'); assert.equal(unitLabel(2, 'pcs'), 'pcs'); assert.equal(unitLabel(1, 'kg'), 'kg');
+  assert.equal(entries(0), '0 entries'); assert.equal(entries(1), '1 entry'); assert.equal(billsLabel(1), '1 bill');
+});
+test('More no longer repeats the Home buttons, so backup and app lock sit near the top', async () => {
+  const { readFileSync } = await import('node:fs');
+  const more = readFileSync(new URL('../src/app/(tabs)/more.js', import.meta.url), 'utf8');
+  for (const gone of ['Receive money', 'Pay / expense', 'Enter a purchase', 'Scan purchase invoice', 'Customers & suppliers', '"Reports"']) assert.ok(!more.includes(gone), gone);
+  assert.ok(more.indexOf('Backup & restore') < more.indexOf('Switch business'));
 });

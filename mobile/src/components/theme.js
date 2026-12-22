@@ -2,12 +2,12 @@
 // Text colours meet WCAG AA (4.5:1). `border` is for input and button outlines (3:1 or better);
 // `line` is only a faint divider between list rows and carries no meaning.
 export const light = {
-  bg: '#f6f7f9', surface: '#ffffff', line: '#e3e6ea', border: '#6b7280', ink: '#111827', text: '#1f2937', muted: '#4b5563',
+  bg: '#f6f7f9', surface: '#ffffff', line: '#e3e6ea', border: '#858c97', ink: '#111827', text: '#1f2937', muted: '#4b5563',
   brand: '#0f766e', onBrand: '#ffffff', brandSoft: '#e6f4f2', danger: '#b91c1c', dangerSoft: '#fdecec', warn: '#92400e', warnSoft: '#fef3e2',
   disabledBg: '#e5e7eb', disabledText: '#4b5563',
 };
 export const dark = {
-  bg: '#0d1117', surface: '#151b23', line: '#2a313c', border: '#8b949e', ink: '#f0f3f6', text: '#d5dce4', muted: '#a8b3bf',
+  bg: '#0d1117', surface: '#151b23', line: '#2a313c', border: '#6e7681', ink: '#f0f3f6', text: '#d5dce4', muted: '#a8b3bf',
   brand: '#2dd4bf', onBrand: '#04201d', brandSoft: '#10302d', danger: '#fca5a5', dangerSoft: '#3a1717', warn: '#fbbf24', warnSoft: '#3a2a10',
   disabledBg: '#2a313c', disabledText: '#a8b3bf',
 };

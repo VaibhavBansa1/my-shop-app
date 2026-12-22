@@ -23,8 +23,8 @@ function Nav() {
         <Stack.Screen name="account" options={{ title: 'Your account' }} />
         <Stack.Screen name="orgs" options={{ title: 'Your businesses' }} />
         <Stack.Screen name="voucher/[id]" options={{ title: 'Voucher' }} />
-        <Stack.Screen name="entry" options={{ title: 'New entry' }} />
-        <Stack.Screen name="scan" options={{ title: 'Scan purchase invoice' }} />
+        <Stack.Screen name="entry" options={{ title: 'Money in or out' }} />
+        <Stack.Screen name="scan" options={{ title: 'Scan bill' }} />
         <Stack.Screen name="purchase" options={{ title: 'New purchase' }} />
         <Stack.Screen name="reports" options={{ title: 'Reports' }} />
         <Stack.Screen name="parties" options={{ title: 'Customers & suppliers' }} />

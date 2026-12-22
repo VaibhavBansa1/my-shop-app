@@ -5,7 +5,7 @@ import { router, useLocalSearchParams, Stack } from 'expo-router';
 import { api, newIdempotencyKey } from '../lib/api.js';
 import { useLoad, useSession } from '../lib/session.js';
 import { today } from '../lib/format.js';
-import { Button, Card, ErrorNote, Field, Loading, Picker, Screen } from '../components/ui.js';
+import { Button, Card, DateField, ErrorNote, Field, Loading, Picker, Screen } from '../components/ui.js';
 import { dateError, numberError } from '../../../shared/fields.js';
 
 const CASH_BANK = ['cash_in_hand', 'bank_accounts', 'bank_od'];
@@ -56,7 +56,7 @@ export default function Entry() {
 
   return (
     <Screen>
-      <Stack.Screen options={{ title: type === 'receipt' ? 'Receive money' : 'Pay / expense' }} />
+      <Stack.Screen options={{ title: type === 'receipt' ? 'Money in' : 'Money out' }} />
       <ScrollView contentContainerStyle={{ padding: 14 }} keyboardShouldPersistTaps="handled">
         <ErrorNote error={error} />
         <Card>
@@ -65,7 +65,7 @@ export default function Entry() {
           <Picker label={type === 'receipt' ? 'Into' : 'From'} value={cashBank ?? cashId} onChange={setCashBank}
             options={cb.map((l) => ({ value: l.id, label: l.name }))} />
           <Field label="Amount ₹" kind="decimal" value={amount} onChangeText={setAmount} error={amountErr} />
-          <Field label="Date (YYYY-MM-DD)" value={date} onChangeText={setDate} autoCapitalize="none" maxLength={10} keyboardType="numbers-and-punctuation" error={dateErr} />
+          <DateField label="Date" value={date} onChange={setDate} error={dateErr} />
           <Field label="Note" kind="single" value={narration} onChangeText={setNarration} maxLength={1000} />
           <Button title="Save" onPress={save} busy={busy} disabled={!party || !(Number(amount) > 0) || !!amountErr || !!dateErr} />
         </Card>

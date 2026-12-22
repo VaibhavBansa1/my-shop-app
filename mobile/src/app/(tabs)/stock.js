@@ -6,8 +6,8 @@ import { Image } from 'expo-image';
 import { api } from '../../lib/api.js';
 import { absUrl } from '../../lib/images.js';
 import { useLoad, useSession } from '../../lib/session.js';
-import { money, qty } from '../../lib/format.js';
-import { Button, Chips, ErrorNote, Icon, Loading, Row, Screen, T, useTheme } from '../../components/ui.js';
+import { money, qty, unitLabel } from '../../lib/format.js';
+import { Button, Chips, ErrorNote, Icon, ItemThumb, Loading, Row, Screen, T, useTheme } from '../../components/ui.js';
 
 export default function Stock() {
   const s = useSession();
@@ -43,14 +43,16 @@ export default function Stock() {
         renderItem={({ item: i }) => (
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
             {/* expo-image caches in memory and on disk, so lists scroll fast and do not re-download */}
-            <Image source={absUrl(i.image?.thumb)} style={{ width: 44, height: 44, borderRadius: 8, backgroundColor: t.line }}
-              cachePolicy="memory-disk" recyclingKey={i.id} transition={120} accessibilityIgnoresInvertColors />
+            <ItemThumb image={i.image?.thumb} name={i.name}>
+              <Image source={absUrl(i.image?.thumb)} style={{ width: 44, height: 44, borderRadius: 8, backgroundColor: t.line }}
+                cachePolicy="memory-disk" recyclingKey={i.id} transition={120} accessibilityIgnoresInvertColors />
+            </ItemThumb>
             <View style={{ flex: 1 }}>
               <Row title={i.name} subtitle={`${money(i.salePrice)} · GST ${i.gstRate}%${i.hsnCode ? ` · HSN ${i.hsnCode}` : ''}`}
                 right={i.stockQty <= i.reorderLevel
                   ? <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4, backgroundColor: t.warnSoft, borderRadius: 8, paddingHorizontal: 8, paddingVertical: 4 }}>
-                      <Icon name="warning" size={16} color={t.warn} /><T bold small style={{ color: t.warn }}>{qty(i.stockQty)} {i.unitSymbol}</T></View>
-                  : <T bold>{qty(i.stockQty)} {i.unitSymbol}</T>} />
+                      <Icon name="warning" size={16} color={t.warn} /><T bold small style={{ color: t.warn }}>{qty(i.stockQty)} {unitLabel(i.stockQty, i.unitSymbol)}</T></View>
+                  : <T bold>{qty(i.stockQty)} {unitLabel(i.stockQty, i.unitSymbol)}</T>} />
             </View>
           </View>
         )}

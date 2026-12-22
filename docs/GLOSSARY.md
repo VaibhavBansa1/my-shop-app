@@ -226,7 +226,7 @@ a new business and never replaces one already on the phone.
 
 **App lock** — Optional. When the app opens, it asks for your fingerprint or the phone's own screen lock (or, if you choose, an app PIN), so a borrowed phone cannot show your books.
 
-**Enter a purchase** (title: New purchase) - Type in a supplier's bill by hand, without a photo. Pick a supplier (or leave it as a cash purchase), the supplier's bill number and date, then the items. It records stock coming in, GST you can claim and the amount you owe the supplier.
+**New purchase** (Home button and screen title) - Type in a supplier's bill by hand, without a photo. Pick a supplier (or leave it as a cash purchase), the supplier's bill number and date, then the items. It records stock coming in, GST you can claim and the amount you owe the supplier.
 
 **Delete this business** - Removes one business and all its bills, items, stock, customers and entries from this phone for good. You must type its exact name. Save a backup file first if you may want it back. Other businesses are not touched.
 **I checked every line** - On the Scan screen, the tap that says you compared every line with the paper bill. A scanned purchase cannot be saved before it.

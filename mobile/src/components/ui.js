@@ -7,6 +7,8 @@ import {
 import { Ionicons } from '@expo/vector-icons';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { MIN_TAP, SIZE, dark, light } from './theme.js';
+import { MONTHS, parts, step } from '../lib/dates.js';
+import { date as fmtDate, today } from '../lib/format.js';
 
 export function useTheme() { return useColorScheme() === 'dark' ? dark : light; }
 
@@ -55,9 +57,9 @@ export function ActionTile({ title, icon, onPress, strength = 'light', style }) 
   const big = strength !== 'light';
   return (
     <Pressable accessibilityRole="button" accessibilityLabel={title} onPress={onPress} {...hit}
-      style={({ pressed }) => [{ minHeight: big ? 92 : MIN_TAP + 24, borderRadius: 14, borderWidth: strength === 'light' ? 1.5 : 2, borderColor: border, backgroundColor: bg,
-        alignItems: 'center', justifyContent: 'center', paddingVertical: 10, paddingHorizontal: 8, gap: 4, opacity: pressed ? 0.8 : 1 }, style]}>
-      <Icon name={icon} size={big ? 32 : 26} color={fg} />
+      style={({ pressed }) => [{ minHeight: big ? 80 : MIN_TAP + 14, borderRadius: 14, borderWidth: strength === 'light' ? 1.5 : 2, borderColor: border, backgroundColor: bg,
+        alignItems: 'center', justifyContent: 'center', paddingVertical: 6, paddingHorizontal: 8, gap: 2, opacity: pressed ? 0.8 : 1 }, style]}>
+      <Icon name={icon} size={big ? 30 : 24} color={fg} />
       <Text style={{ color: fg, fontWeight: '700', fontSize: big ? SIZE.body + 1 : SIZE.small + 1, textAlign: 'center' }}>{title}</Text>
     </Pressable>
   );
@@ -86,6 +88,65 @@ export function BillFooter({ total, children }) {
   );
 }
 
+/** A date shown the way the lists show it ("22 Dec 2026"); tapping opens a small picker with Today, Yesterday and day / month / year steppers. */
+export function DateField({ label, value, onChange, error }) {
+  const t = useTheme();
+  const [open, setOpen] = useState(false);
+  const cur = /^\d{4}-\d{2}-\d{2}$/.test(value ?? '') ? value : today();
+  const { y, m, d } = parts(cur);
+  const Stepper = ({ name, text, field }) => (
+    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, marginBottom: 10 }}>
+      <Text style={{ color: t.muted, fontSize: SIZE.small, width: 56 }}>{name}</Text>
+      <Button kind="secondary" icon="remove" title="" accessibilityLabel={`${name} earlier`} onPress={() => onChange(step(cur, field, -1))} style={{ width: 56, paddingHorizontal: 0 }} />
+      <Text accessibilityLiveRegion="polite" style={{ flex: 1, textAlign: 'center', color: t.ink, fontSize: SIZE.h2, fontWeight: '700' }}>{text}</Text>
+      <Button kind="secondary" icon="add" title="" accessibilityLabel={`${name} later`} onPress={() => onChange(step(cur, field, 1))} style={{ width: 56, paddingHorizontal: 0 }} />
+    </View>
+  );
+  return (
+    <View style={{ marginBottom: 12 }}>
+      {label ? <Text style={{ color: t.text, fontWeight: '600', fontSize: SIZE.label, marginBottom: 4 }}>{label}</Text> : null}
+      <Pressable accessibilityRole="button" accessibilityLabel={`${label ?? 'Date'}: ${fmtDate(cur)}`} accessibilityHint="Opens a date chooser" onPress={() => setOpen(true)}
+        style={{ minHeight: MIN_TAP + 4, borderWidth: error ? 2 : 1, borderColor: error ? t.danger : t.border, borderRadius: 10, paddingHorizontal: 12, justifyContent: 'center', backgroundColor: t.surface }}>
+        <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
+          <Text style={{ color: t.ink, fontSize: SIZE.input }}>{fmtDate(cur)}</Text>
+          <Icon name="calendar" size={22} color={t.muted} />
+        </View>
+      </Pressable>
+      {error ? <Text style={{ color: t.danger, fontSize: SIZE.small, marginTop: 3, fontWeight: '600' }}>{'\u26A0 '}{error}</Text> : null}
+      <Modal visible={open} animationType="slide" onRequestClose={() => setOpen(false)}>
+        <SafeAreaView style={{ flex: 1, backgroundColor: t.bg, padding: 14 }}>
+          <ScrollView>
+            <Text accessibilityRole="header" style={{ color: t.ink, fontSize: SIZE.h2, fontWeight: '700', marginBottom: 12 }}>{label ?? 'Date'}</Text>
+            <Text style={{ color: t.ink, fontSize: SIZE.h1, fontWeight: '800', marginBottom: 14 }}>{fmtDate(cur)}</Text>
+            <Cols>
+              <Button kind="secondary" title="Today" onPress={() => onChange(today())} style={{ flex: 1, marginBottom: 8 }} />
+              <Button kind="secondary" title="Yesterday" onPress={() => onChange(step(today(), 'day', -1))} style={{ flex: 1, marginBottom: 8 }} />
+            </Cols>
+            <Card style={{ marginTop: 8 }}>
+              <Stepper name="Day" text={String(d)} field="day" />
+              <Stepper name="Month" text={MONTHS[m - 1]} field="month" />
+              <Stepper name="Year" text={String(y)} field="year" />
+            </Card>
+            <Button title="Done" icon="checkmark-circle" onPress={() => setOpen(false)} />
+          </ScrollView>
+        </SafeAreaView>
+      </Modal>
+    </View>
+  );
+}
+
+/** Item picture, or - with no photo - a soft tinted square with the item's first letters (e.g. "TG"). */
+export function ItemThumb({ image, name, size = 44, children }) {
+  const t = useTheme();
+  const letters = String(name ?? '?').trim().split(/\s+/).slice(0, 2).map((w) => Array.from(w)[0] ?? '').join('').toUpperCase() || '?';
+  if (image) return children;
+  return (
+    <View accessible={false} importantForAccessibility="no" style={{ width: size, height: size, borderRadius: 10, backgroundColor: t.brandSoft, alignItems: 'center', justifyContent: 'center' }}>
+      <Text style={{ color: t.brand, fontWeight: '800', fontSize: SIZE.small + 1 }}>{letters}</Text>
+    </View>
+  );
+}
+
 export function Card({ children, style }) {
   const t = useTheme();
   return <View style={[{ backgroundColor: t.surface, borderColor: t.line, borderWidth: 1, borderRadius: 12, padding: 14, marginBottom: 12 }, style]}>{children}</View>;
@@ -101,8 +162,8 @@ export function Button({ title, onPress, kind = 'primary', disabled, busy, style
       accessibilityState={{ disabled: off, busy: Boolean(busy) }} {...hit}
       style={({ pressed }) => [{
         minHeight: MIN_TAP, paddingHorizontal: 16, paddingVertical: 8, borderRadius: 10, alignItems: 'center', justifyContent: 'center',
-        backgroundColor: off ? t.disabledBg : primary ? t.brand : t.surface, borderWidth: kind === 'primary' && !off ? 1 : 2,
-        borderColor: off ? t.border : primary ? t.brand : kind === 'danger' ? t.danger : t.border, borderStyle: off ? 'dashed' : 'solid',
+        backgroundColor: off ? t.disabledBg : primary ? t.brand : t.surface, borderWidth: kind === 'primary' && !off ? 1 : kind === 'danger' ? 2 : 1.5,
+        borderColor: off ? t.disabledBg : primary ? t.brand : kind === 'danger' ? t.danger : t.border, borderStyle: 'solid',
         opacity: pressed ? 0.8 : 1,
       }, style]}>
       {busy ? <ActivityIndicator color={primary ? t.onBrand : t.brand} />
@@ -153,10 +214,10 @@ export function Loading() {
   return <View style={{ padding: 30, alignItems: 'center' }}><ActivityIndicator color={t.brand} /></View>;
 }
 
-export function Row({ title, subtitle, right, onPress, danger, last, icon, tone }) {
+export function Row({ title, subtitle, right, onPress, danger, last, icon, tone, dense }) {
   const t = useTheme();
   const body = (
-    <View style={{ flexDirection: 'row', alignItems: 'center', paddingVertical: 12, minHeight: MIN_TAP + 4, borderBottomWidth: last ? 0 : StyleSheet.hairlineWidth, borderColor: t.line, gap: 12 }}>
+    <View style={{ flexDirection: 'row', alignItems: 'center', paddingVertical: dense ? 6 : 12, minHeight: dense ? MIN_TAP : MIN_TAP + 4, borderBottomWidth: last ? 0 : StyleSheet.hairlineWidth, borderColor: t.line, gap: 12 }}>
       {icon ? <IconBadge name={icon} tone={danger ? 'danger' : tone} /> : null}
       <View style={{ flex: 1 }}>
         <Text style={{ color: danger ? t.danger : t.ink, fontSize: SIZE.body, fontWeight: '600' }}>{title}</Text>
@@ -179,10 +240,12 @@ export function Rows({ children }) {
   return <>{kids.map((k, i) => (i === kids.length - 1 && isValidElement(k) ? cloneElement(k, { last: true }) : k))}</>;
 }
 
-export function Chips({ options, value, onChange }) {
+export function Chips({ options, value, onChange, scroll }) {
   const t = useTheme();
+  const Wrap = scroll ? ScrollView : View;
+  const wrapProps = scroll ? { horizontal: true, showsHorizontalScrollIndicator: false, contentContainerStyle: { gap: 8, paddingRight: 8 }, style: { flexGrow: 0, marginBottom: 12 } } : { style: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginBottom: 12 } };
   return (
-    <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginBottom: 12 }}>
+    <Wrap {...wrapProps}>
       {options.map(([k, label]) => {
         const active = k === value;
         return (
@@ -192,7 +255,7 @@ export function Chips({ options, value, onChange }) {
           </Pressable>
         );
       })}
-    </View>
+    </Wrap>
   );
 }
 
