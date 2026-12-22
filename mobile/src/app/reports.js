@@ -3,7 +3,7 @@ import { ScrollView } from 'react-native';
 import { router } from 'expo-router';
 import { api } from '../lib/api.js';
 import { useLoad, useSession } from '../lib/session.js';
-import { money, monthStart, qty, today } from '../lib/format.js';
+import { money, monthStart, qty, today, unitLabel } from '../lib/format.js';
 import { Card, Chips, ErrorNote, Loading, Row, Rows, Screen, T, Totals } from '../components/ui.js';
 
 const REPORTS = [['profit-loss', 'Profit & Loss'], ['receivable', 'Customers owe'], ['payable', 'You owe'], ['gst-summary', 'GST'], ['stock-summary', 'Stock']];
@@ -49,7 +49,7 @@ export default function Reports() {
                 [d.netPayable >= 0 ? 'Net GST payable' : 'Excess credit', money(Math.abs(d.netPayable)), true]]} />
             )}
             {id === 'stock-summary' && (<>
-              <Rows>{d.items.map((i) => <Row key={i.itemId} title={i.name} subtitle={`${qty(i.qty)} ${i.unit} @ ${money(i.avgCost)}`} right={money(i.value)} />)}</Rows>
+              <Rows>{d.items.map((i) => <Row key={i.itemId} title={i.name} subtitle={`${qty(i.qty)} ${unitLabel(i.qty, i.unit)} @ ${money(i.avgCost)}`} right={money(i.value)} />)}</Rows>
               <Totals lines={[['Stock value', money(d.totalValue), true]]} />
             </>)}
           </Card>

@@ -3,7 +3,7 @@
 // different order. A row is only accepted when quantity x rate = amount, and the set of rows is only
 // trusted when the amounts add up to a total (taxable value / sub total) printed on the same bill.
 // It is always a suggestion: the app shows every line and the person confirms it.
-import { parseAmount } from './invoiceParser.js';
+import { parseAmount } from './amounts.js';
 
 const NUM_RE = /-?\d{1,3}(?:,\d{2,3})+(?:\.\d{1,3})?(?!\d)|-?\d+(?:\.\d{1,3})?/g;
 const round2 = (n) => Math.round(n * 100) / 100;

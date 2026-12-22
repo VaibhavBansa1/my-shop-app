@@ -6,7 +6,7 @@ import { useApi, Loading, ErrorNote, PageHead, Empty } from '../../../ui/compone
 import { useOrg } from '../../../ui/OrgContext.js';
 import { money, shortDate, VOUCHER_TYPES, VOUCHER_FILTERS, monthStart, today } from '../../../ui/format.js';
 import { downloadCsv } from '../../../ui/download.js';
-import { ListRow } from '../../../ui/kit.js';
+import { DateField, ListRow } from '../../../ui/kit.js';
 
 const ICON = { sales: 'cart', purchase: 'bag-handle', receipt: 'arrow-down-circle', payment: 'arrow-up-circle' };
 
@@ -27,9 +27,9 @@ export default function Vouchers() {
         {VOUCHER_FILTERS.map(([k, label]) => <button key={k} className={`chip ${type === k ? 'active' : ''}`} aria-pressed={type === k} onClick={() => setType(k)}>{label}</button>)}
       </div>
       <div className="dates">
-        <input type="date" value={from} onChange={(e) => setFrom(e.target.value)} aria-label="From" />
+        <DateField value={from} onChange={setFrom} label="From" />
         <span className="muted">to</span>
-        <input type="date" value={to} onChange={(e) => setTo(e.target.value)} aria-label="To" />
+        <DateField value={to} onChange={setTo} label="To" />
       </div>
       <div className="card">
         <ErrorNote error={list.error} />

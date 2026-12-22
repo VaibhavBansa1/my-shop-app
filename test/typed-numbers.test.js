@@ -32,3 +32,13 @@ test('a failing theme load falls back to Light instead of a blank app', () => {
   const src = readFileSync(new URL('../mobile/src/components/ThemeProvider.js', import.meta.url), 'utf8');
   assert.ok(/FALLBACK_CHOICE = 'light'/.test(src) && /catch/.test(src));
 });
+test('a quantity with decimals on a whole-number item is explained at the box', () => {
+  assert.match(numberError('.5', 'Quantity', { places: 0 }), /whole number/);
+  assert.equal(numberError('2', 'Quantity', { places: 0 }), null);
+  assert.equal(numberError('5.', 'Quantity', { places: 0 }), null);
+  assert.equal(numberError('1.5', 'Quantity', { places: 3 }), null);
+});
+test('shared code has no import cycle between the invoice parser and its item rebuilder', () => {
+  const items = readFileSync(new URL('../shared/invoiceItems.js', import.meta.url), 'utf8');
+  assert.ok(!/from '\.\/invoiceParser\.js'/.test(items));
+});

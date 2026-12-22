@@ -7,7 +7,7 @@ import { api } from '../../lib/api.js';
 import { useLoad, useSession } from '../../lib/session.js';
 import { invoiceHtml } from '../../lib/invoiceHtml.js';
 import { absUrl } from '../../lib/images.js';
-import { amount, date, money, qty, VOUCHER_TYPES } from '../../lib/format.js';
+import { amount, date, money, qty, unitLabel, VOUCHER_TYPES } from '../../lib/format.js';
 import { Button, Card, ErrorNote, Field, Loading, Note, Row, Rows, Screen, T, Totals, Cols } from '../../components/ui.js';
 
 export default function VoucherView() {
@@ -49,7 +49,7 @@ export default function VoucherView() {
         </Card>
         <Card>
           <Rows>{d.items.length > 0
-            ? d.items.map((i, n) => <Row key={n} title={i.name} subtitle={`${qty(i.qty)} ${i.unit} × ${amount(i.rate)}${i.gstRate ? ` · GST ${i.gstRate}%` : ''}`} right={amount(i.taxableValue)} />)
+            ? d.items.map((i, n) => <Row key={n} title={i.name} subtitle={`${qty(i.qty)} ${unitLabel(i.qty, i.unit)} × ${amount(i.rate)}${i.gstRate ? ` · GST ${i.gstRate}%` : ''}`} right={amount(i.taxableValue)} />)
             : d.entries.map((e, n) => <Row key={n} title={e.ledgerName} right={e.debit ? `Dr ${amount(e.debit)}` : `Cr ${amount(e.credit)}`} />)}</Rows>
           <Totals lines={[
             ...(d.items.length ? [['Taxable value', money(d.taxableTotal)], ...(d.taxTotal ? [['GST', money(d.taxTotal)]] : []), ...(d.roundOff ? [['Round off', money(d.roundOff)]] : [])] : []),

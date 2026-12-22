@@ -2,6 +2,7 @@
 // Small pieces shared by the pages so they match the phone app: icons (the same Ionicons font), action tiles and list rows.
 import Link from 'next/link';
 import { GLYPHS } from './ionicons-map.js';
+import { date as fmtDate } from './format.js';
 
 /** One icon from the same icon set the phone uses. Decorative: the words next to it are what is read aloud. */
 export function Icon({ name, size = 22, style }) {
@@ -35,4 +36,16 @@ export function ListRow({ icon, tone, title, subtitle, right, href, dim }) {
     </>
   );
   return href ? <Link href={href} className="lrow">{body}</Link> : <div className="lrow">{body}</div>;
+}
+
+/** A date shown the way the phone and the lists show it ("22 Dec 2026"). The browser's own date picker sits invisibly on top, so a click still opens it. */
+export function DateField({ value, onChange, label, required }) {
+  return (
+    <span className="datefield">
+      <span className="datefield-text">{value ? fmtDate(value) : 'Choose a date'}</span>
+      <Icon name="calendar" size={20} style={{ color: 'var(--muted)' }} />
+      <input type="date" required={required} value={value} aria-label={label} onChange={(e) => onChange(e.target.value)}
+        onClick={(e) => { try { e.currentTarget.showPicker?.(); } catch { /* the browser opens it by itself */ } }} />
+    </span>
+  );
 }

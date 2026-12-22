@@ -41,7 +41,7 @@ export function numberError(raw, label, { places = 2, maxInt = 9, required = fal
   if (!/^\d*\.?\d*$/.test(s) || s === '.') return `${label} must be a number.`;
   const [i, d = ''] = s.split('.');
   if (i.length > maxInt) return `${label} is too large.`;
-  if (d.length > places) return `${label} can have at most ${places} decimal places.`;
+  if (d.length > places) return places === 0 ? `${label} must be a whole number for this item.` : `${label} can have at most ${places} decimal places.`;
   if (positive && !(Number(s) > 0)) return `${label} must be more than zero.`;
   return null;
 }

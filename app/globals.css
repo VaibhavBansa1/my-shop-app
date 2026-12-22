@@ -221,3 +221,8 @@ details.menu .menu-body { display: flex; flex-direction: column; gap: 6px; margi
 @media (min-width: 861px) { .hero-card { max-width: 760px; } .tiles { max-width: 760px; } }
 button.lrow-button { width: 100%; background: none; border: 0; border-bottom: 1px solid var(--line); text-align: left; font: inherit; color: inherit; cursor: pointer; }
 button.lrow-button:last-child { border-bottom: 0; }
+.datefield { position: relative; display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 42px; padding: 8px 10px; border-radius: 9px; border: 1px solid var(--border); background: var(--surface); color: var(--ink); min-width: 0; }
+.datefield-text { white-space: nowrap; }
+.datefield input { position: absolute; inset: 0; width: 100%; height: 100%; min-height: 0; opacity: 0; cursor: pointer; }
+.datefield:focus-within { outline: 2px solid var(--brand); outline-offset: 1px; }
+.dates .datefield { flex: 1 1 0; max-width: 190px; }

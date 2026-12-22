@@ -3,18 +3,12 @@
 // Pure JS: runs on the server (after Tesseract) and could run on the phone (after ML Kit).
 import { repairGstin } from './gstin.js';
 import { rebuildItems } from './invoiceItems.js';
+import { parseAmount } from './amounts.js';
 
 const MONTHS = { jan: 1, feb: 2, mar: 3, apr: 4, may: 5, jun: 6, jul: 7, aug: 8, sep: 9, sept: 9, oct: 10, nov: 11, dec: 12 };
 const MAX_TEXT = 50_000;
 
-/** "1,23,456.78" | "₹ 450.00" | "450/-" -> 123456.78 ; null if not a number */
-export function parseAmount(s) {
-  if (s == null) return null;
-  const t = String(s).replace(/[₹]|rs\.?|inr/gi, '').replace(/\/-$/, '').replace(/,/g, '').trim();
-  if (!/^-?\d+(\.\d{1,3})?$/.test(t)) return null;
-  const n = Number(t);
-  return Number.isFinite(n) ? n : null;
-}
+export { parseAmount };
 
 const NUM_RE = /(?:₹\s?)?-?\d{1,3}(?:,\d{2,3})*(?:\.\d{1,3})?(?!\d)|-?\d+(?:\.\d{1,3})?/g;
 function numbersIn(line) {

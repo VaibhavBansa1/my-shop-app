@@ -5,8 +5,10 @@ import Link from 'next/link';
 import { api } from '../../../../ui/api.js';
 import { useApi, Field, ErrorNote, Loading, PageHead } from '../../../../ui/components.js';
 import { useOrg } from '../../../../ui/OrgContext.js';
-import { money, today, VOUCHER_TYPES, newTitle } from '../../../../ui/format.js';
+import { money, today, VOUCHER_TYPES, newTitle, unitLabel } from '../../../../ui/format.js';
 import { STATE_LIST } from '../../../../ui/states.js';
+import { numberError } from '../../../../../shared/fields.js';
+import { DateField } from '../../../../ui/kit.js';
 import ScanInvoice from '../../../../ui/ScanInvoice.js';
 
 const ITEM_TYPES = ['sales', 'purchase', 'credit_note', 'debit_note'];
@@ -135,7 +137,7 @@ function VoucherForm() {
           }} /></div>
       )}
       <div className="card grid grid-3">
-        <Field label="Date"><input type="date" required value={head.date} onChange={(e) => setHead({ ...head, date: e.target.value })} /></Field>
+        <Field label="Date"><DateField required value={head.date} onChange={(v) => setHead({ ...head, date: v })} /></Field>
         {isItem && !isAdj && (
           <Field label={type === 'sales' || type === 'credit_note' ? 'Customer' : 'Supplier'} hint="Leave as Cash for a cash bill.">
             <select value={head.partyLedgerId} onChange={(e) => setHead({ ...head, partyLedgerId: e.target.value })}>
@@ -164,9 +166,9 @@ function VoucherForm() {
             {items.map((l, i) => (
               <div className="line" key={i}>
                 <Field label="Item"><select required value={l.stockItemId} onChange={(e) => setItem(i, 'stockItemId', e.target.value)}>
-                  <option value="">Choose…</option>{[...itemMap.values()].map((it) => <option key={it.id} value={it.id}>{it.name}{it.stockQty !== undefined ? ` (${it.stockQty} ${it.unitSymbol})` : ''}</option>)}
+                  <option value="">Choose…</option>{[...itemMap.values()].map((it) => <option key={it.id} value={it.id}>{it.name}{it.stockQty !== undefined ? ` (${it.stockQty} ${unitLabel(it.stockQty, it.unitSymbol)})` : ''}</option>)}
                 </select></Field>
-                <Field label={`Qty${itemMap.get(l.stockItemId) ? ` (${itemMap.get(l.stockItemId).unitSymbol})` : ''}`}><input inputMode="decimal" required value={l.qty} onChange={(e) => setItem(i, 'qty', e.target.value)} /></Field>
+                <Field label={`Qty${itemMap.get(l.stockItemId) ? ` (${itemMap.get(l.stockItemId).unitSymbol})` : ''}`} error={numberError(l.qty, 'Quantity', { places: itemMap.get(l.stockItemId)?.unitDecimals ?? 3, maxInt: 7 })}><input inputMode="decimal" required value={l.qty} onChange={(e) => setItem(i, 'qty', e.target.value)} /></Field>
                 {isAdj ? (<>
                   <Field label="In / out"><select value={l.direction || 'out'} onChange={(e) => setItem(i, 'direction', e.target.value)}>
                     <option value="out">Out (reduce stock)</option><option value="in">In (add stock)</option></select></Field>

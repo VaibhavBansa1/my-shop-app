@@ -7,7 +7,7 @@ import { copyFileSync, mkdirSync, readFileSync, writeFileSync, existsSync } from
 const NAMES = [
   'home', 'home-outline', 'add-circle', 'add-circle-outline', 'receipt', 'receipt-outline', 'cube', 'cube-outline', 'bar-chart', 'bar-chart-outline',
   'cart', 'bag-add', 'bag-handle', 'arrow-down-circle', 'arrow-up-circle', 'camera', 'people', 'warning', 'notifications', 'settings',
-  'search', 'chevron-forward', 'document-text', 'person-circle', 'color-palette', 'help-circle', 'storefront', 'swap-horizontal', 'people-outline',
+  'search', 'chevron-forward', 'document-text', 'person-circle', 'color-palette', 'help-circle', 'storefront', 'swap-horizontal', 'people-outline', 'calendar',
 ];
 const base = new URL('../mobile/node_modules/@expo/vector-icons/build/vendor/react-native-vector-icons/', import.meta.url);
 const mapFile = new URL('glyphmaps/Ionicons.json', base);
