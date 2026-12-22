@@ -80,6 +80,8 @@ These need your judgement; the code works either way.
 7. Close the app fully and reopen → everything is still there.
 8. More → Backup & restore → Save backup, and keep the file. Then, on a second phone (or after clearing app data), open Switch business → Restore from a backup file. The restored business shows the same numbers.
 9. More → App lock → set a PIN → close and reopen → asks for the PIN; 5 wrong tries make it wait.
+9a. More → App lock → "Use fingerprint or phone screen lock" → confirm with your finger → close and reopen: the phone's fingerprint prompt opens by itself; the button below it asks again after a cancel. On a real phone try both a fingerprint and the phone's PIN/pattern. If an app PIN was set before, it still works, and a "Unlock with fingerprint" button appears above the PIN box when the phone has a fingerprint. Also check: on a phone with no screen lock the first button is greyed with a reason; removing the phone's screen lock afterwards opens the app instead of locking you out.
+9b. Home: New sale, New purchase, Receipt, Expense, Scan bill, Customers & suppliers, Reports all open the right screen; at the largest phone text size the buttons stack one per row and the numbers stay readable. On New sale and New purchase the Total and Save stay at the bottom while you add many items, and the keyboard does not hide the Save button.
 10. Scan purchase invoice (installed app, not Expo Go) → text is read on the phone → draft → save.
 11. Reminders / item photo / AI summary show a plain "needs a server" message, no crash.
 12. More → Server (optional) → "Work on this phone" is the default; nothing asks for a server.
@@ -146,3 +148,10 @@ The installed app shrinks its code. Always test Scan purchase invoice in an inst
 2. Add one with just a name. Expected: you come back to the bill with that customer chosen, and nothing you typed is lost.
 3. Tap the item box, + Add a new item, type a name, pick the GST rate and a price, save. Expected: the item is chosen on that line with its price filled in.
 4. Repeat on Enter a purchase with a supplier and an item.
+
+## Easy to read and use (large text, TalkBack)
+Done on the emulator only (normal and largest text). Still to check on a real phone and with TalkBack on:
+1. Settings, Display, Font size and Display size: set both to the largest. Open Home, New sale, Stock, More. Expected: nothing is cut off or overlapping. Qty, Rate and Disc. sit one above the other, and the Sale, Receipt and Expense buttons sit one above the other. Tab names stay on one line.
+2. Turn TalkBack on. On New sale, swipe through the screen. Expected: each box is read with its name ("Qty"), each list row as one item ("Test Widget, ... in stock"), the Remove button says which item, and the totals read as "Total: amount".
+3. Type a bad number in Qty. Expected: the box gets a thick red outline and the message starts with a warning sign, so it is clear without seeing colour.
+4. Try the app outdoors in bright light and in the phone's dark mode. Expected: all small grey text is still readable and button edges are visible.

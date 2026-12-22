@@ -92,4 +92,20 @@ test('bill screens let you add a customer, supplier or item without leaving, and
   const quick = rd('../src/components/QuickCreate.js');
   assert.match(quick, /Add a new item/);
   assert.match(quick, /sundry_creditors|kind/);
+});test('Home puts the daily jobs within reach: sale, purchase by hand, receipt, expense, scan, parties and reports', async () => {
+  const { readFileSync } = await import('node:fs');
+  const home = readFileSync(new URL('../src/app/(tabs)/home.js', import.meta.url), 'utf8');
+  for (const t of ['New sale', 'New purchase', 'Receipt', 'Expense', 'Scan bill', 'Customers & suppliers', 'Reports']) assert.ok(home.includes(`"${t}"`) || home.includes(t), t);
+  assert.match(home, /voucher\.create\.purchase.*New purchase/, '+ Purchase is only shown to people allowed to enter purchases');
+});
+test('app lock offers the phone\'s fingerprint or screen lock, keeps an existing PIN working, and never locks the owner out', async () => {
+  const { readFileSync } = await import('node:fs');
+  const rd = (p) => readFileSync(new URL(p, import.meta.url), 'utf8');
+  const lib = rd('../src/lib/applock.js');
+  assert.match(lib, /export async function lockKind[\s\S]*hasPin\(\)\) return 'pin'/, 'an app PIN set earlier still counts as the lock');
+  assert.match(lib, /enableDeviceLock[\s\S]*phoneLockReady[\s\S]*askPhone/, 'turning it on needs a phone screen lock and proves it works first');
+  const gate = rd('../src/components/LockGate.js');
+  assert.match(gate, /phoneLockReady\(\)\)\) \{ setState\('open'\)/, 'screen lock removed from the phone: the app opens instead of locking out');
+  assert.match(gate, /Unlock with fingerprint/);
+  assert.match(gate, /Or type your PIN/, 'the app PIN stays as the fallback');
 });

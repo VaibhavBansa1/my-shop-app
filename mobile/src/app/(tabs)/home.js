@@ -4,50 +4,68 @@ import { router, useFocusEffect } from 'expo-router';
 import { api } from '../../lib/api.js';
 import { useLoad, useSession } from '../../lib/session.js';
 import { money, qty } from '../../lib/format.js';
-import { Button, Card, ErrorNote, Loading, Row, Rows, Screen, T } from '../../components/ui.js';
+import { ActionTile, Card, ErrorNote, Cols, Row, Rows, Screen, T, useTheme } from '../../components/ui.js';
 
-function Stat({ label, value }) {
-  return <Card style={{ flex: 1, marginBottom: 0 }}><T muted small>{label}</T><T h2 style={{ marginTop: 2 }}>{value}</T></Card>;
+const bills = (n = 0) => `${n} ${n === 1 ? 'bill' : 'bills'}`;
+const dash = '\u2013';
+function Small({ label, value }) {
+  return <View accessible accessibilityLabel={`${label}: ${value}`} style={{ flex: 1 }}><T muted small>{label}</T><T bold>{value}</T></View>;
 }
 
 export default function Home() {
   const s = useSession();
+  const t = useTheme();
   const d = useLoad(() => api.get(`/orgs/${s.org.id}/reports/dashboard`), [s.org.id]);
   useFocusEffect(useCallback(() => { d.reload(); }, [d.reload]));
   const m = d.data?.month ?? {};
+  const v = (x) => (d.data ? money(x) : dash);   // the card keeps its size while loading, so the buttons below never jump
+  const scan = s.can('voucher.create.purchase') && s.on('ocr');
   return (
     <Screen>
       <ScrollView contentContainerStyle={{ padding: 14 }} refreshControl={<RefreshControl refreshing={d.loading && !!d.data} onRefresh={d.reload} />}>
-        <View style={{ flexDirection: 'row', gap: 8, marginBottom: 12, flexWrap: 'wrap' }}>
-          {s.can('voucher.create.sales') && <Button title="+ Sale" onPress={() => router.push('/sell')} style={{ flex: 1 }} />}
-          {s.can('voucher.create.receipt') && <Button kind="secondary" title="+ Receipt" onPress={() => router.push({ pathname: '/entry', params: { type: 'receipt' } })} style={{ flex: 1 }} />}
-          {s.can('voucher.create.payment') && <Button kind="secondary" title="+ Expense" onPress={() => router.push({ pathname: '/entry', params: { type: 'payment' } })} style={{ flex: 1 }} />}
+        {/* 1. Today's numbers first: the question most people open the app to answer. */}
+        <View style={{ backgroundColor: t.brandSoft, borderColor: t.brand, borderWidth: 1, borderRadius: 14, padding: 14, marginBottom: 12 }}>
+          <T muted>Sales today</T>
+          <T h1 style={{ marginTop: 2 }}>{v(d.data?.today.sales)}</T>
+          <View style={{ height: 1, backgroundColor: t.line, marginVertical: 10 }} />
+          <Cols>
+            <Small label="This month" value={v(m.sales?.total ?? 0)} />
+            <Small label="Cash & bank" value={v(d.data?.cashAndBank)} />
+            <Small label="Stock value" value={v(d.data?.stockValue)} />
+          </Cols>
         </View>
-        {s.can('voucher.create.purchase') && s.on('ocr') && <Button kind="secondary" title="📷 Scan a purchase invoice" onPress={() => router.push('/scan')} style={{ marginBottom: 12 }} />}
         <ErrorNote error={d.error} />
-        {!d.data ? (d.loading ? <Loading /> : null) : (
+
+        {/* 2. The two jobs done most, big. 3. The rest, smaller but still clearly buttons. */}
+        <Cols>
+          {s.can('voucher.create.sales') && <ActionTile strength="primary" icon="cart" title="New sale" onPress={() => router.push('/sell')} style={{ flex: 1, marginBottom: 8 }} />}
+          {s.can('voucher.create.purchase') && <ActionTile strength="strong" icon="bag-add" title="New purchase" onPress={() => router.push('/purchase')} style={{ flex: 1, marginBottom: 8 }} />}
+        </Cols>
+        <Cols>
+          {s.can('voucher.create.receipt') && <ActionTile icon="arrow-down-circle" title="Receipt" onPress={() => router.push({ pathname: '/entry', params: { type: 'receipt' } })} style={{ flex: 1, marginBottom: 8 }} />}
+          {s.can('voucher.create.payment') && <ActionTile icon="arrow-up-circle" title="Expense" onPress={() => router.push({ pathname: '/entry', params: { type: 'payment' } })} style={{ flex: 1, marginBottom: 8 }} />}
+          {scan && <ActionTile icon="camera" title="Scan bill" onPress={() => router.push('/scan')} style={{ flex: 1, marginBottom: 8 }} />}
+        </Cols>
+        <Cols>
+          <ActionTile icon="people" title="Customers & suppliers" onPress={() => router.push('/parties')} style={{ flex: 1, marginBottom: 12 }} />
+          <ActionTile icon="bar-chart" title="Reports" onPress={() => router.push('/reports')} style={{ flex: 1, marginBottom: 12 }} />
+        </Cols>
+
+        {d.data && (
           <>
-            <View style={{ flexDirection: 'row', gap: 8, marginBottom: 8 }}>
-              <Stat label="Sales today" value={money(d.data.today.sales)} />
-              <Stat label="This month" value={money(m.sales?.total ?? 0)} />
-            </View>
-            <View style={{ flexDirection: 'row', gap: 8, marginBottom: 12 }}>
-              <Stat label="Cash & bank" value={money(d.data.cashAndBank)} />
-              <Stat label="Stock value" value={money(d.data.stockValue)} />
-            </View>
             <Card>
               <T h2 style={{ marginBottom: 4 }}>This month</T>
               <Rows>
-              <Row title="Sales" subtitle={`${m.sales?.count ?? 0} bills`} right={money(m.sales?.total ?? 0)} />
-              <Row title="Purchases" subtitle={`${m.purchase?.count ?? 0}`} right={money(m.purchase?.total ?? 0)} />
-              <Row title="Receipts" subtitle={`${m.receipt?.count ?? 0}`} right={money(m.receipt?.total ?? 0)} />
-              <Row title="Payments" subtitle={`${m.payment?.count ?? 0}`} right={money(m.payment?.total ?? 0)} />
+                <Row icon="cart" title="Sales" subtitle={bills(m.sales?.count)} right={money(m.sales?.total ?? 0)} />
+                <Row icon="bag-handle" title="Purchases" subtitle={bills(m.purchase?.count)} right={money(m.purchase?.total ?? 0)} />
+                <Row icon="arrow-down-circle" title="Receipts" subtitle={`${m.receipt?.count ?? 0}`} right={money(m.receipt?.total ?? 0)} />
+                <Row icon="arrow-up-circle" title="Payments" subtitle={`${m.payment?.count ?? 0}`} right={money(m.payment?.total ?? 0)} />
               </Rows>
             </Card>
             <Card>
               <T h2 style={{ marginBottom: 4 }}>Low stock</T>
               {d.data.lowStock.length === 0 ? <T muted>Nothing is below its reorder level.</T>
-                : <Rows>{d.data.lowStock.map((i) => <Row key={i.itemId} title={i.name} right={`${qty(i.qty)} ${i.unit}`} />)}</Rows>}
+                : <Rows>{d.data.lowStock.map((i) => <Row key={i.itemId} icon="warning" tone="warn" title={i.name} right={`${qty(i.qty)} ${i.unit}`} />)}</Rows>}
             </Card>
           </>
         )}

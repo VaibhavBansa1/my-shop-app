@@ -7,7 +7,7 @@ import { api } from '../../lib/api.js';
 import { absUrl } from '../../lib/images.js';
 import { useLoad, useSession } from '../../lib/session.js';
 import { money, qty } from '../../lib/format.js';
-import { Button, Chips, ErrorNote, Loading, Row, Screen, T, useTheme } from '../../components/ui.js';
+import { Button, Chips, ErrorNote, Icon, Loading, Row, Screen, T, useTheme } from '../../components/ui.js';
 
 export default function Stock() {
   const s = useSession();
@@ -30,10 +30,13 @@ export default function Stock() {
         keyExtractor={(i) => i.id}
         refreshControl={<RefreshControl refreshing={list.loading && !!list.data} onRefresh={list.reload} />}
         ListHeaderComponent={<View>
-          <TextInput value={q} onChangeText={setQ} placeholder="Search items…" placeholderTextColor={t.muted}
-            style={{ minHeight: 44, borderWidth: 1, borderColor: t.line, borderRadius: 10, paddingHorizontal: 12, color: t.ink, backgroundColor: t.surface, marginBottom: 10 }} />
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, minHeight: 52, borderWidth: 1, borderColor: t.border, borderRadius: 10, paddingHorizontal: 12, backgroundColor: t.surface, marginBottom: 10 }}>
+            <Icon name="search" size={22} color={t.muted} />
+            <TextInput value={q} onChangeText={setQ} placeholder="Search items…" placeholderTextColor={t.muted} accessibilityLabel="Search items"
+              style={{ flex: 1, minHeight: 50, fontSize: 18, color: t.ink }} />
+          </View>
           <Chips options={[['all', 'All items'], ['low', 'Low stock']]} value={filter} onChange={setFilter} />
-          {s.can('masters.write') && <Button kind="secondary" title="+ New item" onPress={() => router.push('/item-new')} style={{ marginBottom: 10 }} />}
+          {s.can('masters.write') && <Button kind="secondary" icon="add-circle" title="New item" onPress={() => router.push('/item-new')} style={{ marginBottom: 10 }} />}
           <ErrorNote error={list.error} />
         </View>}
         ListEmptyComponent={list.loading ? <Loading /> : <T muted style={{ textAlign: 'center', padding: 20 }}>No items.</T>}
@@ -44,7 +47,10 @@ export default function Stock() {
               cachePolicy="memory-disk" recyclingKey={i.id} transition={120} accessibilityIgnoresInvertColors />
             <View style={{ flex: 1 }}>
               <Row title={i.name} subtitle={`${money(i.salePrice)} · GST ${i.gstRate}%${i.hsnCode ? ` · HSN ${i.hsnCode}` : ''}`}
-                right={<T bold style={{ color: i.stockQty <= i.reorderLevel ? t.warn : t.ink }}>{qty(i.stockQty)} {i.unitSymbol}</T>} />
+                right={i.stockQty <= i.reorderLevel
+                  ? <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4, backgroundColor: t.warnSoft, borderRadius: 8, paddingHorizontal: 8, paddingVertical: 4 }}>
+                      <Icon name="warning" size={16} color={t.warn} /><T bold small style={{ color: t.warn }}>{qty(i.stockQty)} {i.unitSymbol}</T></View>
+                  : <T bold>{qty(i.stockQty)} {i.unitSymbol}</T>} />
             </View>
           </View>
         )}

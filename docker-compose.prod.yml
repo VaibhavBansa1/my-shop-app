@@ -2,7 +2,10 @@
 # Services: postgres, redis, migrate (runs once), web (2 replicas), worker. Put a TLS reverse proxy
 # (Caddy/Nginx/Traefik or a cloud load balancer) in front of port 3000.
 x-app: &app
-  build: .
+  build:
+    context: .
+    args:
+      WITH_KAFKA: ${WITH_KAFKA:-0}   # set WITH_KAFKA=1 in the shell or .env before --build to include the Kafka client
   image: myshop:latest
   restart: unless-stopped
   env_file: .env.production

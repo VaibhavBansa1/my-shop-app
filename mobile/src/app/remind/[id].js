@@ -40,8 +40,8 @@ export default function Remind() {
           {d.lastReminder && <T muted small>Last reminded {date(d.lastReminder.at)} by {d.lastReminder.channel}</T>}
         </Card>
         <Chips options={[['en', 'English'], ['hi', 'हिन्दी'], ['hinglish', 'Hinglish']]} value={language} onChange={setLanguage} />
-        <TextInput multiline value={message} onChangeText={setMessage} maxLength={1000}
-          style={{ minHeight: 160, borderWidth: 1, borderColor: t.line, borderRadius: 10, padding: 12, color: t.ink, backgroundColor: t.surface, textAlignVertical: 'top', marginBottom: 12 }} />
+        <TextInput multiline value={message} onChangeText={setMessage} maxLength={1000} accessibilityLabel="Reminder message"
+          style={{ minHeight: 160, borderWidth: 1, borderColor: t.border, borderRadius: 10, padding: 12, fontSize: 18, color: t.ink, backgroundColor: t.surface, textAlignVertical: 'top', marginBottom: 12 }} />
         <ErrorNote error={error} />
         {done && <Note kind="ok">{done}</Note>}
         {d.balance <= 0 ? <Note kind="ok">Nothing is due from this customer.</Note> : (

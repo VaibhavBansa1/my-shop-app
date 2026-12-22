@@ -56,6 +56,8 @@ This file lets anyone (you on your PC, or a new Claude session) continue the wor
   reminders/photos/notifications/AI offline.
 - Windows note: `scripts/migrate.mjs` now uses `fileURLToPath` so migrations run on Windows.
 
+**Readable for weak eyesight (branch `feature/mobile-accessibility`, not merged):** text bigger (body 17, small 15), all text colours meet WCAG AA in light and dark (`mobile/src/components/theme.js`, tested in `mobile/test/a11y.test.mjs`), outlines 3:1, taps at least 48dp, errors marked with a warning sign and the word Problem, side-by-side boxes stack at large phone text size, TalkBack labels on shared components and billing screens. Checked on the emulator at normal and largest text; real phone and TalkBack checks are in MANUAL_TESTING.
+
 **Docs:** ARCHITECTURE, DATABASE, SECURITY, API, MOBILE, OCR, MANUAL_TESTING, ADRs 0001–0007.
 **CI:** `.github/workflows/ci.yml` runs server tests + audit + build, and mobile tests + doctor + bundle.
 
@@ -102,3 +104,5 @@ To keep going with Claude Code locally: *"Read docs/HANDOFF.md and continue with
 - **Scan purchase invoice works with no internet (2026-12-22):** the default text reader downloaded its model from Google on first use, which failed offline. A small config plugin (`mobile/plugins/mlkit-bundled.js`) now builds the model into the app. Phone OCR returns a table in separate columns, so `shared/invoiceParser.js` rebuilds item lines when the normal pass finds none (test `test/invoice-columns.test.js`). If no lines are found the screen shows "What the phone read". Needs a new app build (`expo prebuild` was run). Verified on the emulator in airplane mode.
 - **More screen** has named sections; list rows draw lines only between rows (`Rows` in `components/ui.js`).
 - **Server screen:** reworded; http only on private networks with a warning; no default server address; "Work on this phone instead" always available.
+
+**Home layout and app lock (branch `feature/mobile-home-layout`, from `feature/offline-first-mobile`, not merged):** Home now shows today's sales and the month's figures first, then big New sale and New purchase (typed by hand) buttons, then Receipt, Expense, Scan bill, Customers & suppliers and Reports. All screens use one icon set (`@expo/vector-icons`, Ionicons), the bill screens keep the total and Save at the bottom, and lists have icons (vouchers by type, low stock flagged with a warning sign). App lock can use Android's fingerprint / phone screen lock (new package `expo-local-authentication`, so the phone app needs a new build) or the old app PIN; existing PINs keep working and gain a fingerprint button. If the phone's screen lock is removed later, the app opens rather than locking the owner out (the books are not encrypted at rest anyway). Checked on the emulator with a phone PIN; real fingerprint not yet tried (MANUAL_TESTING 9a).

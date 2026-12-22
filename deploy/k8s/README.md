@@ -11,7 +11,7 @@ migrate Job ──► web Deployment (2–10 pods, HPA, PDB, probes) ◄── I
 ```
 
 ## Deploy
-1. Build and push the image (`docker build -t ghcr.io/your-org/myshop:0.3.0 . && docker push …`); set it in
+1. Build and push the image (`docker build -t ghcr.io/your-org/myshop:0.3.0 . && docker push …`; add `--build-arg WITH_KAFKA=1` only if you turn the Kafka event stream on); set it in
    `kustomization.yaml`.
 2. Database once: create roles and database with `db/roles.sql` as an admin user.
 3. Secret (never commit it):
