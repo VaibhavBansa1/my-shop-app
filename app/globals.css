@@ -218,7 +218,6 @@ details.menu .menu-body { display: flex; flex-direction: column; gap: 6px; margi
   .bill-footer .btn-primary { flex: 1; min-height: 48px; }
 }
 .home-title { margin-bottom: 12px; }
-@media (min-width: 861px) { .hero-card { max-width: 760px; } .tiles { max-width: 760px; } }
 button.lrow-button { width: 100%; background: none; border: 0; border-bottom: 1px solid var(--line); text-align: left; font: inherit; color: inherit; cursor: pointer; }
 button.lrow-button:last-child { border-bottom: 0; }
 .datefield { position: relative; display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 42px; padding: 8px 10px; border-radius: 9px; border: 1px solid var(--border); background: var(--surface); color: var(--ink); min-width: 0; }
