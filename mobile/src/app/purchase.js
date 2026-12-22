@@ -8,7 +8,7 @@ import { api, newIdempotencyKey } from '../lib/api.js';
 import { useLoad, useSession } from '../lib/session.js';
 import { money, today, unitLabel } from '../lib/format.js';
 import { Button, Card, DateField, ErrorNote, Field, Loading, Note, Picker, BillFooter, Screen, T, Totals, Cols } from '../components/ui.js';
-import { dateError, numberError, discountError } from '../../../shared/fields.js';
+import { dateError, numberError, discountError, lineError } from '../../../shared/fields.js';
 import { QuickItem, QuickParty } from '../components/QuickCreate.js';
 
 const blankLine = () => ({ stockItemId: null, qty: '1', rate: '', discount: '' });
@@ -44,6 +44,8 @@ export default function Purchase() {
   const pos = supplier?.stateCode || org.stateCode;
   const interState = gstOn && Boolean(org.stateCode && pos && org.stateCode !== pos);
   const inv = preview(lines, itemMap, gstOn, interState);
+  // Save stays grey while any line shows a message, so a bad number can never be tapped through.
+  const badLine = lines.some((l) => lineError(l, itemMap.get(l.stockItemId)));
 
   const setLine = (i, k, v) => setLines(lines.map((l, j) => {
     if (j !== i) return l;
@@ -121,7 +123,7 @@ export default function Purchase() {
       </ScrollView>
       {/* Total and Save stay on screen however many items there are. */}
       <BillFooter total={inv ? money(inv.total / 100) : null}>
-        <Button title="Save purchase" icon="checkmark-circle" onPress={save} busy={busy} disabled={!inv || Boolean(badDate)} />
+        <Button title="Save purchase" icon="checkmark-circle" onPress={save} busy={busy} disabled={!inv || Boolean(badDate) || badLine} />
       </BillFooter>
     </Screen>
   );

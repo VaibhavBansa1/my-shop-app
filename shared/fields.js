@@ -76,3 +76,10 @@ export function discountError(qty, rate, discount) {
     return d > gross ? 'Discount is more than the line amount (quantity × rate). Lower it to save.' : null;
   } catch { return null; }
 }
+
+/** The first problem on one bill line (quantity, rate or discount), or null. Empty lines (no item chosen) are ignored, like Save does. */
+export function lineError(l, item) {
+  if (!l?.stockItemId) return null;
+  return numberError(l.qty, 'Quantity', { places: item?.unitDecimals ?? 3, maxInt: 7 })
+    ?? numberError(l.rate, 'Rate') ?? numberError(l.discount, 'Discount') ?? discountError(l.qty, l.rate, l.discount);
+}

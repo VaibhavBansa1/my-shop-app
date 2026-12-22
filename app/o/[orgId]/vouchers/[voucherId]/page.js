@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { api } from '../../../../ui/api.js';
 import { useApi, Loading, ErrorNote, Field } from '../../../../ui/components.js';
 import { useOrg } from '../../../../ui/OrgContext.js';
+import { ListRow } from '../../../../ui/kit.js';
 import { EInvoiceButton } from '../../../../ui/EInvoice.js';
 import { money, amount, date, qty, unitLabel, VOUCHER_TYPES } from '../../../../ui/format.js';
 import { STATES } from '../../../../ui/states.js';
@@ -74,15 +75,20 @@ export default function VoucherView({ params }) {
             <thead><tr><th>#</th><th>Item</th><th className="num">In / out</th><th className="num">At cost</th></tr></thead>
             <tbody>{d.items.map((i, n) => <tr key={n}><td>{n + 1}</td><td>{i.name}</td><td className="num">{i.stockQty > 0 ? '+' : '−'}{qty(Math.abs(i.stockQty))} {unitLabel(i.stockQty, i.unit)}</td><td className="num">{amount(i.rate)}</td></tr>)}</tbody>
           </table></div>
-        ) : isInvoice ? (
-          <div className="table-wrap" style={{ marginTop: 12 }}><table>
+        ) : isInvoice ? (<>
+          <div className="only-narrow" style={{ marginTop: 12 }}>{d.items.map((i, n) => (
+            <ListRow key={n} title={i.name}
+              subtitle={`${qty(i.qty)} ${unitLabel(i.qty, i.unit)} × ${amount(i.rate)}${i.discount ? ` − ${amount(i.discount)}` : ''}${i.gstRate ? ` · GST ${i.gstRate}%` : ''}`}
+              right={amount(i.taxableValue + (i.igst || i.cgst + i.sgst))} />
+          ))}</div>
+          <div className="table-wrap only-wide" style={{ marginTop: 12 }}><table>
             <thead><tr><th>#</th><th>Item</th><th>HSN</th><th className="num">Qty</th><th className="num">Rate</th><th className="num">Disc.</th><th className="num">Taxable</th><th className="num">GST %</th><th className="num">{inter ? 'IGST' : 'CGST + SGST'}</th></tr></thead>
             <tbody>{d.items.map((i, n) => (
               <tr key={n}><td>{n + 1}</td><td>{i.name}{i.description && <div className="muted">{i.description}</div>}</td><td>{i.hsnCode}</td>
                 <td className="num">{qty(i.qty)} {unitLabel(i.qty, i.unit)}</td><td className="num">{amount(i.rate)}</td><td className="num">{i.discount ? amount(i.discount) : ''}</td>
                 <td className="num">{amount(i.taxableValue)}</td><td className="num">{i.gstRate}</td><td className="num">{amount(i.igst || i.cgst + i.sgst)}</td></tr>
             ))}</tbody>
-          </table></div>
+          </table></div></>
         ) : (
           <div className="table-wrap" style={{ marginTop: 12 }}><table>
             <thead><tr><th>Ledger</th><th className="num">Debit</th><th className="num">Credit</th></tr></thead>

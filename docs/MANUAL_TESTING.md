@@ -166,3 +166,9 @@ Done on the emulator only (normal and largest text). Still to check on a real ph
 1. Open the website (Settings → Appearance) and the phone (More → Appearance). Both offer Same as phone, Light, Dark, High contrast. Pick each on both; compare Home, New sale, New purchase, Vouchers, Stock, Settings.
 2. Action names match: New sale, New purchase, Money in, Money out, Scan bill, Customers & suppliers. Filter chips read All, Sales, Purchases, Receipts, Payments.
 3. Type `.5` as a quantity and `5.` as a rate: Save works. Type a discount bigger than quantity × rate: a message says why.
+
+## Website matches the phone: Money in, empty lines, accounts (round 2)
+1. Website, New receipt (Money in): "Received from" lists customers, suppliers and expense accounts, not Sales, Purchase or tax accounts. "Into" already shows Cash. Check Money out the same way.
+2. Website, New sale: add an extra item line and leave it empty. Save works and the empty line is ignored. With nothing chosen at all, a message asks for at least one item.
+3. Phone, New sale: type `0.5` as the quantity of a whole-number item. The message shows and Save bill is grey. Fix the number and Save turns on.
+4. Website at phone width: Customers & suppliers and an open sale's item list are rows, not a table you scroll sideways. Customers & suppliers opens on customers and suppliers only; "All accounts" shows the rest. On a wide screen both stay tables, and Print / PDF of a bill still shows the full table.

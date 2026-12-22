@@ -5,15 +5,19 @@ import { api } from '../../../ui/api.js';
 import { useApi, Loading, ErrorNote, PageHead, Field, Empty } from '../../../ui/components.js';
 import { useOrg } from '../../../ui/OrgContext.js';
 import { money, ACTION } from '../../../ui/format.js';
+import { ListRow } from '../../../ui/kit.js';
 import { STATE_LIST } from '../../../ui/states.js';
 
-const FILTERS = [['', 'All'], ['sundry_debtors', 'Customers'], ['sundry_creditors', 'Suppliers'], ['current_assets', 'Cash & bank'], ['indirect_expenses', 'Expenses']];
+// Like the phone, the list opens on customers and suppliers only. Every other account (tax, sales, rent...) stays one tap away under "All accounts".
+const FILTERS = [['parties', 'Customers & suppliers'], ['sundry_debtors', 'Customers'], ['sundry_creditors', 'Suppliers'], ['current_assets', 'Cash & bank'], ['indirect_expenses', 'Expenses'], ['', 'All accounts']];
+const PARTY_GROUPS = ['sundry_debtors', 'sundry_creditors'];
 
 export default function Ledgers() {
   const { org, base, can, on } = useOrg();
-  const [filter, setFilter] = useState('');
+  const [filter, setFilter] = useState('parties');
   const [q, setQ] = useState('');
-  const list = useApi(() => api(`/orgs/${org.id}/ledgers`, { query: { group: filter, q } }), [org.id, filter, q]);
+  const list = useApi(() => api(`/orgs/${org.id}/ledgers`, { query: { group: filter === 'parties' ? '' : filter, q } }), [org.id, filter, q]);
+  const shown = (list.data?.ledgers ?? []).filter((l) => filter !== 'parties' || PARTY_GROUPS.includes(l.groupCode));
   const groups = useApi(() => api(`/orgs/${org.id}/groups`), [org.id]);
   const [open, setOpen] = useState(false);
   const [form, setForm] = useState({ name: '', groupId: '', openingBalance: '', side: 'debit', gstin: '', stateCode: '', phone: '', email: '', address: '' });
@@ -40,7 +44,7 @@ export default function Ledgers() {
 
   return (
     <>
-      <PageHead title={ACTION.parties} sub="Customers, suppliers, cash, bank, income and expense accounts"
+      <PageHead title={ACTION.parties} sub={filter === '' ? 'Every account, including tax, sales and expense accounts' : 'Customers and suppliers. Choose All accounts for the rest.'}
         actions={<>
           {can('masters.write') && on('import') && <Link className="btn" href={`${base}/import?kind=parties`}>Import CSV</Link>}
           {can('party.create') && <button className="btn btn-primary" onClick={() => setOpen(!open)}>+ New ledger</button>}</>} />
@@ -68,15 +72,22 @@ export default function Ledgers() {
       <input placeholder="Search ledgers…" value={q} onChange={(e) => setQ(e.target.value)} style={{ marginBottom: 12 }} aria-label="Search" />
       <div className="card">
         <ErrorNote error={list.error} />
-        {list.loading && !list.data ? <Loading /> : list.data?.ledgers.length === 0 ? <Empty>No ledgers found.</Empty> : (
-          <div className="table-wrap"><table>
+        {list.loading && !list.data ? <Loading /> : shown.length === 0 ? <Empty>No ledgers found.</Empty> : (
+          <>
+          <div className="only-narrow">{shown.map((l) => (
+            <ListRow key={l.id} href={`${base}/ledgers/${l.id}`} icon={l.groupCode === 'sundry_creditors' ? 'storefront' : 'person-circle'} dim={!l.isActive}
+              title={l.name} subtitle={`${l.groupName}${!l.isActive ? ' · inactive' : ''}`}
+              right={l.openingBalance ? `${money(Math.abs(l.openingBalance))} ${l.openingBalance > 0 ? 'Dr' : 'Cr'}` : ''} />
+          ))}</div>
+          <div className="table-wrap only-wide"><table>
             <thead><tr><th>Name</th><th>Group</th><th className="num">Opening</th></tr></thead>
-            <tbody>{list.data?.ledgers.map((l) => (
+            <tbody>{shown.map((l) => (
               <tr key={l.id}><td><Link href={`${base}/ledgers/${l.id}`}>{l.name}</Link>{!l.isActive && <> <span className="badge badge-muted">Inactive</span></>}</td>
                 <td className="muted">{l.groupName}</td>
                 <td className="num">{l.openingBalance ? `${money(Math.abs(l.openingBalance))} ${l.openingBalance > 0 ? 'Dr' : 'Cr'}` : ''}</td></tr>
             ))}</tbody>
           </table></div>
+          </>
         )}
       </div>
     </>
