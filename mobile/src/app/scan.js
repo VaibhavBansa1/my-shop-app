@@ -116,12 +116,12 @@ export default function Scan() {
           <Card>
             <T style={{ marginBottom: 10 }}>Photograph a supplier’s GST invoice. We read it and fill a purchase for you to check before saving. Photos are not stored.</T>
             {!s.local && <Chips options={[['device', 'Read on phone'], ['server', 'Read on server']]} value={engine} onChange={setEngine} />}
-            {engine === 'device' && !deviceOcrAvailable() && <Note kind="warn">{s.local ? 'On-phone reading is not available in this build (it needs the installed app, not Expo Go). You can still enter the purchase by hand with the button below.' : 'On-phone reading is not available in this build; the server will read it instead.'}</Note>}
+            {engine === 'device' && !deviceOcrAvailable() && <Note kind="warn">{s.local ? 'On-phone reading is not available in this build (it needs the installed app, not Expo Go). You can still type it in with the New purchase button below.' : 'On-phone reading is not available in this build; the server will read it instead.'}</Note>}
             <Cols>
               <Button title="📷 Take photo" onPress={() => pick(true)} busy={busy} style={{ flex: 1 }} />
               <Button kind="secondary" title="Choose photo" onPress={() => pick(false)} disabled={busy} style={{ flex: 1 }} />
             </Cols>
-            <Button kind="secondary" title="Enter the purchase by hand" onPress={() => router.replace('/purchase')} disabled={busy} style={{ marginTop: 8 }} />
+            <Button kind="secondary" title="Use New purchase (type it in)" onPress={() => router.replace('/purchase')} disabled={busy} style={{ marginTop: 8 }} />
           </Card>
         )}
         <ErrorNote error={error} />
@@ -129,7 +129,7 @@ export default function Scan() {
         {draft && (
           <>
             {draft.warnings.map((w, i) => <Note key={i} kind="warn">{w}</Note>)}
-            <Button kind="secondary" small title="Enter the purchase by hand instead" onPress={() => router.replace('/purchase')} disabled={busy} style={{ marginBottom: 8 }} />
+            <Button kind="secondary" small title="Use New purchase (type it in) instead" onPress={() => router.replace('/purchase')} disabled={busy} style={{ marginBottom: 8 }} />
             <Card>
               <T h2 style={{ marginBottom: 8 }}>Supplier</T>
               {draft.supplier ? <T bold>{draft.supplier.name}</T> : draft.supplierGstin ? (

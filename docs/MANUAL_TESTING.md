@@ -75,14 +75,14 @@ These need your judgement; the code works either way.
 2. Turn on **airplane mode** and keep it on for this whole list.
 3. Stock → + New item with opening quantity → Sell → cash bill with 2 items → total is right → Share PDF.
 4. Open that bill → Correct this bill → original shows cancelled. Stock count goes down only once.
-5. Receive money / Pay expense → appear in Vouchers. Customers & suppliers → add one → ledger statement.
+5. Money in / Money out → appear in Vouchers. Customers & suppliers → add one → ledger statement.
 6. Reports: Profit & loss, GST, dues and stock show the same figures you expect from steps 3 to 5.
 7. Close the app fully and reopen → everything is still there.
 8. More → Backup & restore → Save backup, and keep the file. Then, on a second phone (or after clearing app data), open Switch business → Restore from a backup file. The restored business shows the same numbers.
 9. More → App lock → set a PIN → close and reopen → asks for the PIN; 5 wrong tries make it wait.
 9a. More → App lock → "Use fingerprint or phone screen lock" → confirm with your finger → close and reopen: the phone's fingerprint prompt opens by itself; the button below it asks again after a cancel. On a real phone try both a fingerprint and the phone's PIN/pattern. If an app PIN was set before, it still works, and a "Unlock with fingerprint" button appears above the PIN box when the phone has a fingerprint. Also check: on a phone with no screen lock the first button is greyed with a reason; removing the phone's screen lock afterwards opens the app instead of locking you out.
 9b. Home: New sale, New purchase, Receipt, Expense, Scan bill, Customers & suppliers, Reports all open the right screen; at the largest phone text size the buttons stack one per row and the numbers stay readable. On New sale and New purchase the Total and Save stay at the bottom while you add many items, and the keyboard does not hide the Save button.
-10. Scan purchase invoice (installed app, not Expo Go) → text is read on the phone → draft → save.
+10. Scan bill (installed app, not Expo Go) → text is read on the phone → draft → save.
 11. Reminders / item photo / AI summary show a plain "needs a server" message, no crash.
 12. More → Server (optional) → "Work on this phone" is the default; nothing asks for a server.
 
@@ -93,8 +93,8 @@ These need your judgement; the code works either way.
    to WhatsApp → the PDF opens and looks right.
 4. Open that bill → **Correct this bill** → change quantity → save → the original shows cancelled.
 5. Stock → + New item → appears in the list and in Sell.
-6. Receive money / Pay expense → appear in Vouchers and on the website.
-7. Scan purchase invoice → **Read on phone** (development build) and **Read on server** → both give a
+6. Money in / Money out → appear in Vouchers and on the website.
+7. Scan bill → **Read on phone** (development build) and **Read on server** → both give a
    sensible draft → save → compare with the paper bill.
 8. Turn on airplane mode → actions show a clear "could not reach the server" message, no crash.
 9. Sign out → reopen app → asks to sign in. Sign in as the cashier → no purchase/scan options.
@@ -122,32 +122,32 @@ These need your judgement; the code works either way.
 4. Welcome ? "I already have a My Shop server � sign in instead", then "Work on this phone instead (no server)": your books come back, nothing lost.
 
 ## Scan an invoice with no internet
-1. Turn on airplane mode. More, Scan purchase invoice, Choose photo, pick a clear photo of a printed GST invoice.
+1. Turn on airplane mode. Home, Scan bill, Choose photo, pick a clear photo of a printed GST invoice.
 2. Expected: "Read on this phone", the invoice number and date filled in, item lines listed. If the lines look wrong, the screen shows what the phone read. Check every line before saving.
 
 ## Renaming an item does not change old bills
 1. Make a sale of an item (for example Rice). Open Stock, rename the item to Rice Premium and save.
 2. Open that old sale in Vouchers: the line must still say Rice. A new sale of the item must say Rice Premium.
 
-## Enter a purchase by hand (no photo)
+## New purchase by hand (no photo)
 1. Add a supplier (More, Customers and suppliers, Suppliers, Add).
-2. More, Enter a purchase: choose the supplier, type a bill number, choose an item, quantity 10, rate 80 (GST 5%).
+2. Home, New purchase: choose the supplier, type a bill number, choose an item, quantity 10, rate 80 (GST 5%).
 3. Expected: total 840.00, Save purchase opens the voucher PUR/..., Reports show You owe 840, GST input credit 40, Stock goes up by 10.
 4. Do the same with airplane mode on.
 
 ## Scanning works in the installed (release) app
-The installed app shrinks its code. Always test Scan purchase invoice in an installed build too, not only in the development build: a release build once could not start the reader at all (fixed by the keep rules in mobile/plugins/mlkit-bundled.js).
+The installed app shrinks its code. Always test Scan bill in an installed build too, not only in the development build: a release build once could not start the reader at all (fixed by the keep rules in mobile/plugins/mlkit-bundled.js).
 
 ## Delete a business (More, Business and settings)
 1. Create a business named Test Shop. More, Delete this business.
 2. Expected: a red warning that everything in it will be gone, a Save a backup file button, and a name box. The delete button stays off until the name is typed exactly.
 3. Delete it. Expected: you land on another business (or the list of businesses, or the first-start screen if none is left). Other businesses are untouched, also after closing and reopening the app.
 
-## Add a customer, supplier or item while making a bill (New sale, Enter a purchase)
+## Add a customer, supplier or item while making a bill (New sale, New purchase)
 1. On New sale, tap the Customer box. Expected: it says Choose a customer, or leave for a cash sale, with a small arrow, and the list has a + Add a new customer button.
 2. Add one with just a name. Expected: you come back to the bill with that customer chosen, and nothing you typed is lost.
 3. Tap the item box, + Add a new item, type a name, pick the GST rate and a price, save. Expected: the item is chosen on that line with its price filled in.
-4. Repeat on Enter a purchase with a supplier and an item.
+4. Repeat on New purchase with a supplier and an item.
 
 ## Easy to read and use (large text, TalkBack)
 Done on the emulator only (normal and largest text). Still to check on a real phone and with TalkBack on:

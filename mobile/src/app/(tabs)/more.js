@@ -32,16 +32,8 @@ export default function More() {
           </View>
         </Card>
 
-        <Section title="Record money">
-          {s.can('voucher.create.receipt') && <Row icon="arrow-down-circle" title="Receive money" subtitle="From a customer" right="›" onPress={go('/entry', { type: 'receipt' })} />}
-          {s.can('voucher.create.payment') && <Row icon="arrow-up-circle" title="Pay / expense" subtitle="Rent, salary, supplier payment…" right="›" onPress={go('/entry', { type: 'payment' })} />}
-          {s.can('voucher.create.purchase') && <Row icon="bag-add" title="Enter a purchase" subtitle="Type in a supplier bill by hand" right="›" onPress={go('/purchase')} />}
-          {s.can('voucher.create.purchase') && s.on('ocr') && <Row icon="camera" title="Scan purchase invoice" subtitle="Read a supplier bill with the camera" right="›" onPress={go('/scan')} />}
-        </Section>
-
-        <Section title="People and reports">
-          <Row icon="people" title="Customers & suppliers" right="›" onPress={go('/parties')} />
-          <Row icon="bar-chart" title="Reports" subtitle="Profit & loss, GST, dues, stock" right="›" onPress={go('/reports')} />
+        {/* Everything done daily (sale, purchase, money in/out, scan, customers, reports) is on Home. More keeps what is used rarely. */}
+        <Section title="Summaries">
           {s.org.aiEnabled && s.on('ai') && <Row icon="sparkles" title="Shop summary (AI)" subtitle="Plain-language summary in English, Hindi or Hinglish" right="›" onPress={go('/summary')} />}
           {!s.local && <Row icon="notifications" title="Notifications" subtitle="Cancelled bills, low stock, new members, daily summary" right="›" onPress={go('/notifications')} />}
         </Section>

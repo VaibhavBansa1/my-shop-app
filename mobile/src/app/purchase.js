@@ -6,8 +6,8 @@ import { computeInvoice } from '../../../shared/gst.js';
 import { toMilli, toPaise } from '../../../shared/money.js';
 import { api, newIdempotencyKey } from '../lib/api.js';
 import { useLoad, useSession } from '../lib/session.js';
-import { money, today } from '../lib/format.js';
-import { Button, Card, ErrorNote, Field, Loading, Note, Picker, BillFooter, Screen, T, Totals, Cols } from '../components/ui.js';
+import { money, today, unitLabel } from '../lib/format.js';
+import { Button, Card, DateField, ErrorNote, Field, Loading, Note, Picker, BillFooter, Screen, T, Totals, Cols } from '../components/ui.js';
 import { dateError, numberError } from '../../../shared/fields.js';
 import { QuickItem, QuickParty } from '../components/QuickCreate.js';
 
@@ -75,7 +75,7 @@ export default function Purchase() {
 
   if (!s.can('voucher.create.purchase')) return <Screen><Note>Your role cannot record purchases.</Note></Screen>;
   if (!masters.data) return <Screen>{masters.loading ? <Loading /> : <ErrorNote error={masters.error} />}</Screen>;
-  const itemOptions = masters.data.items.map((i) => ({ value: i.id, label: i.name, sub: `${i.stockQty ?? 0} ${i.unitSymbol} in stock · buy ${money(i.purchasePrice)}` }));
+  const itemOptions = masters.data.items.map((i) => ({ value: i.id, label: i.name, sub: `${i.stockQty ?? 0} ${unitLabel(i.stockQty ?? 0, i.unitSymbol)} in stock · buy ${money(i.purchasePrice)}` }));
   const badDate = head.date ? dateError(head.date) : 'Enter the bill date.';
   return (
     <Screen>
@@ -88,7 +88,7 @@ export default function Purchase() {
         </Card>
         <Card>
           <Field label="Supplier's bill number" kind="single" value={head.reference} onChangeText={(v) => setHead({ ...head, reference: v })} maxLength={80} />
-          <Field label="Bill date (YYYY-MM-DD)" value={head.date} onChangeText={(v) => setHead({ ...head, date: v })} maxLength={10} autoCapitalize="none" keyboardType="numbers-and-punctuation" error={badDate} />
+          <DateField label="Bill date" value={head.date} onChange={(v) => setHead({ ...head, date: v })} error={badDate} />
         </Card>
         {lines.map((l, i) => {
           const it = itemMap.get(l.stockItemId);
@@ -101,7 +101,7 @@ export default function Purchase() {
               <Picker a11yLabel={`Item ${i + 1}`} value={l.stockItemId} onChange={(v) => setLine(i, 'stockItemId', v)} options={itemOptions} create={addItem(i)} placeholder="Choose item…" />
               <Cols>
                 <Field style={{ flex: 1 }} label={`Qty${it ? ` (${it.unitSymbol})` : ''}`} kind="decimal" value={l.qty} onChangeText={(v) => setLine(i, 'qty', v)} error={numberError(l.qty, 'Quantity', { places: 3, maxInt: 7 })} />
-                <Field style={{ flex: 1 }} label="Rate ₹" kind="decimal" value={l.rate} onChangeText={(v) => setLine(i, 'rate', v)} error={numberError(l.rate, 'Rate')} />
+                <Field style={{ flex: 1 }} label="Rate ₹" placeholder="0.00" kind="decimal" value={l.rate} onChangeText={(v) => setLine(i, 'rate', v)} error={numberError(l.rate, 'Rate')} />
                 <Field style={{ flex: 1 }} label="Disc. ₹" kind="decimal" value={l.discount} onChangeText={(v) => setLine(i, 'discount', v)} error={numberError(l.discount, 'Discount')} placeholder="0" />
               </Cols>
               {it && gstOn && <T muted small>GST {it.gstRate}%</T>}
