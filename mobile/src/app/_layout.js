@@ -3,13 +3,15 @@ import { StatusBar } from 'expo-status-bar';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { SessionProvider } from '../lib/session.js';
 import { useTheme } from '../components/ui.js';
+import ThemeProvider from '../components/ThemeProvider.js';
+import { dark } from '../components/theme.js';
 import LockGate from '../components/LockGate.js';
 
 function Nav() {
   const t = useTheme();
   return (
     <>
-      <StatusBar style="auto" />
+      <StatusBar style={t.bg === dark.bg ? 'light' : 'dark'} />
       <Stack screenOptions={{ headerStyle: { backgroundColor: t.surface }, headerTintColor: t.ink, contentStyle: { backgroundColor: t.bg } }}>
         <Stack.Screen name="index" options={{ headerShown: false }} />
         <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
@@ -17,6 +19,7 @@ function Nav() {
         <Stack.Screen name="backup" options={{ title: 'Backup & restore' }} />
         <Stack.Screen name="delete-business" options={{ title: 'Delete this business' }} />
         <Stack.Screen name="applock" options={{ title: 'App lock' }} />
+        <Stack.Screen name="appearance" options={{ title: 'Appearance' }} />
         <Stack.Screen name="login" options={{ title: 'Sign in' }} />
         <Stack.Screen name="signup" options={{ title: 'Create account' }} />
         <Stack.Screen name="server" options={{ title: 'Server (optional)' }} />
@@ -41,11 +44,13 @@ function Nav() {
 export default function RootLayout() {
   return (
     <SafeAreaProvider>
-      <LockGate>
-        <SessionProvider>
-          <Nav />
-        </SessionProvider>
-      </LockGate>
+      <ThemeProvider>
+        <LockGate>
+          <SessionProvider>
+            <Nav />
+          </SessionProvider>
+        </LockGate>
+      </ThemeProvider>
     </SafeAreaProvider>
   );
 }

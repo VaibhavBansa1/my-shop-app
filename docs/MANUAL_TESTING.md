@@ -155,3 +155,9 @@ Done on the emulator only (normal and largest text). Still to check on a real ph
 2. Turn TalkBack on. On New sale, swipe through the screen. Expected: each box is read with its name ("Qty"), each list row as one item ("Test Widget, ... in stock"), the Remove button says which item, and the totals read as "Total: amount".
 3. Type a bad number in Qty. Expected: the box gets a thick red outline and the message starts with a warning sign, so it is clear without seeing colour.
 4. Try the app outdoors in bright light and in the phone's dark mode. Expected: all small grey text is still readable and button edges are visible.
+
+## Appearance (More, Appearance)
+1. Choose Dark, then High contrast, then Light: the whole app changes at once, no restart. Close the app fully and reopen: the choice is kept.
+2. Same as phone (the starting choice) follows the phone's light/dark setting.
+3. In High contrast every button and box has a black outline and text is black on white. Check New sale, the date chooser, Stock and More.
+4. Share a bill as PDF while Dark is on: the PDF is white with dark text.

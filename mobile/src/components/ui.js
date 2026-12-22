@@ -1,16 +1,22 @@
 // Small UI kit: themed text, buttons, inputs, cards, list rows and a searchable picker.
 import { cleanInput } from '../../../shared/fields.js';
-import { Children, cloneElement, isValidElement, useMemo, useState } from 'react';
+import { Children, cloneElement, createContext, isValidElement, useContext, useMemo, useState } from 'react';
 import {
   ActivityIndicator, FlatList, Modal, Pressable, ScrollView, StyleSheet, Text, TextInput, View, useColorScheme, useWindowDimensions,
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { MIN_TAP, SIZE, dark, light } from './theme.js';
+import { DEFAULT_CHOICE, MIN_TAP, SIZE, resolveTheme } from './theme.js';
 import { MONTHS, parts, step } from '../lib/dates.js';
 import { date as fmtDate, today } from '../lib/format.js';
 
-export function useTheme() { return useColorScheme() === 'dark' ? dark : light; }
+/** Holds the chosen look; ThemeProvider (components/ThemeProvider.js) fills it. Without a provider the app follows the phone. */
+export const ThemeContext = createContext({ choice: DEFAULT_CHOICE, setChoice: () => {} });
+export function useThemeChoice() { return useContext(ThemeContext); }
+export function useTheme() {
+  const { choice } = useContext(ThemeContext);
+  return resolveTheme(choice, useColorScheme());
+}
 
 /** True when the phone's font size is set well above normal: screens put side-by-side boxes on top of each other then. */
 export function useBigText() { return useWindowDimensions().fontScale >= 1.3; }
