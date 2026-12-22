@@ -146,6 +146,9 @@ tfoot td { font-weight: 700; color: var(--ink); border-bottom: 0; }
 .invoice { background: #fff; color: #111; }
 .invoice h1, .invoice h2 { color: #111; }
 @media print {
+  /* A printed page is narrow, but it should get the full table, not the phone's cards. */
+  .only-narrow { display: none !important; }
+  .only-wide { display: block !important; }
   body { background: #fff; }
   .side, .tabbar, .no-print, .mobile-top { display: none !important; }
   .shell { display: block; }

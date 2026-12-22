@@ -7,12 +7,14 @@ import { useApi, Field, ErrorNote, Loading, PageHead } from '../../../../ui/comp
 import { useOrg } from '../../../../ui/OrgContext.js';
 import { money, today, VOUCHER_TYPES, newTitle, unitLabel } from '../../../../ui/format.js';
 import { STATE_LIST } from '../../../../ui/states.js';
-import { numberError } from '../../../../../shared/fields.js';
+import { numberError, lineError } from '../../../../../shared/fields.js';
 import { DateField } from '../../../../ui/kit.js';
 import ScanInvoice from '../../../../ui/ScanInvoice.js';
 
 const ITEM_TYPES = ['sales', 'purchase', 'credit_note', 'debit_note'];
 const CASH_BANK = ['cash_in_hand', 'bank_accounts', 'bank_od'];
+// Money in / out lists only accounts that make sense to receive from or pay to: the phone hides sales, purchase and tax accounts the same way.
+const HIDDEN_FOR_MONEY = ['sales_accounts', 'purchase_accounts', 'duties_taxes'];
 
 // Client-side preview only; the server recomputes everything in integer paise.
 function previewLine(l, item, gstOn, inter) {
@@ -68,6 +70,15 @@ function VoucherForm() {
   const itemMap = useMemo(() => new Map((masters.data?.items ?? []).map((i) => [i.id, i])), [masters.data]);
   const parties = ledgers.filter((l) => ['sundry_debtors', 'sundry_creditors', 'cash_in_hand', 'bank_accounts'].includes(l.groupCode));
   const cashBank = ledgers.filter((l) => CASH_BANK.includes(l.groupCode));
+  const cashId = cashBank.find((l) => l.code === 'cash')?.id ?? '';
+  const moneyParties = ledgers.filter((l) => !CASH_BANK.includes(l.groupCode) && !HIDDEN_FOR_MONEY.includes(l.groupCode))
+    .sort((a, b) => {
+      const pri = (l) => (type === 'receipt' ? (l.groupCode === 'sundry_debtors' ? 0 : 1)
+        : (l.groupCode === 'indirect_expenses' || l.groupCode === 'sundry_creditors' ? 0 : 1));
+      return pri(a) - pri(b) || a.name.localeCompare(b.name);
+    });
+  const intoId = simple.cashBankLedgerId || cashId;
+  const badLine = isItem && !isAdj && items.some((l) => lineError(l, itemMap.get(l.stockItemId)));
   const party = ledgers.find((l) => l.id === head.partyLedgerId);
   const pos = head.placeOfSupply || party?.stateCode || org.stateCode;
   const gstOn = Boolean(org.gstin);
@@ -96,13 +107,15 @@ function VoucherForm() {
     e.preventDefault(); setBusy(true); setError(null);
     const body = { type, date: head.date, reference: head.reference, narration: head.narration, ...(original ? { replacesVoucherId: original.id } : {}) };
     if (isItem) {
+      // Empty item lines are ignored, like on the phone; at least one real line is needed.
+      if (!items.some((l) => l.stockItemId)) { setError(new Error('Choose at least one item.')); setBusy(false); return; }
       body.partyLedgerId = head.partyLedgerId || null;
       if (head.placeOfSupply) body.placeOfSupply = head.placeOfSupply;
       body.items = items.filter((l) => l.stockItemId).map((l) => (isAdj
         ? { stockItemId: l.stockItemId, qty: l.qty, direction: l.direction || 'out' }
         : { stockItemId: l.stockItemId, qty: l.qty, rate: l.rate || '0', discount: l.discount || '0', ...(l.gstRate !== '' ? { gstRate: l.gstRate } : {}) }));
     } else if (mode === 'simple' && (type === 'receipt' || type === 'payment')) {
-      const cb = { ledgerId: simple.cashBankLedgerId, [type === 'receipt' ? 'debit' : 'credit']: simple.amount };
+      const cb = { ledgerId: intoId, [type === 'receipt' ? 'debit' : 'credit']: simple.amount };
       const pt = { ledgerId: simple.partyLedgerId, [type === 'receipt' ? 'credit' : 'debit']: simple.amount };
       body.entries = [cb, pt];
     } else {
@@ -165,16 +178,16 @@ function VoucherForm() {
           <div className="lines">
             {items.map((l, i) => (
               <div className="line" key={i}>
-                <Field label="Item"><select required value={l.stockItemId} onChange={(e) => setItem(i, 'stockItemId', e.target.value)}>
+                <Field label="Item"><select value={l.stockItemId} onChange={(e) => setItem(i, 'stockItemId', e.target.value)}>
                   <option value="">Choose…</option>{[...itemMap.values()].map((it) => <option key={it.id} value={it.id}>{it.name}{it.stockQty !== undefined ? ` (${it.stockQty} ${unitLabel(it.stockQty, it.unitSymbol)})` : ''}</option>)}
                 </select></Field>
-                <Field label={`Qty${itemMap.get(l.stockItemId) ? ` (${itemMap.get(l.stockItemId).unitSymbol})` : ''}`} error={numberError(l.qty, 'Quantity', { places: itemMap.get(l.stockItemId)?.unitDecimals ?? 3, maxInt: 7 })}><input inputMode="decimal" required value={l.qty} onChange={(e) => setItem(i, 'qty', e.target.value)} /></Field>
+                <Field label={`Qty${itemMap.get(l.stockItemId) ? ` (${itemMap.get(l.stockItemId).unitSymbol})` : ''}`} error={numberError(l.qty, 'Quantity', { places: itemMap.get(l.stockItemId)?.unitDecimals ?? 3, maxInt: 7 })}><input inputMode="decimal" required={Boolean(l.stockItemId)} value={l.qty} onChange={(e) => setItem(i, 'qty', e.target.value)} /></Field>
                 {isAdj ? (<>
                   <Field label="In / out"><select value={l.direction || 'out'} onChange={(e) => setItem(i, 'direction', e.target.value)}>
                     <option value="out">Out (reduce stock)</option><option value="in">In (add stock)</option></select></Field>
                   <span /><span />
                 </>) : (<>
-                <Field label="Rate"><input inputMode="decimal" required value={l.rate} onChange={(e) => setItem(i, 'rate', e.target.value)} /></Field>
+                <Field label="Rate"><input inputMode="decimal" required={Boolean(l.stockItemId)} value={l.rate} onChange={(e) => setItem(i, 'rate', e.target.value)} /></Field>
                 <Field label="Discount ₹"><input inputMode="decimal" value={l.discount} onChange={(e) => setItem(i, 'discount', e.target.value)} placeholder="0" /></Field>
                 <Field label="GST %"><input inputMode="decimal" disabled={!gstOn} value={l.gstRate} onChange={(e) => setItem(i, 'gstRate', e.target.value)} placeholder={gstOn ? String(itemMap.get(l.stockItemId)?.gstRate ?? 0) : '0'} /></Field>
                 </>)}
@@ -206,11 +219,11 @@ function VoucherForm() {
             <div className="grid grid-3">
               <Field label={type === 'receipt' ? 'Received from' : 'Paid to / expense'}>
                 <select required value={simple.partyLedgerId} onChange={(e) => setSimple({ ...simple, partyLedgerId: e.target.value })}>
-                  <option value="">Choose…</option>{ledgerOptions(ledgers.filter((l) => !CASH_BANK.includes(l.groupCode)))}
+                  <option value="">Choose…</option>{ledgerOptions(moneyParties)}
                 </select>
               </Field>
               <Field label={type === 'receipt' ? 'Into (cash / bank)' : 'From (cash / bank)'}>
-                <select required value={simple.cashBankLedgerId} onChange={(e) => setSimple({ ...simple, cashBankLedgerId: e.target.value })}>
+                <select required value={intoId} onChange={(e) => setSimple({ ...simple, cashBankLedgerId: e.target.value })}>
                   <option value="">Choose…</option>{ledgerOptions(cashBank)}
                 </select>
               </Field>
@@ -244,7 +257,7 @@ function VoucherForm() {
         {/* On a phone this bar stays at the bottom, like the phone app: the total and Save are always in view. */}
         <div className="bill-footer no-print">
           {isItem && !isAdj && <div className="bill-total"><span>Total</span><span className="num">{money(rounded)}</span></div>}
-          <div className="row" style={{ flexWrap: 'nowrap' }}><button className="btn btn-primary" disabled={busy}>{busy ? 'Saving…' : 'Save'}</button>
+          <div className="row" style={{ flexWrap: 'nowrap' }}><button className="btn btn-primary" disabled={busy || badLine}>{busy ? 'Saving…' : 'Save'}</button>
             <Link className="btn" href={`${base}/vouchers`}>Cancel</Link></div>
         </div>
       </div>
