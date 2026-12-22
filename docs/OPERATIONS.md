@@ -96,6 +96,12 @@ outbox every second. Topic `<KAFKA_TOPIC_PREFIX or myshop>.events`, key = busine
  "data": {"voucherId": "…", "type": "sales", "label": "INV/26-27/15", "total": "1071.00", "items": [ … ]}}
 ```
 Event types: `voucher.created`, `voucher.cancelled`, `item.created`, `stock.low`, `import.completed`.
+The Kafka client is **not** part of the normal install (it is optional, and its install helper pulls in a `tar` version flagged by `npm audit`; see SECURITY_FINDINGS O-08). Add it only when you turn Kafka on:
+- Local or VM: `npm install --no-save @confluentinc/kafka-javascript@1.11.0` (run it again after every `npm ci`).
+- Docker: `docker build --build-arg WITH_KAFKA=1 -t myshop .`, or `WITH_KAFKA=1 docker compose -f docker-compose.prod.yml --env-file .env.production up -d --build`.
+- Kubernetes: build and push the image with `--build-arg WITH_KAFKA=1`.
+Without it, switching Kafka on makes the worker log a clear "Kafka client is not installed" error and keep the events in the outbox (nothing is lost).
+
 Delivery is at-least-once: de-duplicate by `eventId`. Local broker: `docker compose -f docker-compose.prod.yml --profile kafka up -d`.
 
 ## Docker

@@ -47,8 +47,10 @@ jobs:
       - run: npm ci
       - name: Create roles and test database
         run: psql -h localhost -U postgres -v owner_pw="'shop_owner_dev'" -v app_pw="'shop_app_dev'" -v db=shop_test -f db/roles.sql
-      - run: npm test
       - run: npm audit --audit-level=high
+      - name: Add the optional Kafka client (only so the real-broker test can run; it is not a declared dependency)
+        run: npm install --no-save @confluentinc/kafka-javascript@1.11.0
+      - run: npm test
       - run: npm run build
         env:
           DATABASE_URL: postgres://shop_app:shop_app_dev@localhost:5432/shop_test
