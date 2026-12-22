@@ -4,7 +4,9 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 
 const app = JSON.parse(readFileSync(new URL('../app.json', import.meta.url))).expo;
-const libManifest = readFileSync(new URL('../node_modules/expo-image-picker/android/src/main/AndroidManifest.xml', import.meta.url), 'utf8');
+let libManifest;
+try { libManifest = readFileSync(new URL('../node_modules/expo-image-picker/android/src/main/AndroidManifest.xml', import.meta.url), 'utf8'); }
+catch { throw new Error('Run npm ci inside mobile/ first: this test reads the image picker library from node_modules.'); }
 
 test('camera permission is requested with a clear explanation and merged from the image picker', () => {
   const picker = app.plugins.find((p) => Array.isArray(p) && p[0] === 'expo-image-picker');

@@ -13,6 +13,12 @@ WORKDIR /app
 COPY package.json package-lock.json ./
 # Optional: behind a TLS-inspecting proxy, pass its CA:  docker build --secret id=ca,src=/path/ca.crt …
 RUN --mount=type=secret,id=ca,required=false NODE_EXTRA_CA_CERTS=/run/secrets/ca npm ci --omit=dev --ignore-scripts && npm cache clean --force
+# Optional Kafka event stream: the Kafka client is NOT part of the normal install (its install helper pulls in an
+# audit-flagged 'tar'). Add it only when you turn Kafka on:  docker build --build-arg WITH_KAFKA=1 -t myshop .
+# (this step runs the client's install script, which downloads its prebuilt binary, so the build needs internet)
+ARG WITH_KAFKA=0
+ARG KAFKA_PACKAGE=@confluentinc/kafka-javascript@1.11.0
+RUN --mount=type=secret,id=ca,required=false if [ "$WITH_KAFKA" = "1" ]; then NODE_EXTRA_CA_CERTS=/run/secrets/ca npm install --no-save --omit=dev "$KAFKA_PACKAGE" && npm cache clean --force; fi
 
 FROM ${NODE_IMAGE} AS build
 WORKDIR /app

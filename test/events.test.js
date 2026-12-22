@@ -3,6 +3,7 @@ import test, { before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { setupDb, makeUserOrg, closePool, OWNER_URL } from './helpers.js';
 import pg from 'pg';
+import { createRequire } from 'node:module';
 
 process.env.EMAIL_CAPTURE = '1';
 process.env.EMAIL_VERIFICATION = 'off';
@@ -56,7 +57,8 @@ test('publisher marks rows sent, keeps them on failure, and retries', async () =
   assert.equal(ev.type, 'voucher.created'); assert.ok(ev.eventId > 0);
 });
 
-test('real Kafka round trip', { skip: !process.env.TEST_KAFKA_BROKERS && 'set TEST_KAFKA_BROKERS to run' }, async () => {
+const kafkaClientInstalled = (() => { try { createRequire(import.meta.url).resolve('@confluentinc/kafka-javascript'); return true; } catch { return false; } })();
+test('real Kafka round trip', { skip: (!process.env.TEST_KAFKA_BROKERS && 'set TEST_KAFKA_BROKERS to run') || (!kafkaClientInstalled && 'Kafka client not installed (npm install --no-save @confluentinc/kafka-javascript@1.11.0)') }, async () => {
   process.env.KAFKA_BROKERS = process.env.TEST_KAFKA_BROKERS;
   const { publishOutboxOnce } = await import('../lib/kafka.js');
   const { Kafka } = (await import('@confluentinc/kafka-javascript')).KafkaJS;
