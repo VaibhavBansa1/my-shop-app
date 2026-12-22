@@ -7,7 +7,7 @@ import { toMilli, toPaise } from '../../../shared/money.js';
 import { api, newIdempotencyKey } from '../lib/api.js';
 import { useLoad, useSession } from '../lib/session.js';
 import { money, today } from '../lib/format.js';
-import { Button, Card, ErrorNote, Field, Loading, Note, Picker, Screen, T, Totals } from '../components/ui.js';
+import { Button, Card, ErrorNote, Field, Loading, Note, Picker, Screen, T, Totals, Cols } from '../components/ui.js';
 import { dateError, numberError } from '../../../shared/fields.js';
 import { QuickItem, QuickParty } from '../components/QuickCreate.js';
 
@@ -94,16 +94,16 @@ export default function Purchase() {
           const it = itemMap.get(l.stockItemId);
           return (
             <Card key={i}>
-              <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
-                <T bold>Item {i + 1}</T>
-                {lines.length > 1 && <Button kind="danger" small title="Remove this item" onPress={() => setLines(lines.filter((_, j) => j !== i))} style={{ marginTop: 6 }} />}
+              <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 8, marginBottom: 6 }}>
+                <T h2>Item {i + 1}</T>
+                {lines.length > 1 && <Button kind="danger" small title="Remove this item" accessibilityLabel={`Remove item ${i + 1}`} onPress={() => setLines(lines.filter((_, j) => j !== i))} />}
               </View>
-              <Picker value={l.stockItemId} onChange={(v) => setLine(i, 'stockItemId', v)} options={itemOptions} create={addItem(i)} placeholder="Choose item…" />
-              <View style={{ flexDirection: 'row', gap: 8 }}>
+              <Picker a11yLabel={`Item ${i + 1}`} value={l.stockItemId} onChange={(v) => setLine(i, 'stockItemId', v)} options={itemOptions} create={addItem(i)} placeholder="Choose item…" />
+              <Cols>
                 <Field style={{ flex: 1 }} label={`Qty${it ? ` (${it.unitSymbol})` : ''}`} kind="decimal" value={l.qty} onChangeText={(v) => setLine(i, 'qty', v)} error={numberError(l.qty, 'Quantity', { places: 3, maxInt: 7 })} />
                 <Field style={{ flex: 1 }} label="Rate ₹" kind="decimal" value={l.rate} onChangeText={(v) => setLine(i, 'rate', v)} error={numberError(l.rate, 'Rate')} />
                 <Field style={{ flex: 1 }} label="Disc. ₹" kind="decimal" value={l.discount} onChangeText={(v) => setLine(i, 'discount', v)} error={numberError(l.discount, 'Discount')} placeholder="0" />
-              </View>
+              </Cols>
               {it && gstOn && <T muted small>GST {it.gstRate}%</T>}
             </Card>
           );

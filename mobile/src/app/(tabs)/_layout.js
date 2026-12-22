@@ -4,8 +4,12 @@ import { api } from '../../lib/api.js';
 import { Text } from 'react-native';
 import { useSession } from '../../lib/session.js';
 import { Loading, Screen, useTheme } from '../../components/ui.js';
+import { SIZE } from '../../components/theme.js';
 
-const icon = (glyph) => ({ color }) => <Text style={{ color, fontSize: 20 }}>{glyph}</Text>;
+const icon = (glyph) => ({ color }) => <Text importantForAccessibility="no" allowFontScaling={false} style={{ color, fontSize: 22 }}>{glyph}</Text>;
+
+// Tab names stay on one line: they follow the phone's text size only up to 1.15x (the bar is narrow), the screens themselves follow it fully.
+const label = (text) => ({ color }) => <Text numberOfLines={1} maxFontSizeMultiplier={1.15} style={{ color, fontSize: SIZE.tab, fontWeight: '600' }}>{text}</Text>;
 
 export default function TabsLayout() {
   const s = useSession();
@@ -27,14 +31,15 @@ export default function TabsLayout() {
   return (
     <Tabs screenOptions={{
       tabBarActiveTintColor: t.brand, tabBarInactiveTintColor: t.muted,
-      tabBarStyle: { backgroundColor: t.surface, borderTopColor: t.line },
+      tabBarStyle: { backgroundColor: t.surface, borderTopColor: t.border, borderTopWidth: 1, minHeight: 64 },
+      
       headerStyle: { backgroundColor: t.surface }, headerTintColor: t.ink, sceneStyle: { backgroundColor: t.bg },
     }}>
-      <Tabs.Screen name="home" options={{ title: s.org.name, tabBarLabel: 'Home', tabBarIcon: icon('⌂') }} />
-      <Tabs.Screen name="sell" options={{ title: 'New sale', tabBarLabel: 'Sell', tabBarIcon: icon('＋'), href: s.can('voucher.create.sales') ? undefined : null }} />
-      <Tabs.Screen name="vouchers" options={{ title: 'Vouchers', tabBarIcon: icon('≡') }} />
-      <Tabs.Screen name="stock" options={{ title: 'Stock', tabBarIcon: icon('▦') }} />
-      <Tabs.Screen name="more" options={{ title: 'More', tabBarIcon: icon('⋯'), tabBarBadge: unread > 0 ? unread : undefined }} />
+      <Tabs.Screen name="home" options={{ title: s.org.name, tabBarLabel: label('Home'), tabBarIcon: icon('⌂') }} />
+      <Tabs.Screen name="sell" options={{ title: 'New sale', tabBarLabel: label('Sell'), tabBarIcon: icon('＋'), href: s.can('voucher.create.sales') ? undefined : null }} />
+      <Tabs.Screen name="vouchers" options={{ title: 'Vouchers', tabBarLabel: label('Vouchers'), tabBarIcon: icon('≡') }} />
+      <Tabs.Screen name="stock" options={{ title: 'Stock', tabBarLabel: label('Stock'), tabBarIcon: icon('▦') }} />
+      <Tabs.Screen name="more" options={{ title: 'More', tabBarLabel: label('More'), tabBarIcon: icon('⋯'), tabBarBadge: unread > 0 ? unread : undefined }} />
     </Tabs>
   );
 }

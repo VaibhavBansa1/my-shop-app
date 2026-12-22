@@ -9,7 +9,7 @@ import { absUrl } from '../lib/images.js';
 import { nameError, numberError } from '../../../shared/fields.js';
 import { api } from '../lib/api.js';
 import { useLoad, useSession } from '../lib/session.js';
-import { Button, Card, Chips, ErrorNote, Field, Loading, Note, Picker, Screen } from '../components/ui.js';
+import { Button, Card, Chips, ErrorNote, Field, Loading, Note, Picker, Screen, Cols } from '../components/ui.js';
 
 const GST_RATES = [['0', '0%'], ['5', '5%'], ['12', '12%'], ['18', '18%'], ['28', '28%'], ['40', '40%']];
 
@@ -50,20 +50,20 @@ export default function NewItem() {
         <ErrorNote error={error} />
         <Card>
           <Field label="Item name" kind="single" value={f.name} onChangeText={set('name')} maxLength={160} error={err.name} />
-          <View style={{ flexDirection: 'row', gap: 8 }}>
+          <Cols>
             <Field style={{ flex: 1 }} label="SKU / code" kind="single" value={f.sku} onChangeText={set('sku')} maxLength={60} autoCapitalize="characters" />
             <Field style={{ flex: 1 }} label="HSN / SAC" kind="digits" value={f.hsnCode} onChangeText={set('hsnCode')} maxLength={8} error={err.hsn} />
-          </View>
+          </Cols>
           <Picker label="Unit" value={unitId} onChange={set('unitId')} options={units.data.units.map((u) => ({ value: u.id, label: `${u.symbol} · ${u.name}` }))} />
           <Chips options={GST_RATES} value={f.gstRate} onChange={set('gstRate')} />
-          <View style={{ flexDirection: 'row', gap: 8 }}>
+          <Cols>
             <Field style={{ flex: 1 }} label="Sale price ₹" hint="Before GST" value={f.salePrice} kind="decimal" onChangeText={set('salePrice')} error={err.salePrice} />
             <Field style={{ flex: 1 }} label="Purchase price ₹" value={f.purchasePrice} kind="decimal" onChangeText={set('purchasePrice')} error={err.purchasePrice} />
-          </View>
-          <View style={{ flexDirection: 'row', gap: 8 }}>
+          </Cols>
+          <Cols>
             <Field style={{ flex: 1 }} label="Opening qty" value={f.openingQty} kind="decimal" onChangeText={set('openingQty')} error={err.openingQty} />
             <Field style={{ flex: 1 }} label="Opening rate ₹" value={f.openingRate} kind="decimal" onChangeText={set('openingRate')} error={err.openingRate} />
-          </View>
+          </Cols>
           <Field label="Reorder level" hint="Show as low stock at or below this quantity" kind="decimal" value={f.reorderLevel} onChangeText={set('reorderLevel')} error={err.reorderLevel} />
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, marginBottom: 12 }}>
             {photo && <Image source={absUrl(photo.urls.thumb)} style={{ width: 64, height: 64, borderRadius: 8 }} cachePolicy="memory-disk" />}

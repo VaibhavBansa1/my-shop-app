@@ -9,7 +9,7 @@ import { api, newIdempotencyKey } from '../lib/api.js';
 import { deviceOcrAvailable, scanInvoice } from '../lib/ocr.js';
 import { useLoad, useSession } from '../lib/session.js';
 import { money, today } from '../lib/format.js';
-import { Button, Card, Chips, ErrorNote, Field, Loading, Note, Picker, Screen, T } from '../components/ui.js';
+import { Button, Card, Chips, ErrorNote, Field, Loading, Note, Picker, Screen, T, Cols } from '../components/ui.js';
 import { dateError, numberError } from '../../../shared/fields.js';
 
 export default function Scan() {
@@ -117,10 +117,10 @@ export default function Scan() {
             <T style={{ marginBottom: 10 }}>Photograph a supplier’s GST invoice. We read it and fill a purchase for you to check before saving. Photos are not stored.</T>
             {!s.local && <Chips options={[['device', 'Read on phone'], ['server', 'Read on server']]} value={engine} onChange={setEngine} />}
             {engine === 'device' && !deviceOcrAvailable() && <Note kind="warn">{s.local ? 'On-phone reading is not available in this build (it needs the installed app, not Expo Go). You can still enter the purchase by hand with the button below.' : 'On-phone reading is not available in this build; the server will read it instead.'}</Note>}
-            <View style={{ flexDirection: 'row', gap: 8 }}>
+            <Cols>
               <Button title="📷 Take photo" onPress={() => pick(true)} busy={busy} style={{ flex: 1 }} />
               <Button kind="secondary" title="Choose photo" onPress={() => pick(false)} disabled={busy} style={{ flex: 1 }} />
-            </View>
+            </Cols>
             <Button kind="secondary" title="Enter the purchase by hand" onPress={() => router.replace('/purchase')} disabled={busy} style={{ marginTop: 8 }} />
           </Card>
         )}
@@ -153,10 +153,10 @@ export default function Scan() {
                 {l.amount != null && <T muted small>On the bill: amount {money(l.amount)}</T>}
                 {l.choice !== 'skip' && lineGap(l) > 0.51 && <Note kind="warn">Quantity times rate is {money(Number(l.qty) * Number(l.rate) - (l.discount || 0))}, but the bill shows {money(l.amount)}. Check the numbers.</Note>}
                 {l.choice !== 'skip' && (
-                  <View style={{ flexDirection: 'row', gap: 8 }}>
+                  <Cols>
                     <Field style={{ flex: 1 }} label="Qty" kind="decimal" value={l.qty} onChangeText={(v) => setLine(i, 'qty', v)} error={numberError(l.qty, 'Quantity', { places: 3, maxInt: 7 })} />
                     <Field style={{ flex: 1 }} label="Rate ₹" kind="decimal" value={l.rate} onChangeText={(v) => setLine(i, 'rate', v)} error={numberError(l.rate, 'Rate')} />
-                  </View>
+                  </Cols>
                 )}
               </Card>
             ))}

@@ -8,7 +8,7 @@ import { useLoad, useSession } from '../../lib/session.js';
 import { invoiceHtml } from '../../lib/invoiceHtml.js';
 import { absUrl } from '../../lib/images.js';
 import { amount, date, money, qty, VOUCHER_TYPES } from '../../lib/format.js';
-import { Button, Card, ErrorNote, Field, Loading, Note, Row, Rows, Screen, T, Totals } from '../../components/ui.js';
+import { Button, Card, ErrorNote, Field, Loading, Note, Row, Rows, Screen, T, Totals, Cols } from '../../components/ui.js';
 
 export default function VoucherView() {
   const { id } = useLocalSearchParams();
@@ -66,10 +66,10 @@ export default function VoucherView() {
           <Card>
             <Field label="Reason for cancelling" kind="single" value={reason} onChangeText={setReason} maxLength={300}
               hint="Cancelled vouchers stay on record with this reason, so numbering and the audit trail stay complete." />
-            <View style={{ flexDirection: 'row', gap: 8 }}>
+            <Cols>
               <Button kind="danger" title="Confirm cancel" disabled={!reason.trim()} onPress={() => Alert.alert('Cancel voucher?', 'This cannot be undone.', [{ text: 'Keep' }, { text: 'Cancel it', style: 'destructive', onPress: cancel }])} style={{ flex: 1 }} />
               <Button kind="secondary" title="Keep" onPress={() => setCancelling(false)} style={{ flex: 1 }} />
-            </View>
+            </Cols>
           </Card>
         )}
         <T muted small style={{ marginTop: 10 }}>Entered by {d.createdBy}</T>
