@@ -75,3 +75,21 @@ test('a scanned purchase cannot be saved until the person confirms every line, a
   assert.match(scan, /Enter the purchase by hand instead/);
   assert.match(scan, /On the bill: amount/);
 });
+test('bill screens let you add a customer, supplier or item without leaving, and the empty box reads as a prompt', async () => {
+  const { readFileSync } = await import('node:fs');
+  const rd = (p) => readFileSync(new URL(p, import.meta.url), 'utf8');
+  const ui = rd('../src/components/ui.js');
+  assert.match(ui, /create\.render\(/);
+  assert.match(ui, /clearLabel/);
+  for (const p of ['../src/app/purchase.js', '../src/app/(tabs)/sell.js']) {
+    const src = rd(p);
+    assert.match(src, /QuickItem/);
+    assert.match(src, /QuickParty/);
+    assert.match(src, /create=\{add/);
+    assert.match(src, /Choose a (supplier|customer), or leave for a cash/);
+    assert.doesNotMatch(src, /Add items (under Stock|on the website)/, 'no dead-end message');
+  }
+  const quick = rd('../src/components/QuickCreate.js');
+  assert.match(quick, /Add a new item/);
+  assert.match(quick, /sundry_creditors|kind/);
+});

@@ -9,6 +9,7 @@ import { useLoad, useSession } from '../lib/session.js';
 import { money, today } from '../lib/format.js';
 import { Button, Card, ErrorNote, Field, Loading, Note, Picker, Screen, T, Totals } from '../components/ui.js';
 import { dateError, numberError } from '../../../shared/fields.js';
+import { QuickItem, QuickParty } from '../components/QuickCreate.js';
 
 const blankLine = () => ({ stockItemId: null, qty: '1', rate: '', discount: '' });
 
@@ -51,6 +52,16 @@ export default function Purchase() {
     return n;
   }));
 
+  // Add a supplier or an item right here, keeping everything typed so far.
+  const addSupplier = s.can('party.create') ? { label: '+ Add a new supplier', render: ({ back, done }) => (
+    <QuickParty kind="sundry_creditors" onCancel={back} onCreated={async (rec) => { await masters.reload(); setParty(rec.id); done(); }} />) } : undefined;
+  const addItem = (i) => (s.can('masters.write') ? { label: '+ Add a new item', render: ({ back, done }) => (
+    <QuickItem onCancel={back} onCreated={async (rec) => {
+      await masters.reload();
+      setLines((prev) => prev.map((l, j) => (j === i ? { ...l, stockItemId: rec.id, rate: String(rec.purchasePrice ?? '') } : l)));
+      done();
+    }} />) } : undefined);
+
   async function save() {
     setBusy(true); setError(null);
     try {
@@ -70,11 +81,9 @@ export default function Purchase() {
     <Screen>
       <ScrollView contentContainerStyle={{ padding: 14 }} keyboardShouldPersistTaps="handled">
         <ErrorNote error={error} />
-        {masters.data.items.length === 0 && <T muted style={{ marginBottom: 10 }}>No stock items yet. Add items under Stock first.</T>}
         <Card>
-          <Picker label="Supplier" value={party} onChange={setParty} placeholder="Cash purchase (no supplier)" allowClear
+          <Picker label="Supplier" value={party} onChange={setParty} placeholder="Choose a supplier, or leave for a cash purchase" clearLabel="Cash purchase (no supplier)" allowClear create={addSupplier}
             options={masters.data.suppliers.map((c) => ({ value: c.id, label: c.name, sub: c.phone || c.gstin || '' }))} />
-          {masters.data.suppliers.length === 0 && <T muted small>No suppliers yet. Add one under More, Customers and suppliers.</T>}
           {gstOn && <T muted small>{interState ? 'Other state: IGST' : 'Same state: CGST + SGST'}</T>}
         </Card>
         <Card>
@@ -89,7 +98,7 @@ export default function Purchase() {
                 <T bold>Item {i + 1}</T>
                 {lines.length > 1 && <Button kind="danger" small title="Remove this item" onPress={() => setLines(lines.filter((_, j) => j !== i))} style={{ marginTop: 6 }} />}
               </View>
-              <Picker value={l.stockItemId} onChange={(v) => setLine(i, 'stockItemId', v)} options={itemOptions} placeholder="Choose item…" />
+              <Picker value={l.stockItemId} onChange={(v) => setLine(i, 'stockItemId', v)} options={itemOptions} create={addItem(i)} placeholder="Choose item…" />
               <View style={{ flexDirection: 'row', gap: 8 }}>
                 <Field style={{ flex: 1 }} label={`Qty${it ? ` (${it.unitSymbol})` : ''}`} kind="decimal" value={l.qty} onChangeText={(v) => setLine(i, 'qty', v)} error={numberError(l.qty, 'Quantity', { places: 3, maxInt: 7 })} />
                 <Field style={{ flex: 1 }} label="Rate ₹" kind="decimal" value={l.rate} onChangeText={(v) => setLine(i, 'rate', v)} error={numberError(l.rate, 'Rate')} />

@@ -2,7 +2,7 @@
 import { cleanInput } from '../../../shared/fields.js';
 import { Children, cloneElement, isValidElement, useMemo, useState } from 'react';
 import {
-  ActivityIndicator, FlatList, Modal, Pressable, StyleSheet, Text, TextInput, View, useColorScheme,
+  ActivityIndicator, FlatList, Modal, Pressable, ScrollView, StyleSheet, Text, TextInput, View, useColorScheme,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
@@ -119,9 +119,10 @@ export function Chips({ options, value, onChange }) {
 }
 
 /** A field that opens a searchable list. options: [{value, label, sub}] */
-export function Picker({ label, value, options, onChange, placeholder = 'Choose…', allowClear }) {
+export function Picker({ label, value, options, onChange, create, clearLabel, placeholder = 'Choose…', allowClear }) {
   const t = useTheme();
   const [open, setOpen] = useState(false);
+  const [creating, setCreating] = useState(false);
   const [q, setQ] = useState('');
   const selected = options.find((o) => o.value === value);
   const filtered = useMemo(() => {
@@ -133,19 +134,29 @@ export function Picker({ label, value, options, onChange, placeholder = 'Choose�
       {label ? <Text style={{ color: t.text, fontWeight: '600', fontSize: 13, marginBottom: 4 }}>{label}</Text> : null}
       <Pressable accessibilityRole="button" accessibilityLabel={label} onPress={() => setOpen(true)}
         style={{ minHeight: 46, borderWidth: 1, borderColor: t.line, borderRadius: 10, paddingHorizontal: 12, justifyContent: 'center', backgroundColor: t.surface }}>
-        <Text style={{ color: selected ? t.ink : t.muted, fontSize: 16 }} numberOfLines={1}>{selected ? selected.label : placeholder}</Text>
+        <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
+          <Text style={{ color: selected ? t.ink : t.muted, fontSize: 16, flexShrink: 1 }} numberOfLines={1}>{selected ? selected.label : placeholder}</Text>
+          <Text style={{ color: t.muted, fontSize: 16, marginLeft: 8 }}>{'\u25BE'}</Text>
+        </View>
       </Pressable>
-      <Modal visible={open} animationType="slide" onRequestClose={() => setOpen(false)}>
+      <Modal visible={open} animationType="slide" onRequestClose={() => (creating ? setCreating(false) : setOpen(false))}>
         <SafeAreaView style={{ flex: 1, backgroundColor: t.bg, padding: 14 }}>
+          {creating && create ? (
+            <ScrollView keyboardShouldPersistTaps="handled">
+              {create.render({ back: () => setCreating(false), done: () => { setCreating(false); setOpen(false); setQ(''); } })}
+            </ScrollView>
+          ) : (<>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 10 }}>
             <TextInput autoFocus value={q} onChangeText={setQ} placeholder="Search…" placeholderTextColor={t.muted}
               style={{ flex: 1, minHeight: 46, borderWidth: 1, borderColor: t.line, borderRadius: 10, paddingHorizontal: 12, color: t.ink, backgroundColor: t.surface }} />
             <Button small kind="secondary" title="Close" onPress={() => setOpen(false)} />
           </View>
-          {allowClear && <Row title={placeholder} onPress={() => { onChange(null); setOpen(false); }} />}
+          {create && <Button kind="secondary" title={create.label} onPress={() => setCreating(true)} style={{ marginBottom: 10 }} />}
+          {allowClear && <Row title={clearLabel ?? placeholder} onPress={() => { onChange(null); setOpen(false); }} />}
           <FlatList data={filtered} keyExtractor={(o) => String(o.value)} keyboardShouldPersistTaps="handled"
             renderItem={({ item }) => <Row title={item.label} subtitle={item.sub} onPress={() => { onChange(item.value); setOpen(false); setQ(''); }} />}
             ListEmptyComponent={<T muted style={{ padding: 20, textAlign: 'center' }}>Nothing found.</T>} />
+          </>)}
         </SafeAreaView>
       </Modal>
     </View>

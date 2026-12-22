@@ -140,3 +140,9 @@ The installed app shrinks its code. Always test Scan purchase invoice in an inst
 1. Create a business named Test Shop. More, Delete this business.
 2. Expected: a red warning that everything in it will be gone, a Save a backup file button, and a name box. The delete button stays off until the name is typed exactly.
 3. Delete it. Expected: you land on another business (or the list of businesses, or the first-start screen if none is left). Other businesses are untouched, also after closing and reopening the app.
+
+## Add a customer, supplier or item while making a bill (New sale, Enter a purchase)
+1. On New sale, tap the Customer box. Expected: it says Choose a customer, or leave for a cash sale, with a small arrow, and the list has a + Add a new customer button.
+2. Add one with just a name. Expected: you come back to the bill with that customer chosen, and nothing you typed is lost.
+3. Tap the item box, + Add a new item, type a name, pick the GST rate and a price, save. Expected: the item is chosen on that line with its price filled in.
+4. Repeat on Enter a purchase with a supplier and an item.

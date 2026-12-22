@@ -40,7 +40,8 @@
       ],
       "expo-image",
       "expo-sqlite",
-      "./plugins/mlkit-bundled"
+      "./plugins/mlkit-bundled",
+      "./plugins/debug-test-app"
     ],
     "extra": {
       "apiUrl": "https://YOUR-DOMAIN"
