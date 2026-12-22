@@ -402,7 +402,8 @@ export class Books {
       if (ratePaise < 0 || discountPaise < 0) throw invalid('Rate and discount cannot be negative.');
       const gstRateBp = registered ? (l.gstRate != null ? money(l.gstRate, 'GST rate') : it.gstRateBp) : 0;
       if (gstRateBp < 0 || gstRateBp > 10000) throw invalid('GST rate must be between 0 and 100.');
-      return { stockItemId: it.id, description: String(l.description ?? '').slice(0, 300), qtyMilli, ratePaise, discountPaise, gstRateBp };
+      return { stockItemId: it.id, itemName: it.name, hsnCode: it.hsnCode ?? null, unitSymbol: this.unitById(it.unitId)?.symbol ?? null,
+        description: String(l.description ?? '').slice(0, 300), qtyMilli, ratePaise, discountPaise, gstRateBp };
     });
     let inv;
     try { inv = computeInvoice(lines, { interState, roundToRupee: input.roundOff !== false }); } catch (e) { throw invalid(e.message); }
@@ -432,7 +433,8 @@ export class Books {
       const dec = this.unitById(it.unitId)?.decimals ?? 0;
       if (qtyMilli % 10 ** (3 - dec) !== 0) throw invalid(`${it.name} allows ${dec} decimal places in quantity.`);
       const ratePaise = money(l.rate ?? ((it.purchasePricePaise || it.openingRatePaise || 0) / 100), 'rate');
-      return { stockItemId: it.id, description: String(l.description ?? '').slice(0, 300), qtyMilli, ratePaise, discountPaise: 0, gstRateBp: 0,
+      return { stockItemId: it.id, itemName: it.name, hsnCode: it.hsnCode ?? null, unitSymbol: this.unitById(it.unitId)?.symbol ?? null,
+        description: String(l.description ?? '').slice(0, 300), qtyMilli, ratePaise, discountPaise: 0, gstRateBp: 0,
         taxable: 0, cgst: 0, sgst: 0, igst: 0, stockQtyMilli: l.direction === 'out' ? -qtyMilli : qtyMilli };
     });
     return { partyLedgerId: null, placeOfSupply: null, entries: [], items, totals: { taxable: 0, tax: 0, roundOff: 0, total: 0 } };
@@ -544,8 +546,9 @@ export class Books {
   mapVoucherFull(v) {
     return { ...this.mapVoucher(v),
       entries: v.entries.map((e) => ({ ledgerId: e.ledgerId, ledgerName: this.ledgerById(e.ledgerId)?.name, debit: e.amount > 0 ? rupees(e.amount) : 0, credit: e.amount < 0 ? rupees(-e.amount) : 0 })),
-      items: v.items.map((i) => { const it = this.itemById(i.stockItemId); return { stockItemId: i.stockItemId, name: it?.name, hsnCode: it?.hsnCode,
-        unit: this.unitById(it?.unitId)?.symbol, description: i.description, qty: units3(i.qtyMilli), rate: rupees(i.ratePaise), discount: rupees(i.discountPaise),
+      items: v.items.map((i) => { const it = this.itemById(i.stockItemId); // bills keep the name, HSN and unit from the day they were made
+        return { stockItemId: i.stockItemId, name: i.itemName ?? it?.name, hsnCode: i.itemName != null ? i.hsnCode : it?.hsnCode,
+        unit: i.itemName != null ? i.unitSymbol : this.unitById(it?.unitId)?.symbol, description: i.description, qty: units3(i.qtyMilli), rate: rupees(i.ratePaise), discount: rupees(i.discountPaise),
         taxableValue: rupees(i.taxable), gstRate: i.gstRateBp / 100, cgst: rupees(i.cgst), sgst: rupees(i.sgst), igst: rupees(i.igst), stockQty: units3(i.stockQtyMilli) }; }) };
   }
 

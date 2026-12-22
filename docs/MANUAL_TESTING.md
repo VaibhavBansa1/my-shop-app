@@ -122,3 +122,7 @@ These need your judgement; the code works either way.
 ## Scan an invoice with no internet
 1. Turn on airplane mode. More, Scan purchase invoice, Choose photo, pick a clear photo of a printed GST invoice.
 2. Expected: "Read on this phone", the invoice number and date filled in, item lines listed. If the lines look wrong, the screen shows what the phone read. Check every line before saving.
+
+## Renaming an item does not change old bills
+1. Make a sale of an item (for example Rice). Open Stock, rename the item to Rice Premium and save.
+2. Open that old sale in Vouchers: the line must still say Rice. A new sale of the item must say Rice Premium.

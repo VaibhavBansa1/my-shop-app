@@ -302,3 +302,20 @@ test('validation hardening: impossible dates and NUL characters are refused', as
   assert.throws(() => parseJsonStrict('{"narration":"a\\u0000b"}'), /NUL/);
   assert.deepEqual(parseJsonStrict('{"narration":"a\\\\u0000b"}'), { narration: 'a\\u0000b' }, 'a literal backslash-u text is fine');
 });
+
+test('renaming an item does not change a bill already made (name, HSN and unit are kept on the bill)', async () => {
+  const { createVoucher, getVoucher } = await import('../lib/services/vouchers.js');
+  const { updateItem } = await import('../lib/services/masters.js');
+  const { db } = await makeUserOrg();
+  const f = await fixtures(db);
+  const v = await createVoucher(db, { ...base, type: 'sales', date: '2026-05-10', partyLedgerId: f.customer.id,
+    items: [{ stockItemId: f.rice.id, qty: 1, rate: '510' }] });
+  await updateItem(db, f.rice.id, { name: 'Renamed Rice', hsnCode: '9999' });
+  const old = (await getVoucher(db, v.id)).items[0];
+  assert.equal(old.name, 'Basmati Rice 5kg');
+  assert.equal(old.hsnCode, '1006');
+  assert.equal(old.unit, 'pcs');
+  const v2 = await createVoucher(db, { ...base, type: 'sales', date: '2026-05-11', partyLedgerId: f.customer.id,
+    items: [{ stockItemId: f.rice.id, qty: 1, rate: '510' }] });
+  assert.equal((await getVoucher(db, v2.id)).items[0].name, 'Renamed Rice');
+});

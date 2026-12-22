@@ -147,3 +147,23 @@ test('invoice text becomes a purchase draft matched to your items', async () => 
   assert.ok(Array.isArray(d.items));
   assert.equal(d.ocr.engine, 'device');
 });
+
+test('renaming an item does not change bills already made (name, HSN and unit are kept on the bill)', () => {
+  const { b, item, cust } = shop();
+  b.updateItem(item.id, { hsnCode: '3401' });
+  const v = b.createVoucher({ type: 'sales', date: '2026-08-15', partyLedgerId: cust.id, items: [{ stockItemId: item.id, qty: '1', rate: '100' }] });
+  b.updateItem(item.id, { name: 'Soap Premium', hsnCode: '9999' });
+  const old = b.getVoucher(v.id).items[0];
+  assert.equal(old.name, 'Soap');
+  assert.equal(old.hsnCode, '3401');
+  assert.equal(old.unit, 'pcs');
+  const v2 = b.createVoucher({ type: 'sales', date: '2026-08-16', partyLedgerId: cust.id, items: [{ stockItemId: item.id, qty: '1', rate: '100' }] });
+  assert.equal(b.getVoucher(v2.id).items[0].name, 'Soap Premium');
+});
+
+test('a bill saved before bills kept item names still shows the item (falls back to the current name)', () => {
+  const { b, item, cust } = shop();
+  const v = b.createVoucher({ type: 'sales', date: '2026-08-15', partyLedgerId: cust.id, items: [{ stockItemId: item.id, qty: '1', rate: '100' }] });
+  for (const i of b.state.vouchers.find((x) => x.id === v.id).items) { delete i.itemName; delete i.hsnCode; delete i.unitSymbol; }
+  assert.equal(b.getVoucher(v.id).items[0].name, 'Soap');
+});

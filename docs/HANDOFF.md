@@ -59,6 +59,11 @@ This file lets anyone (you on your PC, or a new Claude session) continue the wor
 **Docs:** ARCHITECTURE, DATABASE, SECURITY, API, MOBILE, OCR, MANUAL_TESTING, ADRs 0001–0007.
 **CI:** `.github/workflows/ci.yml` runs server tests + audit + build, and mobile tests + doctor + bundle.
 
+## Recent changes
+- Bills keep the item name, HSN and unit from the day they were made (migration 025 adds item_name, hsn_code, unit_symbol to voucher_items and fills old rows from the current item; the phone engine stores the same fields and falls back to the current item for bills saved before this). Tests: test/engine.test.js and test/vouchers.test.js.
+- Browser walkthroughs: correct-walk passes. scan-walk and inventory-walk time out on this PC both with and without this change (checked by stashing it), so they need a look on their own.
+- Not done by choice: sync, SQLCipher, backup to a PC, and the native fix for POST redirects (SECURITY_FINDINGS 3.4).
+
 ## Resume on your PC
 1. `git fetch origin && git checkout claude/zealous-hamilton-jccxrq`
 2. `npm install` then `docker compose up -d` then `npm run db:setup`
