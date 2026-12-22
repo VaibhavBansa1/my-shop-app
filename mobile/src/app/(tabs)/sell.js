@@ -8,6 +8,8 @@ import { api, newIdempotencyKey } from '../../lib/api.js';
 import { useLoad, useSession } from '../../lib/session.js';
 import { money, today } from '../../lib/format.js';
 import { Button, Card, ErrorNote, Field, Loading, Note, Picker, Screen, T, Totals, useTheme } from '../../components/ui.js';
+import { numberError } from '../../../../shared/fields.js';
+import { QuickItem, QuickParty } from '../../components/QuickCreate.js';
 
 const blankLine = () => ({ stockItemId: null, qty: '1', rate: '', discount: '' });
 
@@ -64,6 +66,16 @@ export default function Sell() {
     return n;
   }));
 
+  // Add a customer or an item right here, keeping everything typed so far.
+  const addCustomer = s.can('party.create') ? { label: '+ Add a new customer', render: ({ back, done }) => (
+    <QuickParty kind="sundry_debtors" onCancel={back} onCreated={async (rec) => { await masters.reload(); setParty(rec.id); done(); }} />) } : undefined;
+  const addItem = (i) => (s.can('masters.write') ? { label: '+ Add a new item', render: ({ back, done }) => (
+    <QuickItem onCancel={back} onCreated={async (rec) => {
+      await masters.reload();
+      setLines((prev) => prev.map((l, j) => (j === i ? { ...l, stockItemId: rec.id, rate: String(rec.salePrice ?? '') } : l)));
+      done();
+    }} />) } : undefined);
+
   async function save() {
     setBusy(true); setError(null);
     try {
@@ -85,9 +97,8 @@ export default function Sell() {
       <ScrollView contentContainerStyle={{ padding: 14 }} keyboardShouldPersistTaps="handled">
         <ErrorNote error={error} />
         {original && <Note kind="warn">Correcting {original.label}. Saving creates a new bill and cancels the original (kept on record as replaced).</Note>}
-        {masters.data.items.length === 0 && <T muted style={{ marginBottom: 10 }}>No stock items yet. Add items on the website (Stock) first.</T>}
         <Card>
-          <Picker label="Customer" value={party} onChange={setParty} placeholder="Cash sale" allowClear
+          <Picker label="Customer" value={party} onChange={setParty} placeholder="Choose a customer, or leave for a cash sale" clearLabel="Cash sale" allowClear create={addCustomer}
             options={masters.data.customers.map((c) => ({ value: c.id, label: c.name, sub: c.phone || c.gstin || '' }))} />
           {gstOn && <T muted small>{interState ? 'Other state: IGST' : 'Same state: CGST + SGST'}</T>}
         </Card>
@@ -97,13 +108,13 @@ export default function Sell() {
             <Card key={i}>
               <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
                 <T bold>Item {i + 1}</T>
-                {lines.length > 1 && <Pressable accessibilityLabel="Remove item" onPress={() => setLines(lines.filter((_, j) => j !== i))}><T style={{ color: t.danger, padding: 6 }}>Remove</T></Pressable>}
+                {lines.length > 1 && <Button kind="danger" small title="Remove this item" onPress={() => setLines(lines.filter((_, j) => j !== i))} style={{ marginTop: 6 }} />}
               </View>
-              <Picker value={l.stockItemId} onChange={(v) => setLine(i, 'stockItemId', v)} options={itemOptions} placeholder="Choose item…" />
+              <Picker value={l.stockItemId} onChange={(v) => setLine(i, 'stockItemId', v)} options={itemOptions} create={addItem(i)} placeholder="Choose item…" />
               <View style={{ flexDirection: 'row', gap: 8 }}>
-                <Field style={{ flex: 1 }} label={`Qty${it ? ` (${it.unitSymbol})` : ''}`} value={l.qty} onChangeText={(v) => setLine(i, 'qty', v)} keyboardType="decimal-pad" />
-                <Field style={{ flex: 1 }} label="Rate ₹" value={l.rate} onChangeText={(v) => setLine(i, 'rate', v)} keyboardType="decimal-pad" />
-                <Field style={{ flex: 1 }} label="Disc. ₹" value={l.discount} onChangeText={(v) => setLine(i, 'discount', v)} keyboardType="decimal-pad" placeholder="0" />
+                <Field style={{ flex: 1 }} label={`Qty${it ? ` (${it.unitSymbol})` : ''}`} kind="decimal" value={l.qty} onChangeText={(v) => setLine(i, 'qty', v)} error={numberError(l.qty, 'Quantity', { places: 3, maxInt: 7 })} />
+                <Field style={{ flex: 1 }} label="Rate ₹" kind="decimal" value={l.rate} onChangeText={(v) => setLine(i, 'rate', v)} error={numberError(l.rate, 'Rate')} />
+                <Field style={{ flex: 1 }} label="Disc. ₹" kind="decimal" value={l.discount} onChangeText={(v) => setLine(i, 'discount', v)} error={numberError(l.discount, 'Discount')} placeholder="0" />
               </View>
               {it && gstOn && <T muted small>GST {it.gstRate}%</T>}
             </Card>

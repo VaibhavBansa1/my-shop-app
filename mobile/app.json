@@ -38,7 +38,10 @@
           "microphonePermission": false
         }
       ],
-      "expo-image"
+      "expo-image",
+      "expo-sqlite",
+      "./plugins/mlkit-bundled",
+      "./plugins/debug-test-app"
     ],
     "extra": {
       "apiUrl": "https://YOUR-DOMAIN"

@@ -1,10 +1,11 @@
 import { useEffect, useState } from 'react';
 import { KeyboardAvoidingView, Linking, Platform, ScrollView, View } from 'react-native';
-import { Link, router } from 'expo-router';
+import { router } from 'expo-router';
 import { login } from '../lib/api.js';
 import { getServerUrl } from '../lib/config.js';
 import { useSession } from '../lib/session.js';
 import { Button, Card, ErrorNote, Field, Screen, T } from '../components/ui.js';
+import BackToPhone from '../components/BackToPhone.js';
 
 export default function Login() {
   const session = useSession();
@@ -15,7 +16,7 @@ export default function Login() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(null);
   const [server, setServer] = useState('');
-  useEffect(() => { getServerUrl().then(setServer); }, []);
+  useEffect(() => { getServerUrl().then((u) => setServer(/your-domain/i.test(u) ? '' : u)); }, []);
 
   async function submit() {
     setBusy(true); setError(null);
@@ -30,7 +31,7 @@ export default function Login() {
   }
 
   return (
-    <Screen>
+    <Screen top>
       <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={{ flex: 1 }}>
         <ScrollView contentContainerStyle={{ padding: 16 }} keyboardShouldPersistTaps="handled">
           <T h1 style={{ marginBottom: 4 }}>My Shop</T>
@@ -44,10 +45,11 @@ export default function Login() {
             <Button title="Sign in" onPress={submit} busy={busy} disabled={!email || !password || (needCode && !code)} />
           </Card>
           <View style={{ alignItems: 'center', gap: 14, marginTop: 8 }}>
-            <Link href="/signup"><T style={{ fontWeight: '700' }}>New here? Create an account</T></Link>
-            {server ? <T muted onPress={() => Linking.openURL(`${server}/forgot`)} accessibilityRole="link">Forgot password?</T> : null}
-            <Link href="/server"><T muted small>Server: {server || 'not set'} · change</T></Link>
+            <Button kind="secondary" title="New here? Create an account" onPress={() => router.push('/signup')} style={{ alignSelf: 'stretch' }} />
+            {server ? <Button kind="secondary" title="Forgot password?" onPress={() => Linking.openURL(`${server}/forgot`)} style={{ alignSelf: 'stretch' }} /> : null}
+            <Button kind="secondary" small title={`Server: ${server || 'not set'} (change)`} onPress={() => router.push('/server')} style={{ alignSelf: 'stretch' }} />
           </View>
+          <BackToPhone />
         </ScrollView>
       </KeyboardAvoidingView>
     </Screen>

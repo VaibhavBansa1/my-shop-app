@@ -145,3 +145,22 @@ Rules: only owners manage owners/admins; the last owner can't leave or be demote
 | AI period | Opt (this month) | Today, 7 days, month, financial year. |
 | AI language | Opt (English) | English, Hindi, Hinglish. |
 | AI question | Opt | â‰¤ 500 chars. Without it you get a summary. |
+
+---
+
+## Input checks (one rule set: `shared/fields.js`)
+
+The phone forms, the offline engine and the server all use the same rules, so a value accepted on one is accepted on the others.
+
+| Field | Rule | Message when wrong |
+|---|---|---|
+| Phone (optional) | Digits, spaces and `+ - ( )` only; 7 to 15 digits; `+` only at the start; a 10 digit number must start with 6, 7, 8 or 9 (mobile) or with 0 (landline); not all the same digit | Plain-English line under the field |
+| Email (optional on a business or customer) | `name@domain.tld`, at most 254 characters, saved in lower case | "Enter a valid email address…" |
+| Names (business, customer, item, your name) | 1 to 120 characters (item 160), one line, at least one letter or number | "Name is required", "cannot have line breaks" |
+| Amounts and rates | Digits and one dot, at most 2 decimals, at most 9 whole digits | "Rate can have at most 2 decimal places." |
+| Quantities | At most 3 decimals (the unit may allow fewer), at most 7 whole digits | |
+| HSN / SAC | 4, 6 or 8 digits when filled in | |
+| Dates | A real calendar date, `YYYY-MM-DD` | "Date is not a real date." |
+| PIN | 4 to 8 digits | |
+
+On the phone the keyboard also filters what can be typed (letters are dropped from number fields), and Save stays off until the form is valid.

@@ -1,6 +1,6 @@
 # Handoff — status and next steps
 
-_Last updated: 2026-11-02. Branch: `claude/zealous-hamilton-jccxrq`._
+_Last updated: 2026-12-21. Branch: `feature/offline-first-mobile` (not merged)._
 
 This file lets anyone (you on your PC, or a new Claude session) continue the work.
 
@@ -42,8 +42,31 @@ This file lets anyone (you on your PC, or a new Claude session) continue the wor
 - Checks: `npm test`, `npx expo-doctor` (20/20), `npx expo export --platform android` bundles.
 - Not yet run on a physical phone (no Android SDK in the cloud container) — see MANUAL_TESTING.md.
 
+**Offline phone app (branch `feature/offline-first-mobile`)**
+- The Android app now works with no server (default): local SQLite books, `shared/engine/` accounting
+  engine, first-run setup, backup/restore file, optional PIN lock, offline invoice-text parsing. ADR-0011.
+- **Rule: any change to voucher, GST, stock or report rules in `lib/services/*.js` must also be made in
+  `shared/engine/*.js`.** `test/engine-parity.test.js` (needs Postgres) fails when they disagree.
+- Verified on a Windows PC: engine and parity tests, full server tests (118 of 121 pass, 2 skipped; the one
+  failure, the report-cache test, uses a UTC date and fails when run in India after midnight, unrelated to
+  this change), mobile tests (11), `expo-doctor` 20/20, Android bundle.
+- **Verified on an Android 15 emulator (airplane mode on):** first start, create business, add item, sell with GST, restart keeps data, save backup, restore as a new business (same totals), damaged file refused, PIN lock after a minute in the background, wrong PIN refused.
+- **Not yet verified:** a real phone; `npm run build` and `npm run smoke`; the status-bar spacing fix on the welcome, login and lock screens (see MANUAL_TESTING); Share / print PDF offline.
+- Not built: sync with a server (optional, later), biometric unlock, encryption at rest (SQLCipher),
+  reminders/photos/notifications/AI offline.
+- Windows note: `scripts/migrate.mjs` now uses `fileURLToPath` so migrations run on Windows.
+
 **Docs:** ARCHITECTURE, DATABASE, SECURITY, API, MOBILE, OCR, MANUAL_TESTING, ADRs 0001–0007.
 **CI:** `.github/workflows/ci.yml` runs server tests + audit + build, and mobile tests + doctor + bundle.
+
+## Recent changes
+- Phone app (feature/offline-first-mobile): scanned bills are read by the phone alone (no server). Item lines are rebuilt from the reader's text blocks and only trusted when qty x rate = amount and the amounts add up to a printed total (shared/invoiceItems.js). The scan screen shows each line, the bill's own amount, needs "I checked every line" before Save, and has "Enter the purchase by hand instead". Release builds needed ML Kit keep rules (SECURITY_FINDINGS 3.6, 3.7).
+- Phone app: "Delete this business" (More, Business and settings; backup offered, exact name typed). New sale and Enter a purchase can add a customer, supplier or item without leaving the bill.
+- Phone app: a debug build installs next to the real app as "My Shop Test" (app id in.lintlab.myshop.test, own data) through mobile/plugins/debug-test-app.js. Use `npx expo start --dev-client` and `adb reverse tcp:8081 tcp:8081`.
+- Scan benchmark (made-up bills, scripts/ocr-bench.mjs, fixtures in test/fixtures/ocr-bench): see OCR.md. Honest counts on bills the parser was NOT tuned on are low; the confirm step is what protects the books.
+- Bills keep the item name, HSN and unit from the day they were made (migration 025 adds item_name, hsn_code, unit_symbol to voucher_items and fills old rows from the current item; the phone engine stores the same fields and falls back to the current item for bills saved before this). Tests: test/engine.test.js and test/vouchers.test.js.
+- Browser walkthroughs: correct-walk passes. scan-walk and inventory-walk time out on this PC both with and without this change (checked by stashing it), so they need a look on their own.
+- Not done by choice: sync, SQLCipher, backup to a PC, and the native fix for POST redirects (SECURITY_FINDINGS 3.4).
 
 ## Resume on your PC
 1. `git fetch origin && git checkout claude/zealous-hamilton-jccxrq`
@@ -56,7 +79,7 @@ To keep going with Claude Code locally: *"Read docs/HANDOFF.md and continue with
 ## Backlog (suggested order)
 1. Owner decisions in docs/MANUAL_TESTING.md (package id, server URL, open sign-up, legal pages).
 2. Configure real email (docs/EMAIL.md) and test AI with your Ollama (docs/AI.md).
-4. Mobile: edit stock items, date picker, offline queue for sales, CSV share.
+4. Mobile: edit stock items, date picker, CSV share. (Offline books are done; optional sync with a server is next.)
 5. Tally XML export; importing data from Tally/Excel (CSV and JSON backup exports are done).
 6. Done: e-invoice JSON (schema 1.1) per bill and per period. Next: live IRP/GSP connection for IRN + signed QR
    (needs the business's GSP credentials), e-way bill.
@@ -73,3 +96,9 @@ To keep going with Claude Code locally: *"Read docs/HANDOFF.md and continue with
 - After the cloud container restarts, Postgres must be started again (`service postgresql start`), and Redis
   (`redis-server --daemonize yes`) and Docker (`dockerd &`) if you use them.
 - `next.config.mjs` uses `output: 'standalone'` for Docker; `npm start` still works locally.
+
+- **Server screen (More ? Server, optional):** "Use this server instead of the phone" now first checks that a My Shop server answers at the address (8 second wait). If it does not answer, nothing is saved and the app stays on this phone. The sign-in and sign-up screens always have "Work on this phone instead (no server)", and the books on the phone are never touched by switching.
+
+- **Scan purchase invoice works with no internet (2026-12-22):** the default text reader downloaded its model from Google on first use, which failed offline. A small config plugin (`mobile/plugins/mlkit-bundled.js`) now builds the model into the app. Phone OCR returns a table in separate columns, so `shared/invoiceParser.js` rebuilds item lines when the normal pass finds none (test `test/invoice-columns.test.js`). If no lines are found the screen shows "What the phone read". Needs a new app build (`expo prebuild` was run). Verified on the emulator in airplane mode.
+- **More screen** has named sections; list rows draw lines only between rows (`Rows` in `components/ui.js`).
+- **Server screen:** reworded; http only on private networks with a warning; no default server address; "Work on this phone instead" always available.

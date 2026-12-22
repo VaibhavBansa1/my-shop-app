@@ -224,12 +224,19 @@ expected size. Things we would add later, in this order:
 
 ---
 
+### 3.7a Offline phone app (two implementations, one test)
+The phone app can run with no server: it keeps its books in SQLite and uses `shared/engine/` for the same
+accounting rules. See [ADR-0011](adr/0011-offline-first-phone-app.md). When you change a voucher, GST,
+stock or report rule in `lib/services/*.js`, change `shared/engine/*.js` too: `test/engine-parity.test.js`
+fails if the two disagree.
+
 ### 3.8 Code layout
 
 ```
 app/            Next.js pages (web UI) and app/api/v1 route handlers (thin)
 lib/            server-only: db context, http wrapper, auth, services/*
 shared/         pure JS used by server, web and mobile (no Node/DOM/RN APIs)
+shared/engine/  offline accounting engine used by the phone app (parity-tested against lib/services)
 db/migrations/  numbered SQL migrations (never edit an applied one)
 mobile/         Expo app (own package.json); imports ../shared via Metro
 test/           node:test integration tests against real Postgres as shop_app

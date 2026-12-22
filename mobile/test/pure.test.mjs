@@ -41,3 +41,55 @@ test('invoice logo URL is escaped and allowed only from its own origin', () => {
   assert.ok(html.includes("img-src https://shop.example.in"));
   assert.ok(!html.includes('"><script>'));
 });
+
+test('http is accepted only on the private ranges a home or office network uses', () => {
+  for (const ok of ['http://localhost:3000', 'http://127.0.0.1:3000', 'http://10.1.2.3', 'http://192.168.0.1:3000', 'http://192.168.255.254',
+    'http://172.16.0.1', 'http://172.20.4.4', 'http://172.31.255.1']) assert.equal(validateServerUrl(ok).ok, true, ok);
+  for (const bad of ['http://172.15.0.1', 'http://172.32.0.1', 'http://8.8.8.8', 'http://192.169.1.1', 'http://11.0.0.1', 'http://100.64.0.1',
+    'http://192.168.1.5.evil.com', 'http://localhost.evil.com', 'http://10.0.0.1.nip.io', 'http://[::1]:3000', 'http://mypc.local:3000', 'ftp://192.168.1.5']) assert.equal(validateServerUrl(bad).ok, false, bad);
+  assert.equal(validateServerUrl('https://8.8.8.8').ok, true, 'https is fine anywhere');
+});
+
+test('no built-in server address: the shipped placeholder is never used, redirects and outside pictures are refused', async () => {
+  const { readFileSync } = await import('node:fs');
+  const read = (p) => readFileSync(new URL(p, import.meta.url), 'utf8');
+  assert.match(read('../src/lib/config.js'), /your-domain\/i\.test\(SHIPPED\) \? ''/, 'placeholder becomes an empty address');
+  assert.match(read('../src/lib/api.js'), /new URL\(res\.url\)\.origin !== new URL\(base\)\.origin/, 'a redirect to another host is rejected');
+  assert.match(read('../src/lib/images.js'), /u\.startsWith\(`\$\{serverUrl\}\/`\)/, 'pictures only from the saved server');
+});
+test('release builds keep the on-phone reader (ML Kit) from being stripped, and a purchase can be typed in by hand', async () => {
+  const { readFileSync } = await import('node:fs');
+  const plugin = readFileSync(new URL('../plugins/mlkit-bundled.js', import.meta.url), 'utf8');
+  assert.match(plugin, /-keep class com\.google\.mlkit\.\*\* \{ \*; \}/);
+  assert.match(plugin, /ComponentRegistrar/);
+  const layout = readFileSync(new URL('../src/app/_layout.js', import.meta.url), 'utf8');
+  assert.match(layout, /name="purchase"/);
+  const more = readFileSync(new URL('../src/app/(tabs)/more.js', import.meta.url), 'utf8');
+  assert.match(more, /Enter a purchase/);
+});
+test('a scanned purchase cannot be saved until the person confirms every line, and can switch to typing it in', async () => {
+  const { readFileSync } = await import('node:fs');
+  const scan = readFileSync(new URL('../src/app/scan.js', import.meta.url), 'utf8');
+  assert.match(scan, /I checked every line/);
+  assert.match(scan, /disabled=\{checked !== 'yes'/);
+  assert.match(scan, /Enter the purchase by hand instead/);
+  assert.match(scan, /On the bill: amount/);
+});
+test('bill screens let you add a customer, supplier or item without leaving, and the empty box reads as a prompt', async () => {
+  const { readFileSync } = await import('node:fs');
+  const rd = (p) => readFileSync(new URL(p, import.meta.url), 'utf8');
+  const ui = rd('../src/components/ui.js');
+  assert.match(ui, /create\.render\(/);
+  assert.match(ui, /clearLabel/);
+  for (const p of ['../src/app/purchase.js', '../src/app/(tabs)/sell.js']) {
+    const src = rd(p);
+    assert.match(src, /QuickItem/);
+    assert.match(src, /QuickParty/);
+    assert.match(src, /create=\{add/);
+    assert.match(src, /Choose a (supplier|customer), or leave for a cash/);
+    assert.doesNotMatch(src, /Add items (under Stock|on the website)/, 'no dead-end message');
+  }
+  const quick = rd('../src/components/QuickCreate.js');
+  assert.match(quick, /Add a new item/);
+  assert.match(quick, /sundry_creditors|kind/);
+});

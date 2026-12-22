@@ -7,7 +7,10 @@ import { validateServerUrl } from './url.js';
 export { validateServerUrl };
 
 const KEY = 'myshop.serverUrl';
-export const DEFAULT_URL = Constants.expoConfig?.extra?.apiUrl ?? '';
+// The shipped value is only a hint. A placeholder is never used as an address: with nothing saved,
+// the app talks to no server at all, so shop data can never go to an address the user did not choose.
+const SHIPPED = Constants.expoConfig?.extra?.apiUrl ?? '';
+export const DEFAULT_URL = /your-domain/i.test(SHIPPED) ? '' : SHIPPED;
 
 export async function getServerUrl() {
   return (await SecureStore.getItemAsync(KEY)) || DEFAULT_URL;

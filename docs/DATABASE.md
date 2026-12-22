@@ -79,7 +79,7 @@ users ──< memberships >── organizations ──< invitations
   can only UPDATE the four cancellation columns and cannot DELETE.
 - **voucher_entries** — `(ledger, amount)` lines. Deferred constraint trigger
   `check_voucher_balanced`: every voucher must have ≥ 2 entries summing to exactly 0.
-- **voucher_items** — item lines: qty, rate, discount, taxable value, GST rate, CGST/SGST/IGST,
+- **voucher_items** — item lines (with the item name, HSN and unit as they were on the day of the bill): qty, rate, discount, taxable value, GST rate, CGST/SGST/IGST,
   `stock_qty` (signed: sales/debit note −, purchase/credit note +).
 - **audit_log** — append-only (`SELECT, INSERT` only) record of every change.
 

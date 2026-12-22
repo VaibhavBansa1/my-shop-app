@@ -57,7 +57,7 @@ Dates are `YYYY-MM-DD`.
 | PATCH | `/orgs/{org}/items/{id}` | accountant | |
 | GET | `/orgs/{org}/vouchers` | viewer | `?type=&from=&to=&party=&limit=&offset=` |
 | POST | `/orgs/{org}/vouchers` | cashier (sales, receipt) / accountant (others) | see below |
-| GET | `/orgs/{org}/vouchers/{id}` | viewer | with entries and items |
+| GET | `/orgs/{org}/vouchers/{id}` | viewer | with entries and items. Each item keeps the name, HSN and unit it had when the bill was made (renaming an item later does not change old bills) |
 | POST | `/orgs/{org}/vouchers/{id}/cancel` | accountant | `{reason}` |
 | GET | `/orgs/{org}/reports/{name}` | viewer | `dashboard, trial-balance, profit-loss, balance-sheet, day-book, stock-summary, gst-summary, outstanding (?kind=receivable|payable), ledger (?ledger=)`; `?from=&to=` |
 | GET | `/orgs/{org}/audit` | admin | `?before=&limit=` |

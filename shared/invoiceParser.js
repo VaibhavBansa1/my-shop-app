@@ -2,6 +2,7 @@
 // It never decides anything on its own: every field is a suggestion the user confirms.
 // Pure JS: runs on the server (after Tesseract) and could run on the phone (after ML Kit).
 import { repairGstin } from './gstin.js';
+import { rebuildItems } from './invoiceItems.js';
 
 const MONTHS = { jan: 1, feb: 2, mar: 3, apr: 4, may: 5, jun: 6, jul: 7, aug: 8, sep: 9, sept: 9, oct: 10, nov: 11, dec: 12 };
 const MAX_TEXT = 50_000;
@@ -39,6 +40,8 @@ export function parseDate(s) {
     const mon = MONTHS[key.slice(0, 4)] ?? MONTHS[key.slice(0, 3)];
     if (mon) return validDate(Number(m[3]), mon, Number(m[1]));
   }
+  m = s.match(/\b(\d{1,2})[\/\-.](\d{1,2})[A-Za-z](\d{4})\b/); // "20/12r2026": a letter read in place of a separator
+  if (m) return validDate(Number(m[3]), Number(m[2]), Number(m[1]));
   m = s.match(/\b(\d{4})-(\d{2})-(\d{2})\b/);
   if (m) return validDate(Number(m[1]), Number(m[2]), Number(m[3]));
   return null;
@@ -63,20 +66,24 @@ const near = (a, b, tol = 1.01) => Math.abs(a - b) <= tol;
  */
 export function parseInvoiceText(text, { ownGstin = null } = {}) {
   const src = String(text ?? '').slice(0, MAX_TEXT).replace(/\r/g, '');
-  const lines = src.split('\n').map((l) => l.replace(/\s+/g, ' ').trim()).filter(Boolean);
+  const lines = src.split('\n').map((l) => l.replace(/\s+/g, ' ').trim()
+    // Phone readers sometimes put a space or a comma inside a price: "3503. 00", "22 . 00", "4788,00".
+    .replace(/(\d)\s?\.\s(\d{2})(?!\d)/g, '$1.$2').replace(/(?<![\d,.])(\d{3,}),(\d{2})(?![\d,])/g, '$1.$2').replace(/(?<!\d)(\d{1,3})\.(\d{3})\.(\d{2})(?!\d)/g, '$1,$2.$3')).filter(Boolean);
   const warnings = [];
 
   // GSTINs (repair OCR confusions; only checksum-valid ones are kept)
   const gstins = [];
-  for (const l of lines) {
+  const gstinLines = [];
+  lines.forEach((l, li) => {
     const compact = l.toUpperCase().replace(/[\s\-]/g, '').slice(0, 400);
     for (let i = 0; i + 15 <= compact.length; i++) {
       const g = repairGstin(compact.slice(i, i + 15));
-      if (g && !gstins.includes(g)) { gstins.push(g); i += 14; }
+      if (g && !gstins.includes(g)) { gstins.push(g); gstinLines.push(li); i += 14; }
     }
-  }
+  });
   const own = ownGstin ? ownGstin.toUpperCase() : null;
   const supplierGstin = gstins.find((g) => g !== own) ?? null;
+  const supplierGstinLine = supplierGstin ? gstinLines[gstins.indexOf(supplierGstin)] : null;
   if (own && gstins.length && !gstins.includes(own)) warnings.push('Your GSTIN was not found on this invoice. Check it is billed to you.');
 
   // Supplier name guess: first line with letters that is not a document title/label, above the first GSTIN.
@@ -90,8 +97,15 @@ export function parseInvoiceText(text, { ownGstin = null } = {}) {
   // Invoice number
   let invoiceNumber = null;
   for (const l of lines) {
-    const m = l.match(/\b(?:tax\s+)?(?:invoice|inv|bill)\s*(?:no\.?|number|num|#)\s*[:.\-]?\s*([A-Z0-9][A-Z0-9\/\-_.]{0,39})/i);
-    if (m && /\d/.test(m[1])) { invoiceNumber = m[1].replace(/[.\-_/]+$/, ''); break; }
+    const m = l.match(/\b(?:tax\s+)?(?:invoice|inv|bill|memo)\s*(?:no\.?|number|num|#)\s*[:.\-]?\s*([A-Z0-9][A-Z0-9\/\-_.]{0,39})/i);
+    if (m && /\d/.test(m[1])) {
+      let id = m[1];
+      // A reader may split the last digits off with a space ("EAW/26-27/3 18").
+      const tail = l.slice(l.indexOf(m[1]) + m[1].length).match(/^\s(\d{1,3})\s*$/);
+      if (tail && /[\/-]/.test(id)) id += tail[1];
+      invoiceNumber = id.replace(/[.\-_/]+$/, '');
+      break;
+    }
   }
 
   // Date: prefer a line mentioning "date", else first date in the document
@@ -114,6 +128,15 @@ export function parseInvoiceText(text, { ownGstin = null } = {}) {
     }
   }
 
+  // "Grand Total" with the amount in a different block of text: the biggest price on the bill is the total.
+  if (totals.total == null) {
+    let big = null;
+    for (const l of lines) {
+      if (/gstin|gst\s*no|phone|mob|ifsc|a\/c|\bpan\b|hsn/i.test(l)) continue;
+      for (const m of l.matchAll(/\d{1,3}(?:,\d{2,3})+\.\d{2}|\d+\.\d{2}/g)) { const v = parseAmount(m[0]); if (v != null && (big == null || v > big)) big = v; }
+    }
+    totals.total = big;
+  }
   // Item lines: text, optional HSN (4-8 digits), and numbers where qty × rate ≈ amount.
   const items = [];
   for (const l of lines) {
@@ -150,6 +173,20 @@ export function parseInvoiceText(text, { ownGstin = null } = {}) {
       amount: round2(found.amount), discount: round2(Math.max(found.qty * found.rate - found.amount, 0)), gstRate });
   }
 
+  let itemsRebuilt = false;
+  if (!items.length) {
+    const rebuilt = rebuildItems(lines, { gstinLine: supplierGstinLine, taxable: totals.taxable, total: totals.total });
+    if (rebuilt.items.length) {
+      items.push(...rebuilt.items);
+      itemsRebuilt = true;
+      warnings.push('The photo was read in separate columns, so item lines were put back together in order. Please check each line against the paper bill.');
+      if (!rebuilt.verified) warnings.push('These lines could not be checked against a printed sub total. Check every quantity, rate and amount.');
+      if (rebuilt.derivedQty) warnings.push('A quantity could not be read on ' + (rebuilt.derivedQty === 1 ? 'one line' : rebuilt.derivedQty + ' lines') + ', so it was worked out as amount divided by rate. Check it.');
+      if (rebuilt.orderUncertain) warnings.push('The item names may not be in the same order as the amounts. Check which name belongs to which line.');
+      if (rebuilt.mismatch) warnings.push('The number of item names and amount rows differ. Some names may be missing or in the wrong place.');
+    }
+  }
+
   // Cross-checks
   const taxSum = (totals.cgst ?? 0) + (totals.sgst ?? 0) + (totals.igst ?? 0);
   const itemsSum = round2(items.reduce((a, i) => a + i.amount, 0));
@@ -170,6 +207,6 @@ export function parseInvoiceText(text, { ownGstin = null } = {}) {
   return {
     supplierGstin, supplierName, gstins, invoiceNumber, invoiceDate,
     interState: totals.igst != null && totals.igst > 0 ? true : (totals.cgst != null || totals.sgst != null ? false : null),
-    totals, items: items.slice(0, 100), warnings, confidence: round2(filled / 5),
+    totals, items: items.slice(0, 100), itemsRebuilt, warnings, confidence: round2(filled / 5),
   };
 }

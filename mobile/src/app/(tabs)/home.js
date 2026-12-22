@@ -4,7 +4,7 @@ import { router, useFocusEffect } from 'expo-router';
 import { api } from '../../lib/api.js';
 import { useLoad, useSession } from '../../lib/session.js';
 import { money, qty } from '../../lib/format.js';
-import { Button, Card, ErrorNote, Loading, Row, Screen, T } from '../../components/ui.js';
+import { Button, Card, ErrorNote, Loading, Row, Rows, Screen, T } from '../../components/ui.js';
 
 function Stat({ label, value }) {
   return <Card style={{ flex: 1, marginBottom: 0 }}><T muted small>{label}</T><T h2 style={{ marginTop: 2 }}>{value}</T></Card>;
@@ -37,15 +37,17 @@ export default function Home() {
             </View>
             <Card>
               <T h2 style={{ marginBottom: 4 }}>This month</T>
+              <Rows>
               <Row title="Sales" subtitle={`${m.sales?.count ?? 0} bills`} right={money(m.sales?.total ?? 0)} />
               <Row title="Purchases" subtitle={`${m.purchase?.count ?? 0}`} right={money(m.purchase?.total ?? 0)} />
               <Row title="Receipts" subtitle={`${m.receipt?.count ?? 0}`} right={money(m.receipt?.total ?? 0)} />
               <Row title="Payments" subtitle={`${m.payment?.count ?? 0}`} right={money(m.payment?.total ?? 0)} />
+              </Rows>
             </Card>
             <Card>
               <T h2 style={{ marginBottom: 4 }}>Low stock</T>
               {d.data.lowStock.length === 0 ? <T muted>Nothing is below its reorder level.</T>
-                : d.data.lowStock.map((i) => <Row key={i.itemId} title={i.name} right={`${qty(i.qty)} ${i.unit}`} />)}
+                : <Rows>{d.data.lowStock.map((i) => <Row key={i.itemId} title={i.name} right={`${qty(i.qty)} ${i.unit}`} />)}</Rows>}
             </Card>
           </>
         )}
