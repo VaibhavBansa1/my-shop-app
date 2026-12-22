@@ -125,6 +125,8 @@ tfoot td { font-weight: 700; color: var(--ink); border-bottom: 0; }
 .totals div { display: flex; justify-content: space-between; padding: 4px 0; }
 .totals .grand { font-size: 18px; font-weight: 800; color: var(--ink); border-top: 1px solid var(--line); padding-top: 8px; margin-top: 4px; }
 
+@media (max-width: 480px) { th, td { padding: 9px 5px; } table { font-size: 13px; } th { font-size: 11px; letter-spacing: 0; } }
+
 /* mobile shell: bottom tab bar */
 @media (max-width: 860px) {
   .shell { grid-template-columns: 1fr; }

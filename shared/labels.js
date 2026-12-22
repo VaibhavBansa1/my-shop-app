@@ -12,6 +12,9 @@ export const VOUCHER_TYPES = {
 };
 /** Filter buttons on the voucher list: always plural, to match each other. */
 export const VOUCHER_FILTERS = [['', 'All'], ['sales', 'Sales'], ['purchase', 'Purchases'], ['receipt', 'Receipts'], ['payment', 'Payments']];
+/** Page title and tab name of the entry form for each kind of voucher: the same words as the Home buttons. */
+export const NEW_TITLE = { sales: ACTION.sale, purchase: ACTION.purchase, receipt: ACTION.receipt, payment: ACTION.payment };
+export const newTitle = (type) => NEW_TITLE[type] ?? `New ${VOUCHER_TYPES[type] ?? type}`;
 export const ROLE_LABEL = { owner: 'Owner', admin: 'Admin', accountant: 'Accountant', cashier: 'Cashier', viewer: 'Viewer' };
 
 const MONTH = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];

@@ -13,12 +13,6 @@ export default function Dashboard() {
   return (
     <>
       <PageHead title={org.name} sub="Today at a glance" />
-      <div className="quick no-print">
-        {can('voucher.create.sales') && <Link className="btn btn-primary" href={`${base}/vouchers/new?type=sales`}>{ACTION.sale}</Link>}
-        {can('voucher.create.receipt') && <Link className="btn" href={`${base}/vouchers/new?type=receipt`}>{ACTION.receipt}</Link>}
-        {can('voucher.create.purchase') && <Link className="btn" href={`${base}/vouchers/new?type=purchase`}>{ACTION.purchase}</Link>}
-        {can('voucher.create.payment') && <Link className="btn" href={`${base}/vouchers/new?type=payment`}>{ACTION.payment}</Link>}
-      </div>
       <ErrorNote error={d.error} />
       {d.loading && !d.data ? <Loading /> : d.data && (
         <>
@@ -28,7 +22,13 @@ export default function Dashboard() {
             <div className="card stat"><span>Cash &amp; bank</span><b>{money(d.data.cashAndBank)}</b></div>
             <div className="card stat"><span>Stock value</span><b>{money(d.data.stockValue)}</b></div>
           </div>
-          <div className="grid grid-2" style={{ marginTop: 14 }}>
+          <div className="quick no-print" style={{ marginTop: 14 }}>
+            {can('voucher.create.sales') && <Link className="btn btn-primary" href={`${base}/vouchers/new?type=sales`}>{ACTION.sale}</Link>}
+            {can('voucher.create.receipt') && <Link className="btn" href={`${base}/vouchers/new?type=receipt`}>{ACTION.receipt}</Link>}
+            {can('voucher.create.purchase') && <Link className="btn" href={`${base}/vouchers/new?type=purchase`}>{ACTION.purchase}</Link>}
+            {can('voucher.create.payment') && <Link className="btn" href={`${base}/vouchers/new?type=payment`}>{ACTION.payment}</Link>}
+          </div>
+          <div className="grid grid-2">
             <div className="card">
               <h2>This month</h2>
               <table><tbody>

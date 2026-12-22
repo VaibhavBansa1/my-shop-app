@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { api } from '../../../ui/api.js';
 import { useApi, Loading, ErrorNote, PageHead, Empty } from '../../../ui/components.js';
 import { useOrg } from '../../../ui/OrgContext.js';
-import { money, date, VOUCHER_TYPES, VOUCHER_FILTERS, monthStart, today } from '../../../ui/format.js';
+import { money, shortDate, VOUCHER_TYPES, VOUCHER_FILTERS, monthStart, today } from '../../../ui/format.js';
 import { downloadCsv } from '../../../ui/download.js';
 
 export default function Vouchers() {
@@ -35,8 +35,8 @@ export default function Vouchers() {
             <thead><tr><th>Date</th><th>No.</th><th>Type</th><th>Party</th><th className="num">Amount</th></tr></thead>
             <tbody>{list.data?.vouchers.map((v) => (
               <tr key={v.id} className={v.status === 'cancelled' ? 'strike' : ''}>
-                <td>{date(v.date)}</td>
-                <td><Link href={`${base}/vouchers/${v.id}`}>{v.label}</Link></td>
+                <td style={{ whiteSpace: 'nowrap' }}>{shortDate(v.date)}</td>
+                <td style={{ whiteSpace: 'nowrap' }}><Link href={`${base}/vouchers/${v.id}`}>{v.label}</Link></td>
                 <td>{VOUCHER_TYPES[v.type]}{v.status === 'cancelled' && <> <span className="badge badge-danger">Cancelled</span></>}</td>
                 <td>{v.partyName ?? '—'}</td>
                 <td className="num">{money(v.total)}</td>

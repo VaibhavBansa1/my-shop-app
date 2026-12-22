@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { api } from '../../../../ui/api.js';
 import { useApi, Field, ErrorNote, Loading, PageHead } from '../../../../ui/components.js';
 import { useOrg } from '../../../../ui/OrgContext.js';
-import { money, today, VOUCHER_TYPES } from '../../../../ui/format.js';
+import { money, today, VOUCHER_TYPES, newTitle } from '../../../../ui/format.js';
 import { STATE_LIST } from '../../../../ui/states.js';
 import ScanInvoice from '../../../../ui/ScanInvoice.js';
 
@@ -120,10 +120,10 @@ function VoucherForm() {
 
   return (
     <form onSubmit={submit}>
-      <PageHead title={original ? `Correct ${original.label}` : `New ${VOUCHER_TYPES[type]}`} />
+      <PageHead title={original ? `Correct ${original.label}` : newTitle(type)} />
       {original && <div className="note note-warn">You are correcting <b>{original.label}</b>. Saving creates a new voucher and cancels the original (it stays on record, marked as replaced).</div>}
       <div className="chips">
-        {allowed.map((t) => <Link key={t} className={`chip ${t === type ? 'active' : ''}`} href={`${base}/vouchers/new?type=${t}`} replace>{VOUCHER_TYPES[t]}</Link>)}
+        {allowed.map((t) => <Link key={t} className={`chip ${t === type ? 'active' : ''}`} href={`${base}/vouchers/new?type=${t}`} replace>{newTitle(t).replace(/^New /, '').replace(/^./, (c) => c.toUpperCase())}</Link>)}
       </div>
       <ErrorNote error={masters.error || error} />
       {type === 'purchase' && can('voucher.create.purchase') && on('ocr') && (

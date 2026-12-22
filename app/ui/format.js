@@ -6,8 +6,8 @@ export const money = (n, currency = 'INR') => {
 };
 export const amount = (n) => inr.format(n ?? 0);
 export const qty = (n) => new Intl.NumberFormat('en-IN', { maximumFractionDigits: 3 }).format(n ?? 0);
-import { date, shortDate as shortDateOn, unitLabel, entries, billsLabel, VOUCHER_TYPES, VOUCHER_FILTERS, ROLE_LABEL, ACTION } from '../../shared/labels.js';
-export { date, unitLabel, entries, billsLabel, VOUCHER_TYPES, VOUCHER_FILTERS, ROLE_LABEL, ACTION };
+import { date, shortDate as shortDateOn, unitLabel, entries, billsLabel, VOUCHER_TYPES, VOUCHER_FILTERS, ROLE_LABEL, ACTION, newTitle } from '../../shared/labels.js';
+export { newTitle, date, unitLabel, entries, billsLabel, VOUCHER_TYPES, VOUCHER_FILTERS, ROLE_LABEL, ACTION };
 /** Local calendar date YYYY-MM-DD (not UTC: a sale at 1 am IST belongs to today). */
 export const today = () => {
   const d = new Date();

@@ -6,7 +6,7 @@ import { themeCss, THEMES, CHOICES } from '../shared/theme.js';
 import { ACTION, VOUCHER_FILTERS, date, shortDate, unitLabel, entries, billsLabel } from '../shared/labels.js';
 
 test('app/theme.css is generated from shared/theme.js (run: node scripts/gen-theme-css.mjs)', () => {
-  assert.equal(readFileSync(new URL('../app/theme.css', import.meta.url), 'utf8'), themeCss());
+  assert.equal(readFileSync(new URL('../app/theme.css', import.meta.url), 'utf8').replace(/\r\n/g, '\n'), themeCss());   // Windows may check files out with CRLF
 });
 test('every theme choice has colours, and the website defines a theme for each', () => {
   const css = themeCss();
