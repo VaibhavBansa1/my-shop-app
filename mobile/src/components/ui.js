@@ -74,11 +74,12 @@ export function IconBadge({ name, tone = 'brand' }) {
 /** Stays at the bottom of a bill screen so the total and Save are always in view (no scrolling to find them). */
 export function BillFooter({ total, children }) {
   const t = useTheme();
+  const big = useBigText();   // at the largest text size the footer gives the bill more room
   return (
     <View style={{ backgroundColor: t.surface, borderTopWidth: 1, borderColor: t.border, padding: 12, gap: 8 }}>
       <View accessible accessibilityLabel={`Total: ${total ?? 'nothing yet'}`} style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: 10 }}>
         <Text style={{ color: t.text, fontSize: SIZE.body, fontWeight: '600' }}>Total</Text>
-        <Text style={{ color: t.ink, fontSize: SIZE.h1, fontWeight: '800', fontVariant: ['tabular-nums'], flexShrink: 1 }}>{total ?? '—'}</Text>
+        <Text style={{ color: t.ink, fontSize: big ? SIZE.h2 : SIZE.h1, fontWeight: '800', fontVariant: ['tabular-nums'], flexShrink: 1 }}>{total ?? '—'}</Text>
       </View>
       {children}
     </View>
