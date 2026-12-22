@@ -29,3 +29,5 @@ export const shortDate = (d, now) => (d && String(d).slice(0, 4) === String(now)
 export const unitLabel = (n, symbol) => (symbol === 'pcs' && Number(n) === 1 ? 'pc' : symbol);
 export const entries = (n = 0) => `${n} ${n === 1 ? 'entry' : 'entries'}`;
 export const billsLabel = (n = 0) => `${n} ${n === 1 ? 'bill' : 'bills'}`;
+/** The first letters of an item's name ("Test Gloves" gives "TG"), shown on a tinted square when it has no photo. */
+export const monogram = (name) => String(name ?? '?').trim().split(/\s+/).slice(0, 2).map((w) => Array.from(w)[0] ?? '').join('').toUpperCase() || '?';

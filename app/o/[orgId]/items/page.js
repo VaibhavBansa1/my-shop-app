@@ -4,14 +4,14 @@ import Link from 'next/link';
 import { api, apiUpload, shrinkImage } from '../../../ui/api.js';
 import { useApi, Loading, ErrorNote, PageHead, Field, Empty } from '../../../ui/components.js';
 import { useOrg } from '../../../ui/OrgContext.js';
-import { money, qty, unitLabel } from '../../../ui/format.js';
+import { money, qty, unitLabel, monogram } from '../../../ui/format.js';
 
 const blank = { name: '', sku: '', unitId: '', hsnCode: '', gstRate: '', salePrice: '', purchasePrice: '', reorderLevel: '', openingQty: '', openingRate: '' };
 
 // Thumbnails: fixed size (no layout shift), lazy loading, async decoding, cached by the browser/CDN.
 const Thumb = ({ src, alt }) => (src
   ? <img src={src} alt={alt} width={40} height={40} loading="lazy" decoding="async" style={{ borderRadius: 8, objectFit: 'cover', display: 'block' }} />
-  : <span style={{ width: 40, height: 40, borderRadius: 8, background: 'var(--line)', display: 'block' }} aria-hidden="true" />);
+  : <span style={{ width: 40, height: 40, borderRadius: 8, background: 'var(--brand-soft)', color: 'var(--brand)', fontWeight: 800, fontSize: 14, display: 'grid', placeItems: 'center' }} aria-hidden="true">{monogram(alt)}</span>);
 
 export default function Items() {
   const { org, can, base, on } = useOrg();

@@ -9,6 +9,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { DEFAULT_CHOICE, MIN_TAP, SIZE, resolveTheme } from './theme.js';
 import { MONTHS, parts, step } from '../lib/dates.js';
 import { date as fmtDate, today } from '../lib/format.js';
+import { monogram } from '../../../shared/labels.js';
 
 /** Holds the chosen look; ThemeProvider (components/ThemeProvider.js) fills it. Without a provider the app follows the phone. */
 export const ThemeContext = createContext({ choice: DEFAULT_CHOICE, setChoice: () => {} });
@@ -144,7 +145,7 @@ export function DateField({ label, value, onChange, error }) {
 /** Item picture, or - with no photo - a soft tinted square with the item's first letters (e.g. "TG"). */
 export function ItemThumb({ image, name, size = 44, children }) {
   const t = useTheme();
-  const letters = String(name ?? '?').trim().split(/\s+/).slice(0, 2).map((w) => Array.from(w)[0] ?? '').join('').toUpperCase() || '?';
+  const letters = monogram(name);
   if (image) return children;
   return (
     <View accessible={false} importantForAccessibility="no" style={{ width: size, height: size, borderRadius: 10, backgroundColor: t.brandSoft, alignItems: 'center', justifyContent: 'center' }}>
