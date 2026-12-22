@@ -15,6 +15,7 @@ function Nav() {
         <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
         <Stack.Screen name="welcome" options={{ headerShown: false }} />
         <Stack.Screen name="backup" options={{ title: 'Backup & restore' }} />
+        <Stack.Screen name="delete-business" options={{ title: 'Delete this business' }} />
         <Stack.Screen name="applock" options={{ title: 'App lock' }} />
         <Stack.Screen name="login" options={{ title: 'Sign in' }} />
         <Stack.Screen name="signup" options={{ title: 'Create account' }} />

@@ -67,3 +67,11 @@ test('release builds keep the on-phone reader (ML Kit) from being stripped, and 
   const more = readFileSync(new URL('../src/app/(tabs)/more.js', import.meta.url), 'utf8');
   assert.match(more, /Enter a purchase/);
 });
+test('a scanned purchase cannot be saved until the person confirms every line, and can switch to typing it in', async () => {
+  const { readFileSync } = await import('node:fs');
+  const scan = readFileSync(new URL('../src/app/scan.js', import.meta.url), 'utf8');
+  assert.match(scan, /I checked every line/);
+  assert.match(scan, /disabled=\{checked !== 'yes'/);
+  assert.match(scan, /Enter the purchase by hand instead/);
+  assert.match(scan, /On the bill: amount/);
+});

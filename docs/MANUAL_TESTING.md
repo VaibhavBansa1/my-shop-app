@@ -135,3 +135,8 @@ These need your judgement; the code works either way.
 
 ## Scanning works in the installed (release) app
 The installed app shrinks its code. Always test Scan purchase invoice in an installed build too, not only in the development build: a release build once could not start the reader at all (fixed by the keep rules in mobile/plugins/mlkit-bundled.js).
+
+## Delete a business (More, Business and settings)
+1. Create a business named Test Shop. More, Delete this business.
+2. Expected: a red warning that everything in it will be gone, a Save a backup file button, and a name box. The delete button stays off until the name is typed exactly.
+3. Delete it. Expected: you land on another business (or the list of businesses, or the first-start screen if none is left). Other businesses are untouched, also after closing and reopening the app.

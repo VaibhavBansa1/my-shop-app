@@ -51,6 +51,7 @@ export default function More() {
             </Section>
             <Section title="Business and settings">
               <Row title="Switch business" right="›" onPress={switchBusiness} />
+              <Row title="Delete this business" subtitle="Remove it and all its records from this phone" danger onPress={go('/delete-business')} />
               <Row title="Server (optional)" subtitle="Not needed. The app works fully on this phone." right="›" onPress={go('/server')} />
             </Section>
           </>

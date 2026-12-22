@@ -28,6 +28,8 @@ export default function Scan() {
   const [idemKey, setIdemKey] = useState(newIdempotencyKey);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(null);
+  // The person must say they compared every line with the paper bill before a scanned purchase can be saved.
+  const [checked, setChecked] = useState('no');
 
   async function pick(fromCamera) {
     setError(null);
@@ -47,7 +49,7 @@ export default function Scan() {
     const res = fromCamera ? await ImagePicker.launchCameraAsync(opts) : await ImagePicker.launchImageLibraryAsync(opts);
     if (res.canceled || !res.assets?.[0]) return;
     const asset = res.assets[0];
-    setPhoto(asset); setBusy(true); setDraft(null);
+    setPhoto(asset); setBusy(true); setDraft(null); setChecked('no');
     try {
       const d = await scanInvoice(org.id, asset, { preferDevice: engine === 'device' });
       setDraft(d);
@@ -58,6 +60,11 @@ export default function Scan() {
   }
 
   const setLine = (i, k, v) => setLines(lines.map((l, j) => (j === i ? { ...l, [k]: v } : l)));
+  // How far quantity x rate (less discount) is from the amount the bill printed for the line.
+  const lineGap = (l) => {
+    const calc = Number(l.qty) * Number(l.rate) - Number(l.discount || 0);
+    return l.amount != null && Number.isFinite(calc) ? Math.abs(calc - l.amount) : 0;
+  };
 
   async function createSupplier() {
     setBusy(true); setError(null);
@@ -122,6 +129,7 @@ export default function Scan() {
         {draft && (
           <>
             {draft.warnings.map((w, i) => <Note key={i} kind="warn">{w}</Note>)}
+            <Button kind="secondary" small title="Enter the purchase by hand instead" onPress={() => router.replace('/purchase')} disabled={busy} style={{ marginBottom: 8 }} />
             <Card>
               <T h2 style={{ marginBottom: 8 }}>Supplier</T>
               {draft.supplier ? <T bold>{draft.supplier.name}</T> : draft.supplierGstin ? (
@@ -142,6 +150,8 @@ export default function Scan() {
                 <T bold>{l.description}</T>
                 {l.hsn || l.gstRate != null ? <T muted small>{l.hsn ? `HSN ${l.hsn}` : ''}{l.gstRate != null ? ` · GST ${l.gstRate}%` : ''}</T> : null}
                 <Picker label="Stock item" value={l.choice} onChange={(v) => setLine(i, 'choice', v)} options={itemOptions} />
+                {l.amount != null && <T muted small>On the bill: amount {money(l.amount)}</T>}
+                {l.choice !== 'skip' && lineGap(l) > 0.51 && <Note kind="warn">Quantity times rate is {money(Number(l.qty) * Number(l.rate) - (l.discount || 0))}, but the bill shows {money(l.amount)}. Check the numbers.</Note>}
                 {l.choice !== 'skip' && (
                   <View style={{ flexDirection: 'row', gap: 8 }}>
                     <Field style={{ flex: 1 }} label="Qty" kind="decimal" value={l.qty} onChangeText={(v) => setLine(i, 'qty', v)} error={numberError(l.qty, 'Quantity', { places: 3, maxInt: 7 })} />
@@ -150,8 +160,14 @@ export default function Scan() {
                 )}
               </Card>
             ))}
-            {lines.length === 0 && <Note kind="warn">No item lines were read from this photo. Try a flatter, brighter photo of the whole page.</Note>}{lines.length === 0 && draft.rawText ? <Card><T bold>What the phone read</T><T muted small selectable>{draft.rawText.slice(0, 1500)}</T></Card> : null}
-            <Button title="Save purchase" onPress={save} busy={busy} disabled={!lines.some((l) => l.choice !== 'skip')} style={{ marginBottom: 8 }} />
+            {lines.length === 0 && <Note kind="warn">No item lines were read from this photo. Try a flatter, brighter photo of the whole page.</Note>}{draft.rawText ? <Card><T bold>What the phone read</T><T muted small selectable>{draft.rawText.slice(0, 1500)}</T></Card> : null}
+            {lines.length > 0 && (
+              <Card>
+                <T bold style={{ marginBottom: 6 }}>Compare every line above with the paper bill, then confirm.</T>
+                <Chips options={[['no', 'Not checked yet'], ['yes', 'I checked every line']]} value={checked} onChange={setChecked} />
+              </Card>
+            )}
+            <Button title="Save purchase" onPress={save} busy={busy} disabled={checked !== 'yes' || !lines.some((l) => l.choice !== 'skip')} style={{ marginBottom: 8 }} />
             <Button kind="secondary" title="Scan again" onPress={() => { setDraft(null); setPhoto(null); }} />
             <T muted small style={{ marginTop: 8 }}>Read {draft.ocr?.engine === 'device' ? 'on this phone' : 'on the server'}{draft.ocr?.confidence != null ? ` · ${draft.ocr.confidence}% confidence` : ''}</T>
           </>

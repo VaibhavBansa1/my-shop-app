@@ -36,5 +36,25 @@ export function repairGstin(raw) {
     if (i === 13 && (c === '2' || c === '7')) c = 'Z';
     out += c;
   }
-  return isValidGstin(out) ? out : null;
+  if (isValidGstin(out)) return out;
+  return repairBySubstitution(out);
+}
+
+// Letters and digits a phone reader often swaps. Used only when the plain repair above fails: try changing one,
+// then two characters to look-alikes, and accept a result only if exactly one candidate passes the GSTIN checksum.
+const LOOKALIKES = ['0OQD', '1IL', '2Z', '5S', '8B', '6G', '7T', 'UV'];
+const SWAP = {};
+for (const g of LOOKALIKES) for (const c of g) SWAP[c] = g.replace(c, '');
+function repairBySubstitution(s) {
+  const edits = (str) => {
+    const out = [];
+    for (let i = 0; i < str.length; i++) for (const c of SWAP[str[i]] ?? '') out.push(str.slice(0, i) + c + str.slice(i + 1));
+    return out;
+  };
+  const valid = (list) => [...new Set(list.filter(isValidGstin))];
+  const one = valid(edits(s));
+  if (one.length === 1) return one[0];
+  if (one.length > 1) return null;
+  const two = valid(edits(s).flatMap(edits));
+  return two.length === 1 ? two[0] : null;
 }
