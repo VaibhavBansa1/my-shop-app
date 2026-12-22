@@ -123,7 +123,7 @@ export default function Sell() {
           );
         })}
         <Button kind="secondary" icon="add" title="Add another item" onPress={() => setLines([...lines, blankLine()])} style={{ marginBottom: 12 }} />
-        {inv && (
+        {inv && !badLine && (
           <Card>
             <Totals lines={[
               ['Taxable value', money(inv.taxable / 100)],
@@ -134,7 +134,7 @@ export default function Sell() {
         )}
       </ScrollView>
       {/* Total and Save stay on screen however many items there are. */}
-      <BillFooter total={inv ? money(inv.total / 100) : null}>
+      <BillFooter total={inv && !badLine ? money(inv.total / 100) : null}>
         <Button title="Save bill" icon="checkmark-circle" onPress={save} busy={busy} disabled={!inv || badLine} />
       </BillFooter>
     </Screen>
