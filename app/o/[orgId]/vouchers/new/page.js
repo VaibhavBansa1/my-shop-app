@@ -5,8 +5,10 @@ import Link from 'next/link';
 import { api } from '../../../../ui/api.js';
 import { useApi, Field, ErrorNote, Loading, PageHead } from '../../../../ui/components.js';
 import { useOrg } from '../../../../ui/OrgContext.js';
-import { money, today, VOUCHER_TYPES } from '../../../../ui/format.js';
+import { money, today, VOUCHER_TYPES, newTitle, unitLabel } from '../../../../ui/format.js';
 import { STATE_LIST } from '../../../../ui/states.js';
+import { numberError } from '../../../../../shared/fields.js';
+import { DateField } from '../../../../ui/kit.js';
 import ScanInvoice from '../../../../ui/ScanInvoice.js';
 
 const ITEM_TYPES = ['sales', 'purchase', 'credit_note', 'debit_note'];
@@ -120,22 +122,22 @@ function VoucherForm() {
 
   return (
     <form onSubmit={submit}>
-      <PageHead title={original ? `Correct ${original.label}` : `New ${VOUCHER_TYPES[type]}`} />
+      <PageHead title={original ? `Correct ${original.label}` : newTitle(type)} />
       {original && <div className="note note-warn">You are correcting <b>{original.label}</b>. Saving creates a new voucher and cancels the original (it stays on record, marked as replaced).</div>}
       <div className="chips">
-        {allowed.map((t) => <Link key={t} className={`chip ${t === type ? 'active' : ''}`} href={`${base}/vouchers/new?type=${t}`} replace>{VOUCHER_TYPES[t]}</Link>)}
+        {allowed.map((t) => <Link key={t} className={`chip ${t === type ? 'active' : ''}`} href={`${base}/vouchers/new?type=${t}`} replace>{newTitle(t).replace(/^New /, '').replace(/^./, (c) => c.toUpperCase())}</Link>)}
       </div>
       <ErrorNote error={masters.error || error} />
       {type === 'purchase' && can('voucher.create.purchase') && on('ocr') && (
-        <ScanInvoice orgId={org.id} units={masters.data?.units ?? []} items={masters.data?.items ?? []} ledgers={ledgers}
+        <div id="scan"><ScanInvoice orgId={org.id} units={masters.data?.units ?? []} items={masters.data?.items ?? []} ledgers={ledgers}
           onApply={(d) => {
             setHead({ ...head, partyLedgerId: d.partyLedgerId, reference: d.reference, narration: d.narration, date: d.date || head.date });
             if (d.items.length) setItems(d.items);
             masters.reload();
-          }} />
+          }} /></div>
       )}
       <div className="card grid grid-3">
-        <Field label="Date"><input type="date" required value={head.date} onChange={(e) => setHead({ ...head, date: e.target.value })} /></Field>
+        <Field label="Date"><DateField required value={head.date} onChange={(v) => setHead({ ...head, date: v })} /></Field>
         {isItem && !isAdj && (
           <Field label={type === 'sales' || type === 'credit_note' ? 'Customer' : 'Supplier'} hint="Leave as Cash for a cash bill.">
             <select value={head.partyLedgerId} onChange={(e) => setHead({ ...head, partyLedgerId: e.target.value })}>
@@ -164,9 +166,9 @@ function VoucherForm() {
             {items.map((l, i) => (
               <div className="line" key={i}>
                 <Field label="Item"><select required value={l.stockItemId} onChange={(e) => setItem(i, 'stockItemId', e.target.value)}>
-                  <option value="">Choose…</option>{[...itemMap.values()].map((it) => <option key={it.id} value={it.id}>{it.name}{it.stockQty !== undefined ? ` (${it.stockQty} ${it.unitSymbol})` : ''}</option>)}
+                  <option value="">Choose…</option>{[...itemMap.values()].map((it) => <option key={it.id} value={it.id}>{it.name}{it.stockQty !== undefined ? ` (${it.stockQty} ${unitLabel(it.stockQty, it.unitSymbol)})` : ''}</option>)}
                 </select></Field>
-                <Field label={`Qty${itemMap.get(l.stockItemId) ? ` (${itemMap.get(l.stockItemId).unitSymbol})` : ''}`}><input inputMode="decimal" required value={l.qty} onChange={(e) => setItem(i, 'qty', e.target.value)} /></Field>
+                <Field label={`Qty${itemMap.get(l.stockItemId) ? ` (${itemMap.get(l.stockItemId).unitSymbol})` : ''}`} error={numberError(l.qty, 'Quantity', { places: itemMap.get(l.stockItemId)?.unitDecimals ?? 3, maxInt: 7 })}><input inputMode="decimal" required value={l.qty} onChange={(e) => setItem(i, 'qty', e.target.value)} /></Field>
                 {isAdj ? (<>
                   <Field label="In / out"><select value={l.direction || 'out'} onChange={(e) => setItem(i, 'direction', e.target.value)}>
                     <option value="out">Out (reduce stock)</option><option value="in">In (add stock)</option></select></Field>
@@ -239,8 +241,12 @@ function VoucherForm() {
 
       <div className="card grid">
         <Field label={isAdj ? 'Reason (required)' : 'Narration'}><textarea maxLength={1000} required={isAdj} value={head.narration} onChange={(e) => setHead({ ...head, narration: e.target.value })} /></Field>
-        <div className="row"><button className="btn btn-primary" disabled={busy}>{busy ? 'Saving…' : 'Save'}</button>
-          <Link className="btn" href={`${base}/vouchers`}>Cancel</Link></div>
+        {/* On a phone this bar stays at the bottom, like the phone app: the total and Save are always in view. */}
+        <div className="bill-footer no-print">
+          {isItem && !isAdj && <div className="bill-total"><span>Total</span><span className="num">{money(rounded)}</span></div>}
+          <div className="row" style={{ flexWrap: 'nowrap' }}><button className="btn btn-primary" disabled={busy}>{busy ? 'Saving…' : 'Save'}</button>
+            <Link className="btn" href={`${base}/vouchers`}>Cancel</Link></div>
+        </div>
       </div>
     </form>
   );

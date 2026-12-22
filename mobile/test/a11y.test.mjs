@@ -8,12 +8,18 @@ for (const [name, t] of Object.entries(THEMES)) {
     const pairs = [
       ['ink', 'bg'], ['ink', 'surface'], ['text', 'bg'], ['text', 'surface'], ['muted', 'bg'], ['muted', 'surface'],
       ['brand', 'bg'], ['brand', 'surface'], ['onBrand', 'brand'], ['danger', 'surface'], ['danger', 'bg'], ['danger', 'dangerSoft'],
-      ['warn', 'warnSoft'], ['brand', 'brandSoft'], ['disabledText', 'disabledBg'], ['muted', 'brandSoft'],
+      ['ink', 'fill'], ['text', 'fill'], ['muted', 'fill'], ['danger', 'dangerSoft'], ['warn', 'warnSoft'], ['brand', 'brandSoft'], ['disabledText', 'disabledBg'], ['muted', 'brandSoft'],
     ];
     for (const [fg, bg] of pairs) assert.ok(contrast(t[fg], t[bg]) >= 4.5, `${name}: ${fg} on ${bg} is ${contrast(t[fg], t[bg]).toFixed(2)}`);
   });
   test(`${name} theme: outlines of inputs and buttons reach 3:1`, () => {
     for (const bg of ['bg', 'surface']) assert.ok(contrast(t.border, t[bg]) >= 3, `${name}: border on ${bg}`);
+  });
+  // WCAG 1.4.11 asks 3:1 for what is needed to find a control. A button or chip is found by its words (4.5:1 above) and its tinted fill, so its edge
+  // may be soft; a box you type in has no words of its own, so its `border` must reach 3:1 (tested above). High contrast makes every edge strong.
+  test(`${name} theme: soft outlines are never darker than the strong border, and a button fill differs from its page`, () => {
+    assert.ok(contrast(t.outline, t.surface) <= contrast(t.border, t.surface) + 1e-9, `${name}: outline softer than border`);
+    if (name !== 'contrast') assert.notEqual(t.fill, t.surface);
   });
 }
 test('sizes: nothing below 15, taps at least 48', () => {
@@ -28,6 +34,7 @@ test('high contrast theme: text reaches 7:1 (AAA) and outlines 7:1', () => {
     assert.ok(contrast(t[fg], t[bg]) >= 7, `${fg} on ${bg} is ${contrast(t[fg], t[bg]).toFixed(2)}`);
   }
   assert.ok(contrast(t.border, t.bg) >= 7);
+  assert.ok(contrast(t.outline, t.bg) >= 7, 'high contrast keeps strong outlines on buttons, chips and cards too');
 });
 test('every choice has a theme, the default follows the phone, and unknown saved values fall back safely', () => {
   for (const c of CHOICES) if (c.id !== 'system') assert.ok(THEMES[c.id], c.id);

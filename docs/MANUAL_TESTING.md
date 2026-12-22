@@ -161,3 +161,8 @@ Done on the emulator only (normal and largest text). Still to check on a real ph
 2. Same as phone (the starting choice) follows the phone's light/dark setting.
 3. In High contrast every button and box has a black outline and text is black on white. Check New sale, the date chooser, Stock and More.
 4. Share a bill as PDF while Dark is on: the PDF is white with dark text.
+
+## Website and phone look the same
+1. Open the website (Settings → Appearance) and the phone (More → Appearance). Both offer Same as phone, Light, Dark, High contrast. Pick each on both; compare Home, New sale, New purchase, Vouchers, Stock, Settings.
+2. Action names match: New sale, New purchase, Money in, Money out, Scan bill, Customers & suppliers. Filter chips read All, Sales, Purchases, Receipts, Payments.
+3. Type `.5` as a quantity and `5.` as a rate: Save works. Type a discount bigger than quantity × rate: a message says why.

@@ -33,7 +33,7 @@ export default function Appearance() {
           const on = c.id === choice;
           return (
             <Pressable key={c.id} accessibilityRole="radio" accessibilityLabel={`${c.label}. ${c.hint}`} accessibilityState={{ selected: on, checked: on }} onPress={() => setChoice(c.id)}
-              style={{ minHeight: MIN_TAP + 24, flexDirection: 'row', alignItems: 'center', gap: 14, padding: 12, marginBottom: 10, borderRadius: 14, backgroundColor: t.surface, borderWidth: on ? 3 : 1.5, borderColor: on ? t.brand : t.border }}>
+              style={{ minHeight: MIN_TAP + 24, flexDirection: 'row', alignItems: 'center', gap: 14, padding: 12, marginBottom: 10, borderRadius: 14, backgroundColor: t.surface, borderWidth: on ? 3 : 1, borderColor: on ? t.brand : t.outline }}>
               {c.id === 'system' ? <SystemSwatch /> : <Swatch palette={THEMES[c.id]} />}
               <View style={{ flex: 1 }}>
                 <Text style={{ color: t.ink, fontSize: SIZE.body, fontWeight: '700' }}>{c.label}</Text>

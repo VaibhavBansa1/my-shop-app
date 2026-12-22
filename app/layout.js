@@ -1,3 +1,4 @@
+import './theme.css';
 import './globals.css';
 import { headers } from 'next/headers';
 

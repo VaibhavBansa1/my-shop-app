@@ -7,6 +7,7 @@ import { date } from '../../../ui/format.js';
 import { STATE_LIST } from '../../../ui/states.js';
 import TwoFactorCard from '../../../ui/TwoFactorCard.js';
 import AccountCard from '../../../ui/AccountCard.js';
+import { AppearanceCard } from '../../../ui/Appearance.js';
 
 export default function Settings() {
   const { org, can, reloadOrg } = useOrg();
@@ -34,6 +35,7 @@ export default function Settings() {
     <>
       <PageHead title="Settings" />
       <ErrorNote error={error} />
+      <div style={{ marginBottom: 14 }}><AppearanceCard /></div>
       {msg && <div className="note note-ok">{msg}</div>}
       <form className="card grid" onSubmit={(e) => { e.preventDefault(); run(async () => {
         await api(`/orgs/${org.id}`, { method: 'PATCH', body: { ...form, gstin: form.gstin.trim().toUpperCase(), fyStartMonth: Number(form.fyStartMonth) } }); reloadOrg();

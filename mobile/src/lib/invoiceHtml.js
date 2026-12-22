@@ -1,6 +1,6 @@
 // Printable invoice HTML for expo-print. Every value is escaped: names and narrations are
 // user-entered and must never be able to inject markup or script into the print view.
-import { amount, date, money, qty, VOUCHER_TYPES } from './format.js';
+import { amount, date, money, qty, unitLabel, VOUCHER_TYPES } from './format.js';
 
 export const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
@@ -9,7 +9,7 @@ export function invoiceHtml(org, v, { logoUrl = null } = {}) {
   const inter = v.items.some((i) => i.igst);
   const title = v.type === 'sales' && org.gstin ? 'Tax Invoice' : VOUCHER_TYPES[v.type];
   const rows = isInvoice
-    ? v.items.map((i, n) => `<tr><td>${n + 1}</td><td>${esc(i.name)}</td><td>${esc(i.hsnCode)}</td><td class="r">${esc(qty(i.qty))} ${esc(i.unit)}</td>
+    ? v.items.map((i, n) => `<tr><td>${n + 1}</td><td>${esc(i.name)}</td><td>${esc(i.hsnCode)}</td><td class="r">${esc(qty(i.qty))} ${esc(unitLabel(i.qty, i.unit))}</td>
         <td class="r">${esc(amount(i.rate))}</td><td class="r">${esc(amount(i.taxableValue))}</td><td class="r">${esc(i.gstRate)}%</td>
         <td class="r">${esc(amount(i.igst || i.cgst + i.sgst))}</td></tr>`).join('')
     : v.entries.map((e) => `<tr><td colspan="5">${esc(e.ledgerName)}</td><td class="r">${e.debit ? esc(amount(e.debit)) : ''}</td><td class="r" colspan="2">${e.credit ? esc(amount(e.credit)) : ''}</td></tr>`).join('');

@@ -8,7 +8,7 @@ import { api, newIdempotencyKey } from '../lib/api.js';
 import { useLoad, useSession } from '../lib/session.js';
 import { money, today, unitLabel } from '../lib/format.js';
 import { Button, Card, DateField, ErrorNote, Field, Loading, Note, Picker, BillFooter, Screen, T, Totals, Cols } from '../components/ui.js';
-import { dateError, numberError } from '../../../shared/fields.js';
+import { dateError, numberError, discountError } from '../../../shared/fields.js';
 import { QuickItem, QuickParty } from '../components/QuickCreate.js';
 
 const blankLine = () => ({ stockItemId: null, qty: '1', rate: '', discount: '' });
@@ -100,9 +100,9 @@ export default function Purchase() {
               </View>
               <Picker a11yLabel={`Item ${i + 1}`} value={l.stockItemId} onChange={(v) => setLine(i, 'stockItemId', v)} options={itemOptions} create={addItem(i)} placeholder="Choose item…" />
               <Cols>
-                <Field style={{ flex: 1 }} label={`Qty${it ? ` (${it.unitSymbol})` : ''}`} kind="decimal" value={l.qty} onChangeText={(v) => setLine(i, 'qty', v)} error={numberError(l.qty, 'Quantity', { places: 3, maxInt: 7 })} />
+                <Field style={{ flex: 1 }} label={`Qty${it ? ` (${it.unitSymbol})` : ''}`} kind="decimal" value={l.qty} onChangeText={(v) => setLine(i, 'qty', v)} error={numberError(l.qty, 'Quantity', { places: it?.unitDecimals ?? 3, maxInt: 7 })} />
                 <Field style={{ flex: 1 }} label="Rate ₹" placeholder="0.00" kind="decimal" value={l.rate} onChangeText={(v) => setLine(i, 'rate', v)} error={numberError(l.rate, 'Rate')} />
-                <Field style={{ flex: 1 }} label="Disc. ₹" kind="decimal" value={l.discount} onChangeText={(v) => setLine(i, 'discount', v)} error={numberError(l.discount, 'Discount')} placeholder="0" />
+                <Field style={{ flex: 1 }} label="Disc. ₹" kind="decimal" value={l.discount} onChangeText={(v) => setLine(i, 'discount', v)} error={numberError(l.discount, 'Discount') ?? discountError(l.qty, l.rate, l.discount)} placeholder="0" />
               </Cols>
               {it && gstOn && <T muted small>GST {it.gstRate}%</T>}
             </Card>
