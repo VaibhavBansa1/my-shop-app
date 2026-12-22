@@ -146,3 +146,10 @@ The installed app shrinks its code. Always test Scan purchase invoice in an inst
 2. Add one with just a name. Expected: you come back to the bill with that customer chosen, and nothing you typed is lost.
 3. Tap the item box, + Add a new item, type a name, pick the GST rate and a price, save. Expected: the item is chosen on that line with its price filled in.
 4. Repeat on Enter a purchase with a supplier and an item.
+
+## Easy to read and use (large text, TalkBack)
+Done on the emulator only (normal and largest text). Still to check on a real phone and with TalkBack on:
+1. Settings, Display, Font size and Display size: set both to the largest. Open Home, New sale, Stock, More. Expected: nothing is cut off or overlapping. Qty, Rate and Disc. sit one above the other, and the Sale, Receipt and Expense buttons sit one above the other. Tab names stay on one line.
+2. Turn TalkBack on. On New sale, swipe through the screen. Expected: each box is read with its name ("Qty"), each list row as one item ("Test Widget, ... in stock"), the Remove button says which item, and the totals read as "Total: amount".
+3. Type a bad number in Qty. Expected: the box gets a thick red outline and the message starts with a warning sign, so it is clear without seeing colour.
+4. Try the app outdoors in bright light and in the phone's dark mode. Expected: all small grey text is still readable and button edges are visible.

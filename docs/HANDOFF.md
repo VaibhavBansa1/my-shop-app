@@ -56,6 +56,8 @@ This file lets anyone (you on your PC, or a new Claude session) continue the wor
   reminders/photos/notifications/AI offline.
 - Windows note: `scripts/migrate.mjs` now uses `fileURLToPath` so migrations run on Windows.
 
+**Readable for weak eyesight (branch `feature/mobile-accessibility`, not merged):** text bigger (body 17, small 15), all text colours meet WCAG AA in light and dark (`mobile/src/components/theme.js`, tested in `mobile/test/a11y.test.mjs`), outlines 3:1, taps at least 48dp, errors marked with a warning sign and the word Problem, side-by-side boxes stack at large phone text size, TalkBack labels on shared components and billing screens. Checked on the emulator at normal and largest text; real phone and TalkBack checks are in MANUAL_TESTING.
+
 **Docs:** ARCHITECTURE, DATABASE, SECURITY, API, MOBILE, OCR, MANUAL_TESTING, ADRs 0001–0007.
 **CI:** `.github/workflows/ci.yml` runs server tests + audit + build, and mobile tests + doctor + bundle.
 
