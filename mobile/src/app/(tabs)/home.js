@@ -6,6 +6,7 @@ import { useLoad, useSession } from '../../lib/session.js';
 import { money, qty } from '../../lib/format.js';
 import { ActionTile, Card, ErrorNote, Cols, Row, Rows, Screen, T, useTheme } from '../../components/ui.js';
 
+const bills = (n = 0) => `${n} ${n === 1 ? 'bill' : 'bills'}`;
 const dash = '\u2013';
 function Small({ label, value }) {
   return <View accessible accessibilityLabel={`${label}: ${value}`} style={{ flex: 1 }}><T muted small>{label}</T><T bold>{value}</T></View>;
@@ -57,8 +58,8 @@ export default function Home() {
             <Card>
               <T h2 style={{ marginBottom: 4 }}>This month</T>
               <Rows>
-                <Row icon="cart" title="Sales" subtitle={`${m.sales?.count ?? 0} bills`} right={money(m.sales?.total ?? 0)} />
-                <Row icon="bag-handle" title="Purchases" subtitle={`${m.purchase?.count ?? 0} bills`} right={money(m.purchase?.total ?? 0)} />
+                <Row icon="cart" title="Sales" subtitle={bills(m.sales?.count)} right={money(m.sales?.total ?? 0)} />
+                <Row icon="bag-handle" title="Purchases" subtitle={bills(m.purchase?.count)} right={money(m.purchase?.total ?? 0)} />
                 <Row icon="arrow-down-circle" title="Receipts" subtitle={`${m.receipt?.count ?? 0}`} right={money(m.receipt?.total ?? 0)} />
                 <Row icon="arrow-up-circle" title="Payments" subtitle={`${m.payment?.count ?? 0}`} right={money(m.payment?.total ?? 0)} />
               </Rows>
